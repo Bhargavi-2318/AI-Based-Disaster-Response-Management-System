@@ -1,77 +1,79 @@
-"""
-AI Disaster Response Management System
-FastAPI Application Entry Point
-"""
-
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
+from sqlalchemy import text
 
-from app.db.database import engine, Base
-from app.api.routes import zones, resources, feeds, depots, teams, events, allocation, analytics
-from app.core.config import settings
+from app.database import engine
+from app.gdacs import fetch_gdacs_data
+from app.ndma import fetch_ndma_data
+from app.routers.geospatial import router as geospatial_router
+from app.routers.raster import router as raster_router
+from app.routers.zone import router as zone_router
+from app.routers.zone_resource import router as zone_resource_router
+from app.routers.zone_risk import router as zone_risk_router
+from app.satellite import fetch_satellite_data
+from app.usgs import fetch_usgs_data
 
+# OSM Router
+from app.api.osm_routes import router as osm_router
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Startup: create all tables
-    Base.metadata.create_all(bind=engine)
-    print("[OK] Database tables created")
-    print(f"[OK] AI Disaster Response API started -- {settings.APP_NAME} v{settings.APP_VERSION}")
-    yield
-    # Shutdown
-    print("[STOP] API shutting down...")
+# Resource Router
+from app.api.resource_routes import router as resource_router
 
+# AI Router
+from app.api.ai_routes import router as ai_router
 
 app = FastAPI(
-    title=settings.APP_NAME,
-    description="AI-Based Disaster Response Management System for Resource Allocation and Relief Coordination",
-    version=settings.APP_VERSION,
-    lifespan=lifespan,
+    title="AI-Based Disaster Response Management System",
+    version="1.0.0"
 )
 
-# CORS — allow frontend to connect
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Existing Routers
+app.include_router(geospatial_router)
+app.include_router(raster_router)
+app.include_router(zone_router)
+app.include_router(zone_resource_router)
+app.include_router(zone_risk_router)
 
-# Register routers
-app.include_router(zones.router,      prefix="/api/zones",      tags=["Disaster Zones"])
-app.include_router(resources.router,  prefix="/api/resources",  tags=["Resources"])
-app.include_router(feeds.router,      prefix="/api/feeds",      tags=["Live Feeds"])
-app.include_router(depots.router,     prefix="/api/depots",     tags=["Resource Depots"])
-app.include_router(teams.router,      prefix="/api/teams",      tags=["Field Teams"])
-app.include_router(events.router,     prefix="/api/events",     tags=["Disaster Events"])
-app.include_router(allocation.router, prefix="/api/allocation", tags=["Resource Allocation"])
-app.include_router(analytics.router,  prefix="/api/analytics",  tags=["Analytics"])
+# OSM Router
+app.include_router(osm_router)
+
+# Resource Router
+app.include_router(resource_router)
+
+# AI Router
+app.include_router(ai_router)
 
 
-@app.get("/", tags=["Health"])
-def health_check():
+@app.get("/")
+def home():
     return {
-        "status": "online",
-        "app": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-        "modules": {
-            "data_ingestion":   "active",
-            "zone_classifier":  "active",
-            "demand_predictor": "active",
-            "optimizer":        "active",
-            "analytics":        "active",
-        },
-        "endpoints": {
-            "zones":      "/api/zones",
-            "resources":  "/api/resources",
-            "feeds":      "/api/feeds",
-            "depots":     "/api/depots",
-            "teams":      "/api/teams",
-            "events":     "/api/events",
-            "allocation": "/api/allocation",
-            "analytics":  "/api/analytics",
-            "docs":       "/docs",
-        }
+        "message": "AI-Based Disaster Response Management System"
     }
+
+
+@app.get("/test-db")
+def test_database():
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+    return {
+        "message": "Database connected successfully!"
+    }
+
+
+@app.get("/gdacs")
+def get_gdacs():
+    return fetch_gdacs_data()
+
+
+@app.get("/usgs")
+def get_usgs():
+    return fetch_usgs_data()
+
+
+@app.get("/satellite")
+def get_satellite():
+    return fetch_satellite_data()
+
+
+@app.get("/ndma")
+def get_ndma():
+    return fetch_ndma_data()

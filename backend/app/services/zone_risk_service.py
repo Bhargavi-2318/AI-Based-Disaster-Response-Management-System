@@ -1,0 +1,48 @@
+from app.models import Zone
+
+
+def calculate_zone_risk(zone: Zone):
+
+    population = zone.estimated_population
+
+    if zone.severity == "High":
+
+        if population >= 7000000:
+            risk_level = "Critical"
+            risk_score = 95
+
+        elif population >= 5000000:
+            risk_level = "High"
+            risk_score = 85
+
+        else:
+            risk_level = "Medium"
+            risk_score = 70
+
+    elif zone.severity == "Medium":
+
+        if population >= 4000000:
+            risk_level = "High"
+            risk_score = 75
+
+        else:
+            risk_level = "Medium"
+            risk_score = 60
+
+    else:
+
+        if population >= 1000000:
+            risk_level = "Medium"
+            risk_score = 45
+
+        else:
+            risk_level = "Low"
+            risk_score = 25
+
+    return {
+        "zone": zone.zone_name,
+        "severity": zone.severity,
+        "population": population,
+        "risk_level": risk_level,
+        "risk_score": risk_score
+    }

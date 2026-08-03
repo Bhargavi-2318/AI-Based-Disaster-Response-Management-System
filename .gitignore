@@ -1,50 +1,51 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Environment Variables
+.env
+
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
 *.pyd
 *.egg-info/
-.eggs/
-dist/
-build/
-.venv/
-venv/
-env/
-*.egg
 
-# Environment & Secrets
-.env
-.env.*
-!.env.example
+# VS Code
+.vscode/
 
-# Database files (local only)
+# PyCharm
+.idea/
+
+# Database
 *.db
 *.sqlite3
-test_*.db
 
-# IDE
-.vscode/
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-
-# Node / Frontend
-node_modules/
-dist/
-build/
-.next/
+# Logs
 *.log
-npm-debug.log*
-yarn-debug.log*
 
-# Large / Binary Data
-DATASETS/ind_pd_2020_1km.tif
-DATASETS/ind_pd_2020_1km_ASCII_XYZ/
-DATASETS/46d6c279-ae09-43a8-8691-7a5386f69e3a.kml
-
-# OS
+# OS Files
 .DS_Store
 Thumbs.db
-desktop.ini
+
+# Alembic
+alembic/versions/__pycache__/
+
+# Python cache
+.pytest_cache/
+.mypy_cache/
+
+# Build
+dist/
+build/
+
+# Node
+node_modules/
+
+# Coverage
+.coverage
+htmlcov/
+# Population dataset
+backend/app/data/population/
+backend/app/data/population/*
