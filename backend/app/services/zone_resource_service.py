@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models import Zone, Resource
+from app.models import DisasterZone, Resource
 
 
 def get_zone_resource_allocation(
@@ -8,15 +8,17 @@ def get_zone_resource_allocation(
     zone_id: int
 ):
     zone = (
-        db.query(Zone)
-        .filter(Zone.id == zone_id)
+        db.query(DisasterZone)
+        .filter(DisasterZone.id == zone_id)
         .first()
     )
 
     if not zone:
-        return None
+        return {
+            "message": "Zone not found"
+        }
 
-    if zone.severity == "High":
+    if zone.severity == "high":
         required = {
             "Food": 500,
             "Water": 1000,
@@ -24,7 +26,7 @@ def get_zone_resource_allocation(
             "Ambulance": 10
         }
 
-    elif zone.severity == "Medium":
+    elif zone.severity == "medium":
         required = {
             "Food": 300,
             "Water": 600,
@@ -66,7 +68,9 @@ def get_zone_resource_allocation(
         )
 
     return {
-        "zone": zone.zone_name,
+        "zone": zone.name,
         "severity": zone.severity,
+        "district": zone.district,
+        "affected_population": zone.population_affected,
         "resources": allocation
     }

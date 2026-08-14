@@ -5,24 +5,36 @@ def calculate_risk_score(
 ):
     score = 0
 
-    severity = severity.lower()
+    severity = str(
+        severity
+    ).lower().strip()
 
     if severity == "low":
         score += 20
+
     elif severity == "medium":
         score += 40
+
     elif severity == "high":
         score += 60
+
     elif severity == "critical":
         score += 80
 
-    score += magnitude * 5
-    score += affected_population / 1000
+    score += float(magnitude) * 5
 
-    return round(score, 2)
+    score += float(
+        affected_population
+    ) / 10000
+
+    return round(
+        score,
+        2,
+    )
 
 
 def classify_risk(score: float):
+
     if score < 40:
         return "Low"
 

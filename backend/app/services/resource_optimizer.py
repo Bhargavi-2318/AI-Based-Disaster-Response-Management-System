@@ -58,6 +58,8 @@ class AllocationPlan:
     resources: List[AllocationItem] = field(default_factory=list)
     warnings: List[str]            = field(default_factory=list)
     feasible: bool = True
+    demand_source: str = "static_rule"
+    required_demand: Dict[str, int] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -71,6 +73,8 @@ class AllocationPlan:
             "estimated_hours":  round(self.estimated_hours, 2),
             "priority":         self.priority,
             "feasible":         self.feasible,
+            "demand_source":    self.demand_source,
+            "required_demand":  self.required_demand,
             "resources":        [
                 {
                     "resource_id":          r.resource_id,
@@ -113,6 +117,7 @@ class ResourceOptimizer:
         zone,
         depots: list,
         resources: list,
+        predicted_demand: Optional[Dict[str, float]] = None,
     ) -> AllocationPlan:
         """
         Generate an allocation plan for one DisasterZone.
@@ -154,12 +159,53 @@ class ResourceOptimizer:
         # ── 2. Calculate required demand ─────────────────────────────────────
         pop = max(zone.population_affected or 0, 100)
         severity = (zone.severity or "medium").lower()
-        demand_per_1k = DEMAND_PER_1K.get(severity, DEMAND_PER_1K["medium"])
 
-        required: Dict[str, int] = {
-            cat: max(1, int(qty * pop / 1000))
-            for cat, qty in demand_per_1k.items()
-        }
+        if predicted_demand:
+            required: Dict[str, int] = {
+                "food": max(
+                    1,
+                    int(predicted_demand.get("food_needed", 0)),
+                ),
+                "water": max(
+                    1,
+                    int(predicted_demand.get("water_needed", 0)),
+                ),
+                "medical": max(
+                    1,
+                    int(predicted_demand.get("medical_needed", 0)),
+                ),
+                "shelter": max(
+                    1,
+                    int(predicted_demand.get("shelter_needed", 0)),
+                ),
+            }
+
+            # Transport is not predicted by the current ML model.
+            # Keep the existing rule-based transport requirement.
+            transport_demand = DEMAND_PER_1K.get(
+                severity,
+                DEMAND_PER_1K["medium"],
+            )["transport"]
+
+            required["transport"] = max(
+                1,
+                int(transport_demand * pop / 1000),
+            )
+
+            demand_source = "ai_prediction"
+
+        else:
+            demand_per_1k = DEMAND_PER_1K.get(
+                severity,
+                DEMAND_PER_1K["medium"],
+            )
+
+            required = {
+                cat: max(1, int(qty * pop / 1000))
+                for cat, qty in demand_per_1k.items()
+            }
+
+            demand_source = "static_rule"
 
         # ── 3. Match available resources from nearest depot ──────────────────
         depot_resources = [r for r in resources if r.depot_id == nearest_depot.id]
@@ -240,6 +286,8 @@ class ResourceOptimizer:
             resources=allocation_items,
             warnings=warnings,
             feasible=feasible,
+            demand_source=demand_source,
+            required_demand=required,
         )
 
     def allocate_all_zones(

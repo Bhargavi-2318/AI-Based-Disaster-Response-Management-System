@@ -1,78 +1,269 @@
-import { useEffect, useState } from 'react';
-import { getLiveFeed } from '../../services/api';
-import { Radio, RefreshCw, Globe, Activity } from 'lucide-react';
+import { useEffect, useState } from "react";
+import {
+  Radio,
+  RefreshCw,
+  Globe,
+  Activity,
+  AlertTriangle,
+  Waves,
+} from "lucide-react";
+
+import { getLiveFeed } from "../../services/api";
+import "./LiveFeed.css";
 
 const ALERT_COLORS = {
-  Red:    { color:'#ef4444', bg:'rgba(239,68,68,0.12)', border:'rgba(239,68,68,0.3)' },
-  Orange: { color:'#f97316', bg:'rgba(249,115,22,0.12)', border:'rgba(249,115,22,0.3)' },
-  Green:  { color:'#10b981', bg:'rgba(16,185,129,0.12)', border:'rgba(16,185,129,0.3)' },
+  Red: {
+    color: "#ef4444",
+    bg: "rgba(239,68,68,0.12)",
+    border: "rgba(239,68,68,0.3)",
+  },
+  Orange: {
+    color: "#f97316",
+    bg: "rgba(249,115,22,0.12)",
+    border: "rgba(249,115,22,0.3)",
+  },
+  Green: {
+    color: "#10b981",
+    bg: "rgba(16,185,129,0.12)",
+    border: "rgba(16,185,129,0.3)",
+  },
 };
 
+function normalizeEvent(event, source) {
+  const properties = event?.properties || {};
+  const geometry = event?.geometry?.coordinates || [];
+
+  return {
+    ...event,
+
+    source,
+
+    title:
+      event?.title ||
+      event?.name ||
+      event?.place ||
+      properties?.title ||
+      properties?.place ||
+      "Unknown Event",
+
+    place:
+      event?.place ||
+      properties?.place ||
+      "",
+
+    magnitude:
+      event?.magnitude ??
+      properties?.magnitude ??
+      properties?.mag ??
+      null,
+
+    latitude:
+      event?.latitude ??
+      properties?.latitude ??
+      geometry?.[1] ??
+      null,
+
+    longitude:
+      event?.longitude ??
+      properties?.longitude ??
+      geometry?.[0] ??
+      null,
+
+    eventtype:
+      event?.eventtype ||
+      event?.event_type ||
+      properties?.eventtype ||
+      properties?.event_type ||
+      properties?.type ||
+      "",
+
+    fromdate:
+      event?.fromdate ||
+      event?.date ||
+      event?.time ||
+      properties?.fromdate ||
+      properties?.date ||
+      properties?.time ||
+      "",
+
+    alertlevel:
+      event?.alertlevel ||
+      event?.alert_level ||
+      properties?.alertlevel ||
+      properties?.alert_level ||
+      "Green",
+
+    country:
+      event?.country ||
+      properties?.country ||
+      "",
+  };
+}
+
 function EventCard({ event }) {
-  const alertStyle = ALERT_COLORS[event.alertlevel] || ALERT_COLORS.Green;
-  const isGdacs = event.source === 'GDACS';
+  const alertKey =
+    String(event.alertlevel || "Green");
+
+  const alertStyle =
+    ALERT_COLORS[alertKey] ||
+    ALERT_COLORS.Green;
+
+  const source = event.source || "USGS";
+
+  const isGdacs =
+    source.toUpperCase() === "GDACS";
 
   return (
-    <div style={{
-      background:'#111827', border:`1px solid ${alertStyle.border}`,
-      borderRadius:10, padding:'14px 16px',
-      borderLeft:`3px solid ${alertStyle.color}`
-    }}>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12 }}>
-        <div style={{ flex:1 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
-            <span style={{
-              display:'inline-flex', padding:'2px 8px', borderRadius:4,
-              background: isGdacs ? 'rgba(59,130,246,0.15)' : 'rgba(139,92,246,0.15)',
-              color: isGdacs ? '#3b82f6' : '#8b5cf6', fontSize:10, fontWeight:700
-            }}>
-              {event.source || (isGdacs ? 'GDACS' : 'USGS')}
+    <div
+      style={{
+        background: "#111827",
+        border: `1px solid ${alertStyle.border}`,
+        borderLeft: `4px solid ${alertStyle.color}`,
+        borderRadius: "12px",
+        padding: "18px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: "15px",
+        }}
+      >
+        <div style={{ flex: 1 }}>
+          {/* Tags */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+              marginBottom: "8px",
+            }}
+          >
+            <span
+              style={{
+                padding: "4px 9px",
+                borderRadius: "5px",
+                background: isGdacs
+                  ? "rgba(59,130,246,0.15)"
+                  : "rgba(139,92,246,0.15)",
+                color: isGdacs
+                  ? "#3b82f6"
+                  : "#a78bfa",
+                fontSize: "11px",
+                fontWeight: "700",
+              }}
+            >
+              {source}
             </span>
+
             {event.eventtype && (
-              <span className="tag" style={{ textTransform:'capitalize' }}>{event.eventtype}</span>
-            )}
-            {event.magnitude && (
-              <span style={{ fontSize:12, color:'#f59e0b', fontWeight:700 }}>
-                M {event.magnitude}
+              <span
+                style={{
+                  padding: "4px 9px",
+                  borderRadius: "5px",
+                  background: "#1e293b",
+                  color: "#94a3b8",
+                  fontSize: "11px",
+                  textTransform: "capitalize",
+                }}
+              >
+                {event.eventtype}
               </span>
             )}
+
+            {event.magnitude !== null &&
+              event.magnitude !== undefined && (
+                <span
+                  style={{
+                    color: "#f59e0b",
+                    fontSize: "12px",
+                    fontWeight: "700",
+                  }}
+                >
+                  M {event.magnitude}
+                </span>
+              )}
           </div>
-          <div style={{ fontWeight:600, color:'#f1f5f9', fontSize:14, marginBottom:4 }}>
-            {event.title || event.place || event.name || 'Unknown Event'}
+
+          {/* Title */}
+          <div
+            style={{
+              color: "#f1f5f9",
+              fontSize: "15px",
+              fontWeight: "600",
+              marginBottom: "8px",
+            }}
+          >
+            {event.title}
           </div>
-          <div style={{ fontSize:12, color:'#64748b', display:'flex', gap:12, flexWrap:'wrap' }}>
-            {event.country && <span>📍 {event.country}</span>}
+
+          {/* Details */}
+          <div
+            style={{
+              display: "flex",
+              gap: "15px",
+              flexWrap: "wrap",
+              color: "#64748b",
+              fontSize: "12px",
+            }}
+          >
+            {event.country && (
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                <Globe
+                  size={12}
+                  style={{
+                    marginRight: "5px",
+                  }}
+                />
+
+                {event.country}
+              </span>
+            )}
+
+            {event.place &&
+              event.place !== event.title && (
+                <span>
+                  {event.place}
+                </span>
+              )}
+
             {event.fromdate && (
-              <span>🕐 {new Date(event.fromdate).toLocaleDateString('en-IN', {
-                day:'numeric', month:'short', year:'numeric'
-              })}</span>
+              <span>
+                {event.fromdate}
+              </span>
             )}
-            {event.time && (
-              <span>🕐 {new Date(event.time).toLocaleDateString('en-IN', {
-                day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'
-              })}</span>
-            )}
-            {event.severity_category && (
-              <span style={{ color:'#94a3b8' }}>Sev: {event.severity_category}</span>
-            )}
+
+            {event.latitude !== null &&
+              event.longitude !== null && (
+                <span>
+                  {Number(event.latitude).toFixed(3)},{" "}
+                  {Number(event.longitude).toFixed(3)}
+                </span>
+              )}
           </div>
         </div>
-        <div style={{
-          display:'flex', flexDirection:'column', alignItems:'flex-end', gap:6, flexShrink:0
-        }}>
-          {event.alertlevel && (
-            <span style={{
-              padding:'4px 10px', borderRadius:20, fontSize:11, fontWeight:700,
-              background: alertStyle.bg, color: alertStyle.color, border:`1px solid ${alertStyle.border}`
-            }}>
-              {event.alertlevel}
-            </span>
-          )}
-          {(event.population_affected || event.affected_pop) && (
-            <span style={{ fontSize:11, color:'#94a3b8' }}>
-              👥 {Number(event.population_affected || event.affected_pop || 0).toLocaleString()} affected
-            </span>
-          )}
+
+        {/* Alert */}
+        <div
+          style={{
+            padding: "5px 10px",
+            borderRadius: "20px",
+            background: alertStyle.bg,
+            color: alertStyle.color,
+            fontSize: "11px",
+            fontWeight: "700",
+            height: "fit-content",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {event.alertlevel || "Green"}
         </div>
       </div>
     </div>
@@ -80,107 +271,407 @@ function EventCard({ event }) {
 }
 
 export default function LiveFeed() {
-  const [feed, setFeed]     = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [source, setSource] = useState('all');
-  const [lastRefresh, setLastRefresh] = useState(null);
+  const [feed, setFeed] = useState(null);
 
-  const load = () => {
-    setLoading(true);
-    getLiveFeed()
-      .then(d => { setFeed(d); setLastRefresh(new Date()); })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+  const [loading, setLoading] =
+    useState(true);
+
+  const [refreshing, setRefreshing] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const loadFeed = async () => {
+    try {
+      setError("");
+
+      const data = await getLiveFeed();
+
+      console.log(
+        "Live Feed Response:",
+        data
+      );
+
+      setFeed(data);
+    } catch (err) {
+      console.error(
+        "Live feed API error:",
+        err
+      );
+
+      const message =
+        err?.response?.data?.detail ||
+        "Unable to fetch live disaster feed.";
+
+      setError(message);
+
+      setFeed(null);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
 
   useEffect(() => {
-    load();
-    // Auto-refresh every 60 seconds
-    const interval = setInterval(load, 60000);
-    return () => clearInterval(interval);
+    loadFeed();
   }, []);
 
-  const gdacsEvents = feed?.gdacs?.events || [];
-  const usgsEvents  = feed?.usgs?.events  || [];
+  const handleRefresh = () => {
+    setRefreshing(true);
+    loadFeed();
+  };
+
+  const gdacsEvents = Array.isArray(
+    feed?.gdacs?.events
+  )
+    ? feed.gdacs.events
+    : [];
+
+  const usgsEvents = Array.isArray(
+    feed?.usgs?.events
+  )
+    ? feed.usgs.events
+    : [];
 
   const allEvents = [
-    ...gdacsEvents.map(e => ({ ...e, source:'GDACS' })),
-    ...usgsEvents.map(e => ({ ...e, source:'USGS' })),
-  ].sort((a, b) => {
-    // Sort by date
-    const da = new Date(a.fromdate || a.time || 0);
-    const db = new Date(b.fromdate || b.time || 0);
-    return db - da;
-  });
+    ...gdacsEvents.map((event) =>
+      normalizeEvent(event, "GDACS")
+    ),
 
-  const displayed = source === 'all' ? allEvents
-    : allEvents.filter(e => e.source === source);
+    ...usgsEvents.map((event) =>
+      normalizeEvent(event, "USGS")
+    ),
+  ];
+
+  const redAlerts = allEvents.filter(
+    (event) =>
+      String(
+        event.alertlevel || ""
+      ).toLowerCase() === "red"
+  ).length;
+
+  const totalEvents =
+    feed?.total_events !== undefined
+      ? feed.total_events
+      : allEvents.length;
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="spinner" />
+
+        <p>
+          Fetching live disaster data...
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div>
-      <div className="topbar">
-        <div className="topbar-title">
-          <h2>Live Disaster Feed</h2>
-          <p>
-            GDACS ({gdacsEvents.length} events) + USGS ({usgsEvents.length} earthquakes)
-            {lastRefresh && ` • Updated ${lastRefresh.toLocaleTimeString()}`}
+    <div className="page-container">
+      {/* Header */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "20px",
+          marginBottom: "25px",
+          flexWrap: "wrap",
+        }}
+      >
+        <div>
+          <h1
+            style={{
+              margin: 0,
+              color: "#f1f5f9",
+              fontSize: "30px",
+              fontWeight: "700",
+            }}
+          >
+            Live Disaster Feed
+          </h1>
+
+          <p
+            style={{
+              marginTop: "7px",
+              color: "#64748b",
+              fontSize: "13px",
+            }}
+          >
+            Real-time disaster information
+            from GDACS and USGS
           </p>
         </div>
-        <div className="topbar-actions">
-          {['all','GDACS','USGS'].map(s => (
-            <button key={s}
-              className={`btn btn-sm ${source === s ? 'btn-primary' : 'btn-ghost'}`}
-              onClick={() => setSource(s)}>
-              {s === 'all' ? 'All' : s}
-            </button>
-          ))}
-          <button className="btn btn-ghost btn-sm" onClick={load} disabled={loading}>
-            <RefreshCw size={13} className={loading ? 'spin' : ''} />
-            {loading ? 'Loading...' : 'Refresh'}
-          </button>
+
+        <button
+          className="btn btn-primary"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+          }}
+        >
+          <RefreshCw
+            size={15}
+            style={{
+              animation: refreshing
+                ? "spin 1s linear infinite"
+                : "none",
+            }}
+          />
+
+          {refreshing
+            ? "Refreshing..."
+            : "Refresh Feed"}
+        </button>
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div
+          style={{
+            padding: "15px",
+            marginBottom: "20px",
+            borderRadius: "10px",
+            background:
+              "rgba(239,68,68,0.1)",
+            border:
+              "1px solid rgba(239,68,68,0.3)",
+            color: "#ef4444",
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
+          <AlertTriangle
+            size={16}
+            style={{
+              marginRight: "8px",
+              flexShrink: 0,
+            }}
+          />
+
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Statistics */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns:
+            "repeat(auto-fit, minmax(190px, 1fr))",
+          gap: "15px",
+          marginBottom: "25px",
+        }}
+      >
+        {/* Total */}
+        <div className="stat-card">
+          <Radio
+            size={22}
+            color="#10b981"
+          />
+
+          <div
+            style={{
+              fontSize: "26px",
+              fontWeight: "700",
+              color: "#f1f5f9",
+              marginTop: "8px",
+            }}
+          >
+            {totalEvents}
+          </div>
+
+          <div
+            style={{
+              color: "#64748b",
+              fontSize: "12px",
+            }}
+          >
+            Total Events
+          </div>
+        </div>
+
+        {/* GDACS */}
+        <div className="stat-card">
+          <Globe
+            size={22}
+            color="#3b82f6"
+          />
+
+          <div
+            style={{
+              fontSize: "26px",
+              fontWeight: "700",
+              color: "#f1f5f9",
+              marginTop: "8px",
+            }}
+          >
+            {gdacsEvents.length}
+          </div>
+
+          <div
+            style={{
+              color: "#64748b",
+              fontSize: "12px",
+            }}
+          >
+            GDACS Events
+          </div>
+        </div>
+
+        {/* USGS */}
+        <div className="stat-card">
+          <Waves
+            size={22}
+            color="#8b5cf6"
+          />
+
+          <div
+            style={{
+              fontSize: "26px",
+              fontWeight: "700",
+              color: "#f1f5f9",
+              marginTop: "8px",
+            }}
+          >
+            {usgsEvents.length}
+          </div>
+
+          <div
+            style={{
+              color: "#64748b",
+              fontSize: "12px",
+            }}
+          >
+            USGS Earthquakes
+          </div>
+        </div>
+
+        {/* Red Alerts */}
+        <div className="stat-card">
+          <Activity
+            size={22}
+            color="#ef4444"
+          />
+
+          <div
+            style={{
+              fontSize: "26px",
+              fontWeight: "700",
+              color: "#f1f5f9",
+              marginTop: "8px",
+            }}
+          >
+            {redAlerts}
+          </div>
+
+          <div
+            style={{
+              color: "#64748b",
+              fontSize: "12px",
+            }}
+          >
+            Red Alerts
+          </div>
         </div>
       </div>
 
-      <div className="page-container">
-        {/* Stats Row */}
-        <div className="grid-4" style={{ marginBottom:20 }}>
-          {[
-            { label:'GDACS Events', value:gdacsEvents.length, icon:'🌍', color:'#3b82f6' },
-            { label:'USGS Earthquakes', value:usgsEvents.length, icon:'🌋', color:'#8b5cf6' },
-            {
-              label:'Red Alerts',
-              value: allEvents.filter(e => e.alertlevel === 'Red').length,
-              icon:'🔴', color:'#ef4444'
-            },
-            {
-              label:'Total Events',
-              value: allEvents.length, icon:'📡', color:'#10b981'
-            },
-          ].map(({ label, value, icon, color }) => (
-            <div key={label} className="stat-card" style={{ '--card-accent': color }}>
-              <div style={{ fontSize:24, marginBottom:8 }}>{icon}</div>
-              <div className="stat-card-value">{value}</div>
-              <div className="stat-card-label">{label}</div>
-            </div>
-          ))}
+      {/* Events Container */}
+      <div
+        style={{
+          background: "#0f172a",
+          borderRadius: "14px",
+          padding: "20px",
+          border: "1px solid #1e293b",
+        }}
+      >
+        {/* Events Header */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            marginBottom: "18px",
+          }}
+        >
+          <Radio
+            size={18}
+            color="#10b981"
+          />
+
+          <h2
+            style={{
+              margin: 0,
+              color: "#f1f5f9",
+              fontSize: "18px",
+            }}
+          >
+            Live Events
+          </h2>
+
+          <span
+            style={{
+              marginLeft: "auto",
+              color: "#64748b",
+              fontSize: "12px",
+            }}
+          >
+            {allEvents.length} events
+          </span>
         </div>
 
-        {/* Events */}
-        {loading ? (
-          <div className="loading-screen">
-            <div className="spinner" /><p>Fetching live data...</p>
-          </div>
-        ) : displayed.length === 0 ? (
-          <div className="empty-state">
-            <Radio size={40} />
-            <p>No live events at this time</p>
-            <p style={{ fontSize:11 }}>Live APIs may be unavailable. Try refreshing.</p>
+        {/* Empty State */}
+        {allEvents.length === 0 ? (
+          <div
+            className="empty-state"
+            style={{
+              padding: "50px 20px",
+              textAlign: "center",
+            }}
+          >
+            <Radio
+              size={40}
+              style={{
+                marginBottom: "10px",
+              }}
+            />
+
+            <p>
+              No live events at this time
+            </p>
+
+            <p
+              style={{
+                fontSize: "11px",
+                color: "#64748b",
+              }}
+            >
+              Live APIs may be unavailable.
+              Try refreshing.
+            </p>
           </div>
         ) : (
-          <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-            {displayed.map((event, i) => (
-              <EventCard key={`${event.source}-${i}`} event={event} />
-            ))}
+          /* Event Cards */
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+            }}
+          >
+            {allEvents.map(
+              (event, index) => (
+                <EventCard
+                  key={`${event.source}-${index}`}
+                  event={event}
+                />
+              )
+            )}
           </div>
         )}
       </div>

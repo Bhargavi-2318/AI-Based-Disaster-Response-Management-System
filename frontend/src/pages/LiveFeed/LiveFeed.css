@@ -1,0 +1,1046 @@
+/* =========================================================
+   LIVE DISASTER FEED — LIGHT + DARK THEME
+========================================================= */
+
+.page-container {
+  width: 100%;
+  min-height: 100vh;
+  padding: 30px;
+  box-sizing: border-box;
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+.page-container,
+.page-container * {
+  box-sizing: border-box;
+}
+
+.page-container * {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.page-container h1 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.page-container h1+p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* =========================================================
+   REFRESH BUTTON
+========================================================= */
+
+.page-container .btn.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.14);
+  transition: 0.2s ease;
+}
+
+.page-container .btn.btn-primary:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.page-container .btn.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.page-container>div[style*="rgba(239,68,68"] {
+  background: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  color: #b91c1c !important;
+}
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+.page-container .stat-card {
+  min-height: 105px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.25s ease;
+}
+
+.page-container .stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09);
+}
+
+.page-container .stat-card>div {
+  color: #0f172a;
+  opacity: 1;
+  visibility: visible;
+}
+
+.page-container .stat-card>div:last-child {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.page-container .stat-card svg {
+  display: block;
+  opacity: 1;
+}
+
+/* Stat number */
+
+.page-container .stat-card div[style*="fontSize: 26px"],
+.page-container .stat-card div[style*="fontSize:26px"] {
+  color: #0f172a;
+  font-weight: 700;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================================
+   LIVE EVENTS CONTAINER
+========================================================= */
+
+.page-container>div:last-child {
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  color: #0f172a;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* =========================================================
+   LIVE EVENTS HEADER
+========================================================= */
+
+.page-container>div:last-child h2 {
+  color: #0f172a;
+  font-size: 18px;
+  font-weight: 700;
+  opacity: 1;
+  visibility: visible;
+}
+
+.page-container>div:last-child>div:first-child span {
+  color: #64748b;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================================
+   EVENT LIST
+========================================================= */
+
+.page-container>div:last-child>div:last-child {
+  color: #0f172a;
+}
+
+/* =========================================================
+   EVENT CARDS
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+  opacity: 1;
+  visibility: visible;
+  color: #0f172a;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* =========================================================
+   EVENT CARD TEXT
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div span,
+.page-container>div:last-child>div:last-child>div div {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================================
+   EVENT TITLE
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"] {
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Extra title selector */
+
+.page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2) {
+  color: #0f172a;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================================
+   SOURCE BADGE
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div span[style*="rgba(59,130,246"] {
+  background: #eff6ff !important;
+  color: #2563eb !important;
+  border: 1px solid #dbeafe !important;
+}
+
+/* =========================================================
+   EVENT TYPE BADGE
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div span[style*="#1e293b"] {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+/* =========================================================
+   MAGNITUDE
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div span[style*="#f59e0b"] {
+  color: #d97706 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+/* =========================================================
+   EVENT DETAILS
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div div[style*="#64748b"] {
+  color: #64748b !important;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================================
+   EVENT COUNTRY / DATE / COORDINATES
+========================================================= */
+
+.page-container>div:last-child>div:last-child>div span {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* =========================================================
+   ALERT BADGES — LIGHT
+========================================================= */
+
+/* Green */
+
+.page-container>div:last-child>div:last-child>div div[style*="#10b981"] {
+  color: #047857 !important;
+  background: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+/* Orange */
+
+.page-container>div:last-child>div:last-child>div div[style*="#f97316"] {
+  color: #c2410c !important;
+  background: #fff7ed !important;
+  border: 1px solid #fed7aa !important;
+}
+
+/* Red */
+
+.page-container>div:last-child>div:last-child>div div[style*="#ef4444"] {
+  color: #b91c1c !important;
+  background: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.page-container .empty-state {
+  background: #ffffff;
+  color: #64748b;
+  opacity: 1;
+}
+
+.page-container .empty-state p {
+  color: #475569;
+  opacity: 1;
+}
+
+.page-container .empty-state p:last-child {
+  color: #64748b;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.loading-screen {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #f4f7fb;
+  color: #64748b;
+}
+
+.loading-screen p {
+  color: #64748b;
+}
+
+.loading-screen .spinner {
+  border-color: #dbeafe;
+  border-top-color: #2563eb;
+}
+
+/* =========================================================
+   DARK THEME
+   Multiple selectors for theme compatibility
+========================================================= */
+
+body.dark .page-container,
+.dark .page-container,
+body.dark-mode .page-container,
+.dark-mode .page-container,
+html.dark .page-container,
+html.dark-mode .page-container,
+html[data-theme="dark"] .page-container,
+body[data-theme="dark"] .page-container {
+  background: #070b14 !important;
+  color: #e5e7eb !important;
+}
+
+/* =========================================================
+   DARK HEADER
+========================================================= */
+
+body.dark .page-container h1,
+.dark .page-container h1,
+body.dark-mode .page-container h1,
+.dark-mode .page-container h1,
+html.dark .page-container h1,
+html.dark-mode .page-container h1,
+html[data-theme="dark"] .page-container h1,
+body[data-theme="dark"] .page-container h1 {
+  color: #f8fafc !important;
+}
+
+body.dark .page-container h1+p,
+.dark .page-container h1+p,
+body.dark-mode .page-container h1+p,
+.dark-mode .page-container h1+p,
+html.dark .page-container h1+p,
+html.dark-mode .page-container h1+p,
+html[data-theme="dark"] .page-container h1+p,
+body[data-theme="dark"] .page-container h1+p {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK STAT CARDS
+========================================================= */
+
+body.dark .page-container .stat-card,
+.dark .page-container .stat-card,
+body.dark-mode .page-container .stat-card,
+.dark-mode .page-container .stat-card,
+html.dark .page-container .stat-card,
+html.dark-mode .page-container .stat-card,
+html[data-theme="dark"] .page-container .stat-card,
+body[data-theme="dark"] .page-container .stat-card {
+  background: #0d1728 !important;
+  border-color: #1d304b !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .page-container .stat-card:hover,
+.dark .page-container .stat-card:hover,
+body.dark-mode .page-container .stat-card:hover,
+.dark-mode .page-container .stat-card:hover,
+html.dark .page-container .stat-card:hover,
+html.dark-mode .page-container .stat-card:hover,
+html[data-theme="dark"] .page-container .stat-card:hover,
+body[data-theme="dark"] .page-container .stat-card:hover {
+  background: #111c2e !important;
+  border-color: #334155 !important;
+}
+
+body.dark .page-container .stat-card>div,
+.dark .page-container .stat-card>div,
+body.dark-mode .page-container .stat-card>div,
+.dark-mode .page-container .stat-card>div,
+html.dark .page-container .stat-card>div,
+html.dark-mode .page-container .stat-card>div,
+html[data-theme="dark"] .page-container .stat-card>div,
+body[data-theme="dark"] .page-container .stat-card>div {
+  color: #f8fafc !important;
+}
+
+body.dark .page-container .stat-card>div:last-child,
+.dark .page-container .stat-card>div:last-child,
+body.dark-mode .page-container .stat-card>div:last-child,
+.dark-mode .page-container .stat-card>div:last-child,
+html.dark .page-container .stat-card>div:last-child,
+html.dark-mode .page-container .stat-card>div:last-child,
+html[data-theme="dark"] .page-container .stat-card>div:last-child,
+body[data-theme="dark"] .page-container .stat-card>div:last-child {
+  color: #94a3b8 !important;
+}
+
+body.dark .page-container .stat-card div[style*="fontSize: 26px"],
+.dark .page-container .stat-card div[style*="fontSize: 26px"],
+body.dark-mode .page-container .stat-card div[style*="fontSize: 26px"],
+.dark-mode .page-container .stat-card div[style*="fontSize: 26px"],
+html.dark .page-container .stat-card div[style*="fontSize: 26px"],
+html.dark-mode .page-container .stat-card div[style*="fontSize: 26px"],
+html[data-theme="dark"] .page-container .stat-card div[style*="fontSize: 26px"],
+body[data-theme="dark"] .page-container .stat-card div[style*="fontSize: 26px"] {
+  color: #f8fafc !important;
+}
+
+/* =========================================================
+   DARK LIVE EVENTS CONTAINER
+========================================================= */
+
+body.dark .page-container>div:last-child,
+.dark .page-container>div:last-child,
+body.dark-mode .page-container>div:last-child,
+.dark-mode .page-container>div:last-child,
+html.dark .page-container>div:last-child,
+html.dark-mode .page-container>div:last-child,
+html[data-theme="dark"] .page-container>div:last-child,
+body[data-theme="dark"] .page-container>div:last-child {
+  background: #0d1728 !important;
+  border-color: #263d5c !important;
+  color: #e5e7eb !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* =========================================================
+   DARK LIVE EVENTS HEADER
+========================================================= */
+
+body.dark .page-container>div:last-child h2,
+.dark .page-container>div:last-child h2,
+body.dark-mode .page-container>div:last-child h2,
+.dark-mode .page-container>div:last-child h2,
+html.dark .page-container>div:last-child h2,
+html.dark-mode .page-container>div:last-child h2,
+html[data-theme="dark"] .page-container>div:last-child h2,
+body[data-theme="dark"] .page-container>div:last-child h2 {
+  color: #f8fafc !important;
+}
+
+body.dark .page-container>div:last-child>div:first-child span,
+.dark .page-container>div:last-child>div:first-child span,
+body.dark-mode .page-container>div:last-child>div:first-child span,
+.dark-mode .page-container>div:last-child>div:first-child span,
+html.dark .page-container>div:last-child>div:first-child span,
+html.dark-mode .page-container>div:last-child>div:first-child span,
+html[data-theme="dark"] .page-container>div:last-child>div:first-child span,
+body[data-theme="dark"] .page-container>div:last-child>div:first-child span {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK EVENT CARDS
+========================================================= */
+
+body.dark .page-container>div:last-child>div:last-child>div,
+.dark .page-container>div:last-child>div:last-child>div,
+body.dark-mode .page-container>div:last-child>div:last-child>div,
+.dark-mode .page-container>div:last-child>div:last-child>div,
+html.dark .page-container>div:last-child>div:last-child>div,
+html.dark-mode .page-container>div:last-child>div:last-child>div,
+html[data-theme="dark"] .page-container>div:last-child>div:last-child>div,
+body[data-theme="dark"] .page-container>div:last-child>div:last-child>div {
+  background: #111827 !important;
+  color: #e5e7eb !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* =========================================================
+   DARK EVENT TITLE
+========================================================= */
+
+body.dark .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+.dark .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+body.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+html.dark .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+html.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+html[data-theme="dark"] .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+body[data-theme="dark"] .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"] {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* =========================================================
+   DARK EVENT TEXT
+========================================================= */
+
+body.dark .page-container>div:last-child>div:last-child>div,
+.dark .page-container>div:last-child>div:last-child>div,
+body.dark-mode .page-container>div:last-child>div:last-child>div,
+.dark-mode .page-container>div:last-child>div:last-child>div,
+html.dark .page-container>div:last-child>div:last-child>div,
+html.dark-mode .page-container>div:last-child>div:last-child>div,
+html[data-theme="dark"] .page-container>div:last-child>div:last-child>div,
+body[data-theme="dark"] .page-container>div:last-child>div:last-child>div {
+  color: #e5e7eb !important;
+}
+
+body.dark .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+.dark .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+body.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+html.dark .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+html.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+html[data-theme="dark"] .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+body[data-theme="dark"] .page-container>div:last-child>div:last-child>div div[style*="#64748b"] {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK BADGES
+========================================================= */
+
+body.dark .page-container>div:last-child>div:last-child>div span[style*="rgba(59,130,246"],
+.dark .page-container>div:last-child>div:last-child>div span[style*="rgba(59,130,246"],
+body.dark-mode .page-container>div:last-child>div:last-child>div span[style*="rgba(59,130,246"],
+.dark-mode .page-container>div:last-child>div:last-child>div span[style*="rgba(59,130,246"] {
+  background: #172554 !important;
+  color: #93c5fd !important;
+  border-color: #1e3a8a !important;
+}
+
+body.dark .page-container>div:last-child>div:last-child>div span[style*="rgba(139,92,246"],
+.dark .page-container>div:last-child>div:last-child>div span[style*="rgba(139,92,246"],
+body.dark-mode .page-container>div:last-child>div:last-child>div span[style*="rgba(139,92,246"],
+.dark-mode .page-container>div:last-child>div:last-child>div span[style*="rgba(139,92,246"] {
+  background: #2e1065 !important;
+  color: #c4b5fd !important;
+  border-color: #5b21b6 !important;
+}
+
+body.dark .page-container>div:last-child>div:last-child>div span[style*="#1e293b"],
+.dark .page-container>div:last-child>div:last-child>div span[style*="#1e293b"],
+body.dark-mode .page-container>div:last-child>div:last-child>div span[style*="#1e293b"],
+.dark-mode .page-container>div:last-child>div:last-child>div span[style*="#1e293b"] {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+/* =========================================================
+   DARK MAGNITUDE
+========================================================= */
+
+body.dark .page-container>div:last-child>div:last-child>div span[style*="#f59e0b"],
+.dark .page-container>div:last-child>div:last-child>div span[style*="#f59e0b"],
+body.dark-mode .page-container>div:last-child>div:last-child>div span[style*="#f59e0b"],
+.dark-mode .page-container>div:last-child>div:last-child>div span[style*="#f59e0b"] {
+  color: #fbbf24 !important;
+}
+
+/* =========================================================
+   DARK ALERT BADGES
+========================================================= */
+
+body.dark .page-container>div:last-child>div:last-child>div div[style*="#10b981"],
+.dark .page-container>div:last-child>div:last-child>div div[style*="#10b981"],
+body.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#10b981"],
+.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#10b981"] {
+  background: #052e16 !important;
+  border-color: #166534 !important;
+  color: #4ade80 !important;
+}
+
+body.dark .page-container>div:last-child>div:last-child>div div[style*="#f97316"],
+.dark .page-container>div:last-child>div:last-child>div div[style*="#f97316"],
+body.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f97316"],
+.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f97316"] {
+  background: #431407 !important;
+  border-color: #9a3412 !important;
+  color: #fb923c !important;
+}
+
+body.dark .page-container>div:last-child>div:last-child>div div[style*="#ef4444"],
+.dark .page-container>div:last-child>div:last-child>div div[style*="#ef4444"],
+body.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#ef4444"],
+.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#ef4444"] {
+  background: #450a0a !important;
+  border-color: #991b1b !important;
+  color: #fca5a5 !important;
+}
+
+/* =========================================================
+   DARK EMPTY STATE
+========================================================= */
+
+body.dark .page-container .empty-state,
+.dark .page-container .empty-state,
+body.dark-mode .page-container .empty-state,
+.dark-mode .page-container .empty-state,
+html.dark .page-container .empty-state,
+html.dark-mode .page-container .empty-state,
+html[data-theme="dark"] .page-container .empty-state,
+body[data-theme="dark"] .page-container .empty-state {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  color: #94a3b8 !important;
+}
+
+body.dark .page-container .empty-state p,
+.dark .page-container .empty-state p,
+body.dark-mode .page-container .empty-state p,
+.dark-mode .page-container .empty-state p,
+html.dark .page-container .empty-state p,
+html.dark-mode .page-container .empty-state p,
+html[data-theme="dark"] .page-container .empty-state p,
+body[data-theme="dark"] .page-container .empty-state p {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK LOADING
+========================================================= */
+
+body.dark .loading-screen,
+.dark .loading-screen,
+body.dark-mode .loading-screen,
+.dark-mode .loading-screen,
+html.dark .loading-screen,
+html.dark-mode .loading-screen,
+html[data-theme="dark"] .loading-screen,
+body[data-theme="dark"] .loading-screen {
+  background: #070b14 !important;
+  color: #94a3b8 !important;
+}
+
+body.dark .loading-screen p,
+.dark .loading-screen p,
+body.dark-mode .loading-screen p,
+.dark-mode .loading-screen p {
+  color: #94a3b8 !important;
+}
+
+body.dark .loading-screen .spinner,
+.dark .loading-screen .spinner,
+body.dark-mode .loading-screen .spinner,
+.dark-mode .loading-screen .spinner {
+  border-color: #1e3a5f !important;
+  border-top-color: #3b82f6 !important;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+  .page-container {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-container {
+    padding: 18px;
+  }
+
+  .page-container h1 {
+    font-size: 26px;
+  }
+
+  .page-container .stat-card {
+    min-height: 95px;
+  }
+
+  .page-container>div:last-child {
+    padding: 14px;
+  }
+}
+
+/* =========================================================
+   LIVE FEED — FINAL LIGHT THEME OVERRIDE
+   IMPORTANT: KEEP THIS AT THE VERY END OF THE CSS FILE
+========================================================= */
+
+/* Main page */
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container,
+html[data-theme="light"] .page-container,
+body.light .page-container,
+body.light-mode .page-container {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+/* Main heading */
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container h1,
+html[data-theme="light"] .page-container h1,
+body.light .page-container h1,
+body.light-mode .page-container h1 {
+  color: #0f172a !important;
+}
+
+/* Subtitle */
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container p,
+html[data-theme="light"] .page-container p,
+body.light .page-container p,
+body.light-mode .page-container p {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   STAT CARDS
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container .stat-card,
+html[data-theme="light"] .page-container .stat-card,
+body.light .page-container .stat-card,
+body.light-mode .page-container .stat-card {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #dbe3ee !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container .stat-card h2,
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container .stat-card h3,
+html[data-theme="light"] .page-container .stat-card h2,
+html[data-theme="light"] .page-container .stat-card h3,
+body.light .page-container .stat-card h2,
+body.light .page-container .stat-card h3,
+body.light-mode .page-container .stat-card h2,
+body.light-mode .page-container .stat-card h3 {
+  color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container .stat-card span,
+html[data-theme="light"] .page-container .stat-card span,
+body.light .page-container .stat-card span,
+body.light-mode .page-container .stat-card span {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* =========================================================
+   LIVE EVENTS MAIN CARD
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child,
+html[data-theme="light"] .page-container>div:last-child,
+body.light .page-container>div:last-child,
+body.light-mode .page-container>div:last-child {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #dbe3ee !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* =========================================================
+   LIVE EVENTS HEADER
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child h2,
+html[data-theme="light"] .page-container>div:last-child h2,
+body.light .page-container>div:last-child h2,
+body.light-mode .page-container>div:last-child h2 {
+  color: #0f172a !important;
+  opacity: 1 !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child>div:first-child span,
+html[data-theme="light"] .page-container>div:last-child>div:first-child span,
+body.light .page-container>div:last-child>div:first-child span,
+body.light-mode .page-container>div:last-child>div:first-child span {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* =========================================================
+   EVENT CARDS
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child>div:last-child>div,
+html[data-theme="light"] .page-container>div:last-child>div:last-child>div,
+body.light .page-container>div:last-child>div:last-child>div,
+body.light-mode .page-container>div:last-child>div:last-child>div {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #b7ead7 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* =========================================================
+   EVENT TITLE
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+html[data-theme="light"] .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+body.light .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+body.light-mode .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"] {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* =========================================================
+   EVENT TEXT
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child>div:last-child>div,
+html[data-theme="light"] .page-container>div:last-child>div:last-child>div,
+body.light .page-container>div:last-child>div:last-child>div,
+body.light-mode .page-container>div:last-child>div:last-child>div {
+  color: #334155 !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+html[data-theme="light"] .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+body.light .page-container>div:last-child>div:last-child>div div[style*="#64748b"],
+body.light-mode .page-container>div:last-child>div:last-child>div div[style*="#64748b"] {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* =========================================================
+   USGS / GDACS BADGES
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container span[style*="rgba(59,130,246"],
+html[data-theme="light"] .page-container span[style*="rgba(59,130,246"],
+body.light .page-container span[style*="rgba(59,130,246"],
+body.light-mode .page-container span[style*="rgba(59,130,246"] {
+  background: #eff6ff !important;
+  color: #2563eb !important;
+  border-color: #bfdbfe !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container span[style*="rgba(139,92,246"],
+html[data-theme="light"] .page-container span[style*="rgba(139,92,246"],
+body.light .page-container span[style*="rgba(139,92,246"],
+body.light-mode .page-container span[style*="rgba(139,92,246"] {
+  background: #f5f3ff !important;
+  color: #7c3aed !important;
+  border-color: #ddd6fe !important;
+}
+
+/* =========================================================
+   MAGNITUDE
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container span[style*="#f59e0b"],
+html[data-theme="light"] .page-container span[style*="#f59e0b"],
+body.light .page-container span[style*="#f59e0b"],
+body.light-mode .page-container span[style*="#f59e0b"] {
+  color: #d97706 !important;
+}
+
+/* =========================================================
+   GREEN ALERT
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container div[style*="#10b981"],
+html[data-theme="light"] .page-container div[style*="#10b981"],
+body.light .page-container div[style*="#10b981"],
+body.light-mode .page-container div[style*="#10b981"] {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #15803d !important;
+}
+
+/* =========================================================
+   ORANGE ALERT
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container div[style*="#f97316"],
+html[data-theme="light"] .page-container div[style*="#f97316"],
+body.light .page-container div[style*="#f97316"],
+body.light-mode .page-container div[style*="#f97316"] {
+  background: #fff7ed !important;
+  border-color: #fed7aa !important;
+  color: #c2410c !important;
+}
+
+/* =========================================================
+   RED ALERT
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container div[style*="#ef4444"],
+html[data-theme="light"] .page-container div[style*="#ef4444"],
+body.light .page-container div[style*="#ef4444"],
+body.light-mode .page-container div[style*="#ef4444"] {
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #b91c1c !important;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container .empty-state,
+html[data-theme="light"] .page-container .empty-state,
+body.light .page-container .empty-state,
+body.light-mode .page-container .empty-state {
+  background: #ffffff !important;
+  border-color: #dbe3ee !important;
+  color: #64748b !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container .empty-state p,
+html[data-theme="light"] .page-container .empty-state p,
+body.light .page-container .empty-state p,
+body.light-mode .page-container .empty-state p {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   LIGHT LOADING
+========================================================= */
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .loading-screen,
+html[data-theme="light"] .loading-screen,
+body.light .loading-screen,
+body.light-mode .loading-screen {
+  background: #f4f7fb !important;
+  color: #64748b !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .loading-screen p,
+html[data-theme="light"] .loading-screen p,
+body.light .loading-screen p,
+body.light-mode .loading-screen p {
+  color: #64748b !important;
+}
+
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .loading-screen .spinner,
+html[data-theme="light"] .loading-screen .spinner,
+body.light .loading-screen .spinner,
+body.light-mode .loading-screen .spinner {
+  border-color: #dbeafe !important;
+  border-top-color: #2563eb !important;
+}
+
+/* =========================================================
+   FINAL EVENT TITLE VISIBILITY FIX
+========================================================= */
+
+/* LIGHT THEME */
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+html[data-theme="light"] .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+body.light .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+body.light-mode .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2) {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* DARK THEME */
+body.dark .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+.dark .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+body.dark-mode .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+.dark-mode .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+html.dark .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+html.dark-mode .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+html[data-theme="dark"] .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2),
+body[data-theme="dark"] .page-container>div:last-child>div:last-child>div>div>div>div:nth-child(2) {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* DARK THEME */
+body.dark .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+.dark .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+body.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+html.dark .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+html.dark-mode .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+html[data-theme="dark"] .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"],
+body[data-theme="dark"] .page-container>div:last-child>div:last-child>div div[style*="#f1f5f9"] {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* =========================================================
+   FINAL STAT NUMBER VISIBILITY FIX
+========================================================= */
+
+/* LIGHT THEME */
+html:not(.dark):not(.dark-mode):not([data-theme="dark"]) .page-container .stat-card [style*="font-size"],
+html[data-theme="light"] .page-container .stat-card [style*="font-size"],
+body.light .page-container .stat-card [style*="font-size"],
+body.light-mode .page-container .stat-card [style*="font-size"] {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* DARK THEME */
+body.dark .page-container .stat-card [style*="font-size"],
+.dark .page-container .stat-card [style*="font-size"],
+body.dark-mode .page-container .stat-card [style*="font-size"],
+.dark-mode .page-container .stat-card [style*="font-size"],
+html.dark .page-container .stat-card [style*="font-size"],
+html.dark-mode .page-container .stat-card [style*="font-size"],
+html[data-theme="dark"] .page-container .stat-card [style*="font-size"],
+body[data-theme="dark"] .page-container .stat-card [style*="font-size"] {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}

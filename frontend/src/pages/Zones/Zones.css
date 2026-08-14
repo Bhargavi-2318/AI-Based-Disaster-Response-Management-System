@@ -1,0 +1,780 @@
+/* =========================================================
+   ZONES PAGE
+========================================================= */
+
+.zones-page {
+  padding: 30px;
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+/* ================================
+   HEADER
+================================ */
+
+.zones-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 28px;
+}
+
+.zones-header h1 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.zones-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+/* ================================
+   SUMMARY
+================================ */
+
+.zones-summary {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 18px 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.summary-label {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.summary-value {
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.summary-divider {
+  width: 1px;
+  height: 42px;
+  background: #cbd5e1;
+}
+
+/* ================================
+   MAIN CARD
+================================ */
+
+.zones-card {
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+/* ================================
+   CARD HEADER
+================================ */
+
+.zones-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 28px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.zones-card-header h2 {
+  margin: 0;
+  color: #2563eb;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.zones-card-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.zone-count {
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ================================
+   TABLE
+================================ */
+
+.zone-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.zone-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.zone-table th {
+  padding: 15px 18px;
+  background: #2563eb;
+  color: #ffffff;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.zone-table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #334155;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.zone-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.zone-table tbody tr:hover td {
+  background: #f8fbff;
+}
+
+.zone-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ================================
+   INDEX
+================================ */
+
+.zone-index {
+  color: #64748b !important;
+  font-weight: 600;
+  width: 50px;
+}
+
+/* ================================
+   ZONE NAME
+================================ */
+
+.zone-name {
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.zone-id {
+  margin-top: 4px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* ================================
+   POPULATION
+================================ */
+
+.population-cell {
+  color: #0f172a !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ================================
+   SEVERITY BADGES
+================================ */
+
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Critical */
+
+.severity-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* High */
+
+.severity-high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+/* Medium */
+
+.severity-medium {
+  background: #fef3c7;
+  color: #a16207;
+}
+
+/* Low */
+
+.severity-low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* Unknown */
+
+.severity-default {
+  background: #e5e7eb;
+  color: #475569;
+}
+
+/* ================================
+   EMPTY STATE
+================================ */
+
+.zones-empty {
+  padding: 70px 30px;
+  text-align: center;
+  background: #ffffff;
+}
+
+.zones-empty h3 {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 20px;
+}
+
+.zones-empty p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* ================================
+   LOADING
+================================ */
+
+.zones-loading {
+  padding: 50px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 16px;
+}
+
+/* ================================
+   ERROR
+================================ */
+
+.zones-error {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  font-size: 14px;
+}
+
+/* =========================================================
+   DARK THEME
+   Page dark
+   Cards dark
+   Table dark
+   Text light
+========================================================= */
+
+body.dark .zones-page,
+.dark .zones-page,
+body.dark-mode .zones-page,
+.dark-mode .zones-page,
+html.dark .zones-page,
+html.dark-mode .zones-page,
+html[data-theme="dark"] .zones-page,
+body[data-theme="dark"] .zones-page {
+  background: #070b14 !important;
+  color: #f8fafc !important;
+}
+
+/* ================================
+   DARK HEADER
+================================ */
+
+body.dark .zones-header h1,
+.dark .zones-header h1,
+body.dark-mode .zones-header h1,
+.dark-mode .zones-header h1,
+html.dark .zones-header h1,
+html.dark-mode .zones-header h1,
+html[data-theme="dark"] .zones-header h1,
+body[data-theme="dark"] .zones-header h1 {
+  color: #f8fafc !important;
+}
+
+body.dark .zones-header p,
+.dark .zones-header p,
+body.dark-mode .zones-header p,
+.dark-mode .zones-header p,
+html.dark .zones-header p,
+html.dark-mode .zones-header p,
+html[data-theme="dark"] .zones-header p,
+body[data-theme="dark"] .zones-header p {
+  color: #94a3b8 !important;
+}
+
+/* ================================
+   DARK SUMMARY
+================================ */
+
+body.dark .zones-summary,
+.dark .zones-summary,
+body.dark-mode .zones-summary,
+.dark-mode .zones-summary,
+html.dark .zones-summary,
+html.dark-mode .zones-summary,
+html[data-theme="dark"] .zones-summary,
+body[data-theme="dark"] .zones-summary {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .summary-label,
+.dark .summary-label,
+body.dark-mode .summary-label,
+.dark-mode .summary-label,
+html.dark .summary-label,
+html.dark-mode .summary-label,
+html[data-theme="dark"] .summary-label,
+body[data-theme="dark"] .summary-label {
+  color: #94a3b8 !important;
+}
+
+body.dark .summary-value,
+.dark .summary-value,
+body.dark-mode .summary-value,
+.dark-mode .summary-value,
+html.dark .summary-value,
+html.dark-mode .summary-value,
+html[data-theme="dark"] .summary-value,
+body[data-theme="dark"] .summary-value {
+  color: #f8fafc !important;
+}
+
+body.dark .summary-divider,
+.dark .summary-divider,
+body.dark-mode .summary-divider,
+.dark-mode .summary-divider,
+html.dark .summary-divider,
+html.dark-mode .summary-divider,
+html[data-theme="dark"] .summary-divider,
+body[data-theme="dark"] .summary-divider {
+  background: #334155 !important;
+}
+
+/* ================================
+   DARK MAIN CARD
+================================ */
+
+body.dark .zones-card,
+.dark .zones-card,
+body.dark-mode .zones-card,
+.dark-mode .zones-card,
+html.dark .zones-card,
+html.dark-mode .zones-card,
+html[data-theme="dark"] .zones-card,
+body[data-theme="dark"] .zones-card {
+  background: #0d1728 !important;
+  border-color: #1d304b !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ================================
+   DARK CARD HEADER
+================================ */
+
+body.dark .zones-card-header,
+.dark .zones-card-header,
+body.dark-mode .zones-card-header,
+.dark-mode .zones-card-header,
+html.dark .zones-card-header,
+html.dark-mode .zones-card-header,
+html[data-theme="dark"] .zones-card-header,
+body[data-theme="dark"] .zones-card-header {
+  background: #0d1728 !important;
+  border-bottom-color: #1d304b !important;
+}
+
+body.dark .zones-card-header h2,
+.dark .zones-card-header h2,
+body.dark-mode .zones-card-header h2,
+.dark-mode .zones-card-header h2,
+html.dark .zones-card-header h2,
+html.dark-mode .zones-card-header h2,
+html[data-theme="dark"] .zones-card-header h2,
+body[data-theme="dark"] .zones-card-header h2 {
+  color: #60a5fa !important;
+}
+
+body.dark .zones-card-header p,
+.dark .zones-card-header p,
+body.dark-mode .zones-card-header p,
+.dark-mode .zones-card-header p,
+html.dark .zones-card-header p,
+html.dark-mode .zones-card-header p,
+html[data-theme="dark"] .zones-card-header p,
+body[data-theme="dark"] .zones-card-header p {
+  color: #94a3b8 !important;
+}
+
+body.dark .zone-count,
+.dark .zone-count,
+body.dark-mode .zone-count,
+.dark-mode .zone-count,
+html.dark .zone-count,
+html.dark-mode .zone-count,
+html[data-theme="dark"] .zone-count,
+body[data-theme="dark"] .zone-count {
+  background: #172554 !important;
+  color: #93c5fd !important;
+}
+
+/* ================================
+   DARK TABLE
+================================ */
+
+body.dark .zone-table,
+.dark .zone-table,
+body.dark-mode .zone-table,
+.dark-mode .zone-table,
+html.dark .zone-table,
+html.dark-mode .zone-table,
+html[data-theme="dark"] .zone-table,
+body[data-theme="dark"] .zone-table {
+  background: #0d1728 !important;
+}
+
+body.dark .zone-table th,
+.dark .zone-table th,
+body.dark-mode .zone-table th,
+.dark-mode .zone-table th,
+html.dark .zone-table th,
+html.dark-mode .zone-table th,
+html[data-theme="dark"] .zone-table th,
+body[data-theme="dark"] .zone-table th {
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+body.dark .zone-table td,
+.dark .zone-table td,
+body.dark-mode .zone-table td,
+.dark-mode .zone-table td,
+html.dark .zone-table td,
+html.dark-mode .zone-table td,
+html[data-theme="dark"] .zone-table td,
+body[data-theme="dark"] .zone-table td {
+  background: #0d1728 !important;
+  color: #cbd5e1 !important;
+  border-bottom-color: #1d304b !important;
+}
+
+body.dark .zone-table tbody tr:hover td,
+.dark .zone-table tbody tr:hover td,
+body.dark-mode .zone-table tbody tr:hover td,
+.dark-mode .zone-table tbody tr:hover td,
+html.dark .zone-table tbody tr:hover td,
+html.dark-mode .zone-table tbody tr:hover td,
+html[data-theme="dark"] .zone-table tbody tr:hover td,
+body[data-theme="dark"] .zone-table tbody tr:hover td {
+  background: #111f35 !important;
+}
+
+/* ================================
+   DARK INDEX
+================================ */
+
+body.dark .zone-index,
+.dark .zone-index,
+body.dark-mode .zone-index,
+.dark-mode .zone-index,
+html.dark .zone-index,
+html.dark-mode .zone-index,
+html[data-theme="dark"] .zone-index,
+body[data-theme="dark"] .zone-index {
+  color: #7890ad !important;
+}
+
+/* ================================
+   DARK ZONE NAME
+================================ */
+
+body.dark .zone-name,
+.dark .zone-name,
+body.dark-mode .zone-name,
+.dark-mode .zone-name,
+html.dark .zone-name,
+html.dark-mode .zone-name,
+html[data-theme="dark"] .zone-name,
+body[data-theme="dark"] .zone-name {
+  color: #f8fafc !important;
+}
+
+body.dark .zone-id,
+.dark .zone-id,
+body.dark-mode .zone-id,
+.dark-mode .zone-id,
+html.dark .zone-id,
+html.dark-mode .zone-id,
+html[data-theme="dark"] .zone-id,
+body[data-theme="dark"] .zone-id {
+  color: #64748b !important;
+}
+
+/* ================================
+   DARK POPULATION
+================================ */
+
+body.dark .population-cell,
+.dark .population-cell,
+body.dark-mode .population-cell,
+.dark-mode .population-cell,
+html.dark .population-cell,
+html.dark-mode .population-cell,
+html[data-theme="dark"] .population-cell,
+body[data-theme="dark"] .population-cell {
+  color: #f8fafc !important;
+}
+
+/* ================================
+   DARK SEVERITY BADGES
+================================ */
+
+body.dark .severity-critical,
+.dark .severity-critical,
+body.dark-mode .severity-critical,
+.dark-mode .severity-critical,
+html.dark .severity-critical,
+html.dark-mode .severity-critical,
+html[data-theme="dark"] .severity-critical,
+body[data-theme="dark"] .severity-critical {
+  background: #450a0a !important;
+  color: #fca5a5 !important;
+}
+
+body.dark .severity-high,
+.dark .severity-high,
+body.dark-mode .severity-high,
+.dark-mode .severity-high,
+html.dark .severity-high,
+html.dark-mode .severity-high,
+html[data-theme="dark"] .severity-high,
+body[data-theme="dark"] .severity-high {
+  background: #431407 !important;
+  color: #fdba74 !important;
+}
+
+body.dark .severity-medium,
+.dark .severity-medium,
+body.dark-mode .severity-medium,
+.dark-mode .severity-medium,
+html.dark .severity-medium,
+html.dark-mode .severity-medium,
+html[data-theme="dark"] .severity-medium,
+body[data-theme="dark"] .severity-medium {
+  background: #422006 !important;
+  color: #fcd34d !important;
+}
+
+body.dark .severity-low,
+.dark .severity-low,
+body.dark-mode .severity-low,
+.dark-mode .severity-low,
+html.dark .severity-low,
+html.dark-mode .severity-low,
+html[data-theme="dark"] .severity-low,
+body[data-theme="dark"] .severity-low {
+  background: #052e16 !important;
+  color: #86efac !important;
+}
+
+body.dark .severity-default,
+.dark .severity-default,
+body.dark-mode .severity-default,
+.dark-mode .severity-default,
+html.dark .severity-default,
+html.dark-mode .severity-default,
+html[data-theme="dark"] .severity-default,
+body[data-theme="dark"] .severity-default {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+
+/* ================================
+   DARK EMPTY STATE
+================================ */
+
+body.dark .zones-empty,
+.dark .zones-empty,
+body.dark-mode .zones-empty,
+.dark-mode .zones-empty,
+html.dark .zones-empty,
+html.dark-mode .zones-empty,
+html[data-theme="dark"] .zones-empty,
+body[data-theme="dark"] .zones-empty {
+  background: #0d1728 !important;
+}
+
+body.dark .zones-empty h3,
+.dark .zones-empty h3,
+body.dark-mode .zones-empty h3,
+.dark-mode .zones-empty h3,
+html.dark .zones-empty h3,
+html.dark-mode .zones-empty h3,
+html[data-theme="dark"] .zones-empty h3,
+body[data-theme="dark"] .zones-empty h3 {
+  color: #f8fafc !important;
+}
+
+body.dark .zones-empty p,
+.dark .zones-empty p,
+body.dark-mode .zones-empty p,
+.dark-mode .zones-empty p,
+html.dark .zones-empty p,
+html.dark-mode .zones-empty p,
+html[data-theme="dark"] .zones-empty p,
+body[data-theme="dark"] .zones-empty p {
+  color: #94a3b8 !important;
+}
+
+/* ================================
+   DARK LOADING
+================================ */
+
+body.dark .zones-loading,
+.dark .zones-loading,
+body.dark-mode .zones-loading,
+.dark-mode .zones-loading,
+html.dark .zones-loading,
+html.dark-mode .zones-loading,
+html[data-theme="dark"] .zones-loading,
+body[data-theme="dark"] .zones-loading {
+  color: #94a3b8 !important;
+}
+
+/* ================================
+   DARK ERROR
+================================ */
+
+body.dark .zones-error,
+.dark .zones-error,
+body.dark-mode .zones-error,
+.dark-mode .zones-error,
+html.dark .zones-error,
+html.dark-mode .zones-error,
+html[data-theme="dark"] .zones-error,
+body[data-theme="dark"] .zones-error {
+  background: #450a0a !important;
+  color: #fecaca !important;
+  border-color: #7f1d1d !important;
+}
+
+/* ================================
+   THEME TRANSITION
+================================ */
+
+.zones-page,
+.zones-summary,
+.zones-card,
+.zones-card-header,
+.zone-table,
+.zone-table td,
+.zone-table th,
+.zone-count,
+.summary-label,
+.summary-value,
+.zone-name,
+.zone-id,
+.population-cell,
+.zones-empty,
+.zones-error {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1000px) {
+
+  .zones-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .zones-summary {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 700px) {
+
+  .zones-page {
+    padding: 15px;
+  }
+
+  .zones-header h1 {
+    font-size: 30px;
+  }
+
+  .zones-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .summary-divider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .zones-card-header {
+    padding: 20px;
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  .zone-table {
+    min-width: 800px;
+  }
+}

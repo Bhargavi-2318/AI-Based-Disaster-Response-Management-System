@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app.schemas.geospatial import GeospatialResponse
 from app.services.flood_extent import create_flood_extent
@@ -13,14 +13,23 @@ from app.services.geospatial_service import (
 )
 from app.services.impact_map import create_impact_map
 
-router = APIRouter(prefix="/geospatial", tags=["Geospatial"])
+
+router = APIRouter(
+    prefix="/geospatial",
+    tags=["Geospatial"],
+)
 
 
-@router.get("/earthquake", response_model=GeospatialResponse)
+@router.get(
+    "/earthquake",
+    response_model=GeospatialResponse,
+    summary="Generate earthquake impact analysis",
+    description="Generate earthquake impact radius, affected area, GeoJSON, and impact visualization.",
+)
 def earthquake_impact(
-    latitude: float,
-    longitude: float,
-    magnitude: float,
+    latitude: float = Query(..., description="Earthquake latitude."),
+    longitude: float = Query(..., description="Earthquake longitude."),
+    magnitude: float = Query(..., description="Earthquake magnitude."),
 ):
     radius = get_earthquake_radius(magnitude)
 
@@ -52,10 +61,15 @@ def earthquake_impact(
     )
 
 
-@router.get("/flood", response_model=GeospatialResponse)
+@router.get(
+    "/flood",
+    response_model=GeospatialResponse,
+    summary="Generate flood impact analysis",
+    description="Generate flood extent, impact radius, affected area, and GeoJSON.",
+)
 def flood_extent(
-    latitude: float,
-    longitude: float,
+    latitude: float = Query(..., description="Flood latitude."),
+    longitude: float = Query(..., description="Flood longitude."),
 ):
     radius = 5000
 
@@ -79,10 +93,14 @@ def flood_extent(
     )
 
 
-@router.get("/spatial-analysis")
+@router.get(
+    "/spatial-analysis",
+    summary="Perform spatial analysis",
+    description="Perform intersection and clipping analysis between earthquake and flood zones.",
+)
 def spatial_analysis(
-    latitude: float,
-    longitude: float,
+    latitude: float = Query(..., description="Reference latitude."),
+    longitude: float = Query(..., description="Reference longitude."),
 ):
     earthquake_zone = create_buffer(
         latitude,
@@ -107,8 +125,16 @@ def spatial_analysis(
     )
 
     return {
-        "earthquake": convert_to_geojson(earthquake_zone),
-        "flood": convert_to_geojson(flood_zone),
-        "intersection": convert_to_geojson(intersection),
-        "clipped": convert_to_geojson(clipped),
+        "earthquake": convert_to_geojson(
+            earthquake_zone
+        ),
+        "flood": convert_to_geojson(
+            flood_zone
+        ),
+        "intersection": convert_to_geojson(
+            intersection
+        ),
+        "clipped": convert_to_geojson(
+            clipped
+        ),
     }

@@ -1,130 +1,805 @@
-import { useEffect, useState } from 'react';
-import { getTeams } from '../../services/api';
-import { Users, MapPin, Phone, RefreshCw } from 'lucide-react';
+import { useEffect, useState } from "react";
+import {
+  getTeams,
+  getZones,
+  assignTeamToZone,
+  unassignTeamFromZone,
+} from "../../services/api";
+import {
+  Users,
+  MapPin,
+  Phone,
+  RefreshCw,
+  UserRound,
+  UserPlus,
+  UserMinus,
+} from "lucide-react";
+import "./Teams.css";
 
-const STATUS_COLORS = {
-  deployed:   { color:'#10b981', bg:'rgba(16,185,129,0.1)' },
-  standby:    { color:'#3b82f6', bg:'rgba(59,130,246,0.1)' },
-  'in-transit': { color:'#f59e0b', bg:'rgba(245,158,11,0.1)' },
-  transit:    { color:'#f59e0b', bg:'rgba(245,158,11,0.1)' },
-  offline:    { color:'#64748b', bg:'rgba(100,116,139,0.1)' },
+const STATUS_STYLES = {
+  deployed: {
+    color: "#10b981",
+    background: "rgba(16,185,129,0.12)",
+    border: "rgba(16,185,129,0.3)",
+  },
+
+  standby: {
+    color: "#3b82f6",
+    background: "rgba(59,130,246,0.12)",
+    border: "rgba(59,130,246,0.3)",
+  },
+
+  transit: {
+    color: "#f59e0b",
+    background: "rgba(245,158,11,0.12)",
+    border: "rgba(245,158,11,0.3)",
+  },
+
+  "in-transit": {
+    color: "#f59e0b",
+    background: "rgba(245,158,11,0.12)",
+    border: "rgba(245,158,11,0.3)",
+  },
+
+  offline: {
+    color: "#64748b",
+    background: "rgba(100,116,139,0.12)",
+    border: "rgba(100,116,139,0.3)",
+  },
 };
 
-export default function Teams() {
-  const [teams, setTeams]   = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
+function Teams() {
+  const [teams, setTeams] = useState([]);
+  const [zones, setZones] = useState([]);
 
-  const load = () => {
-    setLoading(true);
-    getTeams().then(setTeams).catch(console.error).finally(() => setLoading(false));
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(null);
+
+  const [filter, setFilter] = useState("all");
+
+  const [selectedZone, setSelectedZone] = useState({});
+  const [actionError, setActionError] = useState("");
+  const [actionSuccess, setActionSuccess] = useState("");
+
+  // ==============================
+  // LOAD TEAMS
+  // ==============================
+
+  const loadTeams = async () => {
+    try {
+      setLoading(true);
+
+      const data = await getTeams();
+
+      setTeams(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Teams API error:", error);
+      setTeams([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  useEffect(() => { load(); }, []);
+  // ==============================
+  // LOAD ZONES
+  // ==============================
 
-  const filtered = filter === 'all' ? teams : teams.filter(t => t.status === filter);
+  const loadZones = async () => {
+    try {
+      const data = await getZones();
 
-  const counts = {};
-  teams.forEach(t => { counts[t.status] = (counts[t.status] || 0) + 1; });
+      setZones(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Zones API error:", error);
+      setZones([]);
+    }
+  };
+
+  useEffect(() => {
+    loadTeams();
+    loadZones();
+  }, []);
+
+  // ==============================
+  // REFRESH
+  // ==============================
+
+  const refreshAll = async () => {
+    setActionError("");
+    setActionSuccess("");
+
+    await Promise.all([
+      loadTeams(),
+      loadZones(),
+    ]);
+  };
+
+  // ==============================
+  // ASSIGN TEAM
+  // ==============================
+
+  const handleAssign = async (teamId) => {
+    const zoneId = selectedZone[teamId];
+
+    if (!zoneId) {
+      setActionError(
+        "Please select a disaster zone before assigning the team."
+      );
+      return;
+    }
+
+    try {
+      setActionLoading(`assign-${teamId}`);
+      setActionError("");
+      setActionSuccess("");
+
+      await assignTeamToZone(
+        teamId,
+        Number(zoneId)
+      );
+
+      setActionSuccess(
+        "Team successfully assigned to the disaster zone."
+      );
+
+      setSelectedZone((previous) => ({
+        ...previous,
+        [teamId]: "",
+      }));
+
+      await loadTeams();
+    } catch (error) {
+      console.error(
+        "Assign team error:",
+        error
+      );
+
+      setActionError(
+        error?.response?.data?.detail ||
+        "Failed to assign team to the selected zone."
+      );
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // ==============================
+  // UNASSIGN TEAM
+  // ==============================
+
+  const handleUnassign = async (teamId) => {
+    try {
+      setActionLoading(`unassign-${teamId}`);
+      setActionError("");
+      setActionSuccess("");
+
+      await unassignTeamFromZone(teamId);
+
+      setActionSuccess(
+        "Team successfully removed from the disaster zone."
+      );
+
+      await loadTeams();
+    } catch (error) {
+      console.error(
+        "Unassign team error:",
+        error
+      );
+
+      setActionError(
+        error?.response?.data?.detail ||
+        "Failed to unassign the team."
+      );
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // ==============================
+  // FILTER COUNTS
+  // ==============================
+
+  const counts = {
+    all: teams.length,
+
+    deployed: teams.filter(
+      (t) => t.status === "deployed"
+    ).length,
+
+    standby: teams.filter(
+      (t) => t.status === "standby"
+    ).length,
+
+    transit: teams.filter(
+      (t) =>
+        t.status === "transit" ||
+        t.status === "in-transit"
+    ).length,
+
+    offline: teams.filter(
+      (t) => t.status === "offline"
+    ).length,
+  };
+
+  // ==============================
+  // FILTERED TEAMS
+  // ==============================
+
+  const filteredTeams =
+    filter === "all"
+      ? teams
+      : filter === "transit"
+        ? teams.filter(
+          (t) =>
+            t.status === "transit" ||
+            t.status === "in-transit"
+        )
+        : teams.filter(
+          (t) => t.status === filter
+        );
+
+  // ==============================
+  // PERSONNEL
+  // ==============================
+
+  const totalPersonnel = teams.reduce(
+    (total, team) =>
+      total + Number(team.members || 0),
+    0
+  );
+
+  // ==============================
+  // ZONE NAME
+  // ==============================
+
+  const getZoneName = (zoneId) => {
+    const zone = zones.find(
+      (item) =>
+        Number(item.id) === Number(zoneId)
+    );
+
+    if (!zone) {
+      return `Zone #${zoneId}`;
+    }
+
+    return (
+      zone.name ||
+      zone.district ||
+      zone.state ||
+      `Zone #${zoneId}`
+    );
+  };
 
   return (
-    <div>
-      <div className="topbar">
-        <div className="topbar-title">
-          <h2>Field Teams</h2>
-          <p>{teams.length} teams • {teams.reduce((a, t) => a + (t.members||0), 0)} total personnel</p>
+    <div className="teams-page">
+
+      {/* =========================
+          HEADER
+      ========================= */}
+
+      <div className="teams-header">
+
+        <div>
+          <h1>Field Teams</h1>
+
+          <p>
+            Manage and monitor disaster response
+            teams across affected zones
+          </p>
         </div>
-        <div className="topbar-actions">
-          {['all','deployed','standby','transit','offline'].map(s => (
-            <button key={s}
-              className={`btn btn-sm ${filter === s ? 'btn-primary' : 'btn-ghost'}`}
-              onClick={() => setFilter(s)}>
-              {s.charAt(0).toUpperCase()+s.slice(1)}
-              {s !== 'all' && ` (${counts[s] || 0})`}
-            </button>
-          ))}
-          <button className="btn btn-ghost btn-sm" onClick={load}><RefreshCw size={13} /></button>
-        </div>
+
+        <button
+          className="refresh-teams-btn"
+          onClick={refreshAll}
+          disabled={loading}
+        >
+          <RefreshCw
+            size={17}
+            className={
+              loading ? "spin" : ""
+            }
+          />
+
+          Refresh
+        </button>
+
       </div>
 
-      <div className="page-container">
-        {loading ? (
-          <div className="loading-screen"><div className="spinner" /></div>
-        ) : (
-          <div className="grid-auto">
-            {filtered.map(team => {
-              const s = STATUS_COLORS[team.status] || STATUS_COLORS.offline;
-              return (
-                <div key={team.id} className="card" style={{ borderTop:`2px solid ${s.color}` }}>
-                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:14 }}>
-                    <div>
-                      <div style={{ fontWeight:700, color:'#f1f5f9', fontSize:15 }}>{team.team_name}</div>
-                      <div style={{ fontSize:11, color:'#64748b', marginTop:2, fontFamily:'monospace' }}>
-                        {team.team_code}
-                      </div>
-                    </div>
-                    <span style={{
-                      display:'inline-flex', alignItems:'center', padding:'4px 10px',
-                      borderRadius:20, fontSize:11, fontWeight:600, textTransform:'capitalize',
-                      background: s.bg, color: s.color,
-                      border:`1px solid ${s.color}30`
-                    }}>
-                      <span style={{ width:5, height:5, borderRadius:'50%', background:s.color,
-                        marginRight:5, display:'inline-block' }} />
-                      {team.status}
-                    </span>
+      {/* =========================
+          ACTION MESSAGE
+      ========================= */}
+
+      {actionError && (
+        <div className="team-action-error">
+          {actionError}
+        </div>
+      )}
+
+      {actionSuccess && (
+        <div className="team-action-success">
+          {actionSuccess}
+        </div>
+      )}
+
+      {/* =========================
+          SUMMARY
+      ========================= */}
+
+      <div className="team-summary">
+
+        <div className="summary-card">
+
+          <div className="summary-icon">
+            <Users size={22} />
+          </div>
+
+          <div>
+            <span>Total Teams</span>
+
+            <strong>
+              {teams.length}
+            </strong>
+          </div>
+
+        </div>
+
+        <div className="summary-card">
+
+          <div className="summary-icon">
+            <UserRound size={22} />
+          </div>
+
+          <div>
+            <span>Total Personnel</span>
+
+            <strong>
+              {totalPersonnel.toLocaleString()}
+            </strong>
+          </div>
+
+        </div>
+
+        <div className="summary-card deployed-summary">
+
+          <span>Deployed</span>
+
+          <strong>
+            {counts.deployed}
+          </strong>
+
+        </div>
+
+        <div className="summary-card standby-summary">
+
+          <span>Standby</span>
+
+          <strong>
+            {counts.standby}
+          </strong>
+
+        </div>
+
+      </div>
+
+      {/* =========================
+          FILTERS
+      ========================= */}
+
+      <div className="team-filter-bar">
+
+        {[
+          ["all", "All Teams"],
+          ["deployed", "Deployed"],
+          ["standby", "Standby"],
+          ["transit", "In Transit"],
+          ["offline", "Offline"],
+        ].map(([value, label]) => (
+
+          <button
+            key={value}
+            className={
+              filter === value
+                ? "team-filter active"
+                : "team-filter"
+            }
+            onClick={() =>
+              setFilter(value)
+            }
+          >
+            {label}
+
+            <span>
+              {counts[value]}
+            </span>
+
+          </button>
+
+        ))}
+
+      </div>
+
+      {/* =========================
+          TEAM CARDS
+      ========================= */}
+
+      {loading ? (
+
+        <div className="teams-loading">
+
+          <RefreshCw
+            size={30}
+            className="spin"
+          />
+
+          <p>
+            Loading field teams...
+          </p>
+
+        </div>
+
+      ) : (
+
+        <div className="teams-grid">
+
+          {filteredTeams.map((team) => {
+
+            const style =
+              STATUS_STYLES[
+              team.status
+              ] ||
+              STATUS_STYLES.offline;
+
+            const isAssigned =
+              team.zone_id !== null &&
+              team.zone_id !== undefined;
+
+            const isAssigning =
+              actionLoading ===
+              `assign-${team.id}`;
+
+            const isUnassigning =
+              actionLoading ===
+              `unassign-${team.id}`;
+
+            return (
+
+              <div
+                key={team.id}
+                className="team-card"
+                style={{
+                  borderTopColor:
+                    style.color,
+                }}
+              >
+
+                {/* ======================
+                    CARD HEADER
+                ====================== */}
+
+                <div className="team-card-header">
+
+                  <div className="team-avatar">
+                    <Users size={25} />
                   </div>
 
-                  <div style={{ display:'flex', flexDirection:'column', gap:8, fontSize:12 }}>
-                    <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                      <Users size={13} color="#64748b" />
-                      <span style={{ color:'#94a3b8' }}>
-                        <strong style={{ color:'#f1f5f9' }}>{team.members}</strong> personnel
+                  <div className="team-title">
+
+                    <h2>
+                      {team.team_name}
+                    </h2>
+
+                    <span>
+                      {team.team_code ||
+                        `TEAM-${team.id}`}
+                    </span>
+
+                  </div>
+
+                  <div
+                    className="team-status"
+                    style={{
+                      color: style.color,
+                      background:
+                        style.background,
+                      borderColor:
+                        style.border,
+                    }}
+                  >
+
+                    <i
+                      style={{
+                        background:
+                          style.color,
+                      }}
+                    />
+
+                    {team.status ||
+                      "offline"}
+
+                  </div>
+
+                </div>
+
+                <div className="team-divider" />
+
+                {/* ======================
+                    TEAM INFORMATION
+                ====================== */}
+
+                <div className="team-info">
+
+                  <div className="team-info-row">
+
+                    <Users size={17} />
+
+                    <span>
+                      Personnel
+                    </span>
+
+                    <strong>
+                      {team.members || 0}
+                    </strong>
+
+                  </div>
+
+                  {team.location_txt && (
+
+                    <div className="team-info-row">
+
+                      <MapPin size={17} />
+
+                      <span>
+                        Location
+                      </span>
+
+                      <strong>
+                        {team.location_txt}
+                      </strong>
+
+                    </div>
+
+                  )}
+
+                  {team.lead_name && (
+
+                    <div className="team-info-row">
+
+                      <UserRound size={17} />
+
+                      <span>
+                        Team Lead
+                      </span>
+
+                      <strong>
+                        {team.lead_name}
+                      </strong>
+
+                    </div>
+
+                  )}
+
+                  {team.lead_phone && (
+
+                    <div className="team-info-row">
+
+                      <Phone size={17} />
+
+                      <span>
+                        Contact
+                      </span>
+
+                      <strong>
+                        {team.lead_phone}
+                      </strong>
+
+                    </div>
+
+                  )}
+
+                </div>
+
+                {/* ======================
+                    ASSIGNED ZONE
+                ====================== */}
+
+                {isAssigned && (
+
+                  <div className="assigned-zone">
+
+                    <span>
+                      Assigned Zone
+                    </span>
+
+                    <strong>
+                      {getZoneName(
+                        team.zone_id
+                      )}
+                    </strong>
+
+                  </div>
+
+                )}
+
+                {/* ======================
+                    TEAM ACTIONS
+                ====================== */}
+
+                {!isAssigned && (
+                  <div className="team-assignment-box">
+
+                    <div className="assignment-label">
+                      <span>
+                        Assign to Disaster Zone
                       </span>
                     </div>
 
-                    {team.location_txt && (
-                      <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                        <MapPin size={13} color="#64748b" />
-                        <span style={{ color:'#94a3b8' }}>{team.location_txt}</span>
-                      </div>
-                    )}
+                    <select
+                      className="team-zone-select"
+                      value={
+                        selectedZone[
+                        team.id
+                        ] || ""
+                      }
+                      onChange={(event) =>
+                        setSelectedZone(
+                          (previous) => ({
+                            ...previous,
+                            [team.id]:
+                              event.target.value,
+                          })
+                        )
+                      }
+                      disabled={
+                        actionLoading !== null
+                      }
+                    >
 
-                    {team.lead_name && (
-                      <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                        <Users size={13} color="#64748b" />
-                        <span style={{ color:'#94a3b8' }}>Lead: <strong style={{ color:'#f1f5f9' }}>
-                          {team.lead_name}
-                        </strong></span>
-                      </div>
-                    )}
+                      <option value="">
+                        Select zone
+                      </option>
 
-                    {team.lead_phone && (
-                      <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                        <Phone size={13} color="#64748b" />
-                        <span style={{ color:'#94a3b8' }}>{team.lead_phone}</span>
-                      </div>
-                    )}
+                      {zones.map((zone) => (
 
-                    {team.zone_id && (
-                      <div style={{ marginTop:4, padding:'6px 10px',
-                        background:'rgba(59,130,246,0.08)', borderRadius:6,
-                        fontSize:11, color:'#3b82f6', border:'1px solid rgba(59,130,246,0.2)' }}>
-                        Assigned to Zone #{team.zone_id}
-                      </div>
-                    )}
+                        <option
+                          key={zone.id}
+                          value={zone.id}
+                        >
+                          {zone.name ||
+                            zone.district ||
+                            zone.state ||
+                            `Zone #${zone.id}`}
+                        </option>
+
+                      ))}
+
+                    </select>
+
+                    <button
+                      className="team-assign-btn"
+                      onClick={() =>
+                        handleAssign(
+                          team.id
+                        )
+                      }
+                      disabled={
+                        !selectedZone[
+                        team.id
+                        ] ||
+                        actionLoading !== null
+                      }
+                    >
+
+                      {isAssigning ? (
+                        <>
+                          <RefreshCw
+                            size={13}
+                            className="spin"
+                          />
+
+                          Assigning...
+                        </>
+                      ) : (
+                        <>
+                          <UserPlus
+                            size={13}
+                          />
+
+                          Assign to Zone
+                        </>
+                      )}
+
+                    </button>
+
                   </div>
+                )}
+
+                {isAssigned && (
+
+                  <button
+                    className="team-unassign-btn"
+                    onClick={() =>
+                      handleUnassign(
+                        team.id
+                      )
+                    }
+                    disabled={
+                      actionLoading !== null
+                    }
+                  >
+
+                    {isUnassigning ? (
+                      <>
+                        <RefreshCw
+                          size={13}
+                          className="spin"
+                        />
+
+                        Removing...
+                      </>
+                    ) : (
+                      <>
+                        <UserMinus
+                          size={13}
+                        />
+
+                        Unassign from Zone
+                      </>
+                    )}
+
+                  </button>
+
+                )}
+
+                {/* ======================
+                    TEAM FOOTER
+                ====================== */}
+
+                <div className="team-card-footer">
+
+                  <span>
+                    Team ID
+                  </span>
+
+                  <strong>
+                    #{team.id}
+                  </strong>
+
                 </div>
-              );
-            })}
-            {filtered.length === 0 && (
-              <div className="empty-state" style={{ gridColumn:'1/-1' }}>
-                <Users size={32} /><p>No teams found for filter: {filter}</p>
+
               </div>
-            )}
-          </div>
-        )}
-      </div>
+
+            );
+          })}
+
+          {/* =========================
+              EMPTY
+          ========================= */}
+
+          {filteredTeams.length === 0 && (
+
+            <div className="teams-empty">
+
+              <Users size={42} />
+
+              <h3>
+                No Teams Found
+              </h3>
+
+              <p>
+                No teams are available for
+                the selected status.
+              </p>
+
+            </div>
+
+          )}
+
+        </div>
+
+      )}
+
     </div>
   );
 }
+
+export default Teams;

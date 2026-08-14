@@ -1,9 +1,9 @@
-from app.models import Zone
+from app.models import DisasterZone
 
 
-def calculate_zone_risk(zone: Zone):
+def calculate_zone_risk(zone: DisasterZone):
 
-    population = zone.estimated_population
+    population = zone.population_affected
 
     if zone.severity == "High":
 
@@ -40,7 +40,7 @@ def calculate_zone_risk(zone: Zone):
             risk_score = 25
 
     return {
-        "zone": zone.zone_name,
+        "zone": zone.name,
         "severity": zone.severity,
         "population": population,
         "risk_level": risk_level,

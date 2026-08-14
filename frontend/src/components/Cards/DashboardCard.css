@@ -1,0 +1,1109 @@
+/* =========================================================
+   DASHBOARD KPI CARDS — FINAL FUTURISTIC POLISH
+   LIGHT + DARK THEME
+========================================================= */
+
+.dashboard-card {
+  --card-accent: #3b82f6;
+  --card-accent-soft: rgba(59, 130, 246, 0.12);
+
+  position: relative;
+  min-height: 145px;
+  box-sizing: border-box;
+  padding: 21px 20px 19px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(circle at 100% 0%,
+      rgba(59, 130, 246, 0.16),
+      transparent 38%),
+    linear-gradient(145deg, #111a2d, #0b1220);
+
+  border: 1px solid rgba(71, 105, 155, 0.35);
+  border-radius: 18px;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+  transition:
+    transform 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    background 0.28s ease;
+}
+
+.dashboard-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+
+  width: 3px;
+
+  background: linear-gradient(180deg,
+      var(--card-accent),
+      #6366f1 55%,
+      #a855f7);
+
+  opacity: 0.95;
+  z-index: 1;
+}
+
+.dashboard-card::after {
+  content: "";
+  position: absolute;
+
+  width: 150px;
+  height: 150px;
+
+  right: -58px;
+  top: -65px;
+
+  background: var(--card-accent-soft);
+  border-radius: 50%;
+
+  filter: blur(3px);
+  pointer-events: none;
+
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+
+  border-color: color-mix(in srgb,
+      var(--card-accent) 55%,
+      rgba(71, 105, 155, 0.35));
+
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.30),
+    0 0 26px color-mix(in srgb,
+      var(--card-accent) 12%,
+      transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.dashboard-card:hover::after {
+  transform: scale(1.12);
+  opacity: 1.25;
+}
+
+/* KPI header */
+
+.dashboard-card-header {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-card-title {
+  min-width: 0;
+
+  color: #9fb1c9;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+}
+
+.dashboard-card-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid color-mix(in srgb,
+      var(--card-accent) 30%,
+      transparent);
+  border-radius: 10px;
+
+  background: color-mix(in srgb,
+      var(--card-accent) 10%,
+      rgba(10, 15, 28, 0.65));
+
+  color: var(--card-accent);
+
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.dashboard-card:hover .dashboard-card-icon {
+  transform: translateY(-1px) scale(1.05);
+}
+
+/* KPI value */
+
+.dashboard-card-value {
+  position: relative;
+  z-index: 2;
+
+  margin: 13px 0 8px;
+
+  color: #f8fafc;
+
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 800;
+
+  letter-spacing: -0.9px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* KPI subtitle */
+
+.dashboard-card-subtitle {
+  position: relative;
+  z-index: 2;
+
+  margin: 0;
+
+  color: #71839d;
+
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Risk indicator */
+
+.dashboard-card-risk {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: var(--card-accent);
+
+  box-shadow:
+    0 0 0 4px var(--card-accent-soft),
+    0 0 12px var(--card-accent);
+
+  opacity: 0.95;
+}
+
+.dashboard-card.risk-high {
+  --card-accent: #ff4d5e;
+  --card-accent-soft: rgba(255, 77, 94, 0.13);
+}
+
+.dashboard-card.risk-medium {
+  --card-accent: #ff9f43;
+  --card-accent-soft: rgba(255, 159, 67, 0.13);
+}
+
+.dashboard-card.risk-low {
+  --card-accent: #28d17c;
+  --card-accent-soft: rgba(40, 209, 124, 0.13);
+}
+
+.dashboard-card.risk-neutral {
+  --card-accent: #3b82f6;
+  --card-accent-soft: rgba(59, 130, 246, 0.12);
+}
+
+/* Count-up animation */
+
+.dashboard-card-value.is-counting {
+  animation: dashboard-kpi-value-in 0.45s ease-out;
+}
+
+@keyframes dashboard-kpi-value-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   KPI LIGHT THEME
+========================================================= */
+
+body.light-theme .dashboard-card {
+  background:
+    radial-gradient(circle at 100% 0%,
+      rgba(59, 130, 246, 0.10),
+      transparent 38%),
+    linear-gradient(145deg, #ffffff, #f8fafc);
+
+  border-color: #dbe3ec;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body.light-theme .dashboard-card:hover {
+  border-color: color-mix(in srgb,
+      var(--card-accent) 42%,
+      #dbe3ec);
+
+  box-shadow:
+    0 15px 34px rgba(15, 23, 42, 0.11),
+    0 0 22px color-mix(in srgb,
+      var(--card-accent) 8%,
+      transparent);
+}
+
+body.light-theme .dashboard-card-title {
+  color: #64748b;
+}
+
+body.light-theme .dashboard-card-icon {
+  background: color-mix(in srgb,
+      var(--card-accent) 8%,
+      #f8fafc);
+
+  border-color: color-mix(in srgb,
+      var(--card-accent) 22%,
+      #dbe3ec);
+
+  color: var(--card-accent);
+}
+
+body.light-theme .dashboard-card-value {
+  color: #0f172a;
+}
+
+body.light-theme .dashboard-card-subtitle {
+  color: #64748b;
+}
+
+/* =========================================================
+   KPI RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+  .dashboard-card {
+    min-height: 140px;
+    padding: 19px 18px 17px;
+  }
+
+  .dashboard-card-value {
+    font-size: 31px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-card {
+    min-height: 132px;
+    border-radius: 15px;
+    padding: 17px 16px 15px;
+  }
+
+  .dashboard-card-icon {
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+  }
+
+  .dashboard-card-value {
+    font-size: 29px;
+  }
+
+  .dashboard-card-risk {
+    right: 16px;
+    bottom: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dashboard-card,
+  .dashboard-card::after,
+  .dashboard-card-icon,
+  .dashboard-card-value {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   FULL DASHBOARD LIGHT THEME
+   ========================================================= */
+
+body.light-theme .dashboard-page,
+body.light-theme .dashboard-container,
+body.light-theme .dashboard-main,
+body.light-theme .dashboard-content {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+/* Main dashboard sections */
+body.light-theme .dashboard-section,
+body.light-theme .dashboard-panel,
+body.light-theme .section-card,
+body.light-theme .live-operations,
+body.light-theme .live-operations-card,
+body.light-theme .map-card,
+body.light-theme .map-panel,
+body.light-theme .ai-intelligence,
+body.light-theme .ai-intelligence-card,
+body.light-theme .risk-overview {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Panel headings */
+body.light-theme .dashboard-section h2,
+body.light-theme .dashboard-section h3,
+body.light-theme .dashboard-panel h2,
+body.light-theme .dashboard-panel h3,
+body.light-theme .live-operations h2,
+body.light-theme .live-operations h3,
+body.light-theme .ai-intelligence h2,
+body.light-theme .ai-intelligence h3 {
+  color: #0f172a !important;
+}
+
+/* Panel secondary text */
+body.light-theme .dashboard-section p,
+body.light-theme .dashboard-panel p,
+body.light-theme .live-operations p,
+body.light-theme .ai-intelligence p {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   AI RISK AREA
+   ========================================================= */
+
+body.light-theme .risk-overview,
+body.light-theme .risk-overview-card,
+body.light-theme .risk-summary,
+body.light-theme .risk-cards,
+body.light-theme .risk-grid {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.light-theme .risk-card,
+body.light-theme .risk-box,
+body.light-theme .risk-item,
+body.light-theme .risk-stat {
+  background: #f8fafc !important;
+  border: 1px solid #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme .risk-card strong,
+body.light-theme .risk-card h3,
+body.light-theme .risk-card h4,
+body.light-theme .risk-box strong,
+body.light-theme .risk-item strong {
+  color: #0f172a !important;
+}
+
+body.light-theme .risk-card span,
+body.light-theme .risk-card p,
+body.light-theme .risk-box span,
+body.light-theme .risk-item p {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   AI RECOMMENDATION
+   ========================================================= */
+
+body.light-theme .ai-recommendation,
+body.light-theme .ai-recommendation-card,
+body.light-theme .recommendation-card {
+  background: #eef4ff !important;
+  border: 1px solid #cbdaf5 !important;
+  color: #1e293b !important;
+}
+
+body.light-theme .ai-recommendation h4,
+body.light-theme .ai-recommendation strong {
+  color: #2563eb !important;
+}
+
+body.light-theme .ai-recommendation p {
+  color: #475569 !important;
+}
+
+/* =========================================================
+   MAP AREA
+   ========================================================= */
+
+body.light-theme .map-container,
+body.light-theme .map-wrapper,
+body.light-theme .map-area,
+body.light-theme .disaster-map,
+body.light-theme .live-map {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+}
+
+/* Map visualization itself */
+body.light-theme .map-inner,
+body.light-theme .map-content,
+body.light-theme .map-visual {
+  background: #f8fafc !important;
+}
+
+/* Map India label */
+body.light-theme .map-container .india-label,
+body.light-theme .map-wrapper .india-label {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   LINKS
+   ========================================================= */
+
+body.light-theme .view-map,
+body.light-theme .view-live-map,
+body.light-theme a {
+  color: #0284c7;
+}
+
+body.light-theme .view-map:hover,
+body.light-theme .view-live-map:hover,
+body.light-theme a:hover {
+  color: #0369a1;
+}
+
+/* =========================================================
+   STATUS / BADGES
+   ========================================================= */
+
+body.light-theme .system-status,
+body.light-theme .system-operational {
+  background: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(16, 185, 129, 0.25) !important;
+  color: #047857 !important;
+}
+
+/* =========================================================
+   GENERIC DASHBOARD CARDS
+   ========================================================= */
+
+body.light-theme [class*="dashboard-card"],
+body.light-theme [class*="section-card"],
+body.light-theme [class*="panel-card"],
+body.light-theme [class*="overview-card"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   REMOVE DARK BACKGROUNDS FROM DASHBOARD PANELS
+   ========================================================= */
+
+body.light-theme .dashboard-card,
+body.light-theme .dashboard-panel,
+body.light-theme .content-card,
+body.light-theme .section,
+body.light-theme .panel {
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* =========================================================
+   LIGHT THEME HOVER
+   ========================================================= */
+
+body.light-theme .dashboard-card:hover,
+body.light-theme .dashboard-panel:hover,
+body.light-theme .risk-card:hover {
+  border-color: #bfdbfe !important;
+}
+
+/* =========================================================
+   FORCE COMMON DARK BACKGROUNDS TO LIGHT
+   ========================================================= */
+
+body.light-theme [class*="operations"],
+body.light-theme [class*="intelligence"],
+body.light-theme [class*="risk-overview"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   FULL LIGHT THEME - RESOURCE & TEAM OPERATIONS
+   ========================================================= */
+
+body.light-theme [class*="resource"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="resource"] .resource-item,
+body.light-theme [class*="resource"] .resource-card,
+body.light-theme [class*="resource"] .resource-row,
+body.light-theme [class*="resource"] .resource-box {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Resource operation inner cards */
+body.light-theme .resource-utilization-card,
+body.light-theme .resource-utilization,
+body.light-theme .resource-stat,
+body.light-theme .resource-stat-card,
+body.light-theme .resource-item-card {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Resource dark rows */
+body.light-theme .resource-row,
+body.light-theme .resource-list-item,
+body.light-theme .resource-progress-item {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+}
+
+/* Resource headings */
+body.light-theme .resource-row h4,
+body.light-theme .resource-row strong,
+body.light-theme .resource-item strong,
+body.light-theme .resource-card strong {
+  color: #1e293b !important;
+}
+
+/* Resource secondary text */
+body.light-theme .resource-row p,
+body.light-theme .resource-row span,
+body.light-theme .resource-item p,
+body.light-theme .resource-item span {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   TEAM DEPLOYMENT
+   ========================================================= */
+
+body.light-theme [class*="team"] {
+  color: #0f172a;
+}
+
+body.light-theme .team-deployment,
+body.light-theme .team-deployment-card,
+body.light-theme .team-status,
+body.light-theme .team-status-card,
+body.light-theme .team-summary {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Team main summary */
+body.light-theme .team-deployment-header,
+body.light-theme .team-summary-card {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Team status boxes */
+body.light-theme .team-status-grid,
+body.light-theme .team-status-item,
+body.light-theme .team-stat,
+body.light-theme .team-stat-card {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Team text */
+body.light-theme .team-status-card strong,
+body.light-theme .team-status-card h3,
+body.light-theme .team-status-card h4,
+body.light-theme .team-stat strong {
+  color: #1e293b !important;
+}
+
+body.light-theme .team-status-card p,
+body.light-theme .team-status-card span,
+body.light-theme .team-stat p,
+body.light-theme .team-stat span {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   GENERIC INNER DARK CARDS
+   ========================================================= */
+
+/*
+   Converts common nested dark cards to light.
+   This catches cards which have fixed dark backgrounds.
+*/
+
+body.light-theme .dashboard-panel>div>div,
+body.light-theme .dashboard-section>div>div {
+  color: #0f172a;
+}
+
+/* Any common dark card colors */
+body.light-theme .resource-utilization-card [class*="item"],
+body.light-theme .resource-utilization [class*="item"],
+body.light-theme .team-deployment-card [class*="item"],
+body.light-theme .team-deployment [class*="item"] {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   PROGRESS BARS
+   ========================================================= */
+
+body.light-theme .progress-bar,
+body.light-theme .resource-progress,
+body.light-theme .progress-track {
+  background: #e2e8f0 !important;
+}
+
+body.light-theme .progress-fill {
+  background: linear-gradient(90deg,
+      #3b82f6,
+      #8b5cf6) !important;
+}
+
+/* =========================================================
+   ASSIGNMENT STATUS
+   ========================================================= */
+
+body.light-theme .assignment-status,
+body.light-theme .assignment-card,
+body.light-theme .assignment-summary {
+  background: #eef4ff !important;
+  border-color: #cbdaf5 !important;
+  color: #1e293b !important;
+}
+
+body.light-theme .assignment-status strong,
+body.light-theme .assignment-status h4 {
+  color: #2563eb !important;
+}
+
+body.light-theme .assignment-status p,
+body.light-theme .assignment-status span {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   RESOURCE / TEAM PANEL LINKS
+   ========================================================= */
+
+body.light-theme .resource-utilization a,
+body.light-theme .team-deployment a {
+  color: #0284c7 !important;
+}
+
+body.light-theme .resource-utilization a:hover,
+body.light-theme .team-deployment a:hover {
+  color: #0369a1 !important;
+}
+
+/* =========================================================
+   GLOBAL LIGHT THEME
+   Applies to Dashboard, Resources, Teams, Zones, Allocation,
+   Live Map and all other pages.
+   ========================================================= */
+
+body.light-theme {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+/* =========================
+   PAGE BACKGROUNDS
+========================= */
+
+body.light-theme main,
+body.light-theme #root,
+body.light-theme .app,
+body.light-theme .main-content,
+body.light-theme .page-content,
+body.light-theme .content-area,
+body.light-theme .page-container {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   ALL COMMON PANELS
+========================= */
+
+body.light-theme [class*="card"],
+body.light-theme [class*="panel"],
+body.light-theme [class*="section"] {
+  color: #0f172a;
+}
+
+
+/* =========================
+   PRIORITY ZONES
+========================= */
+
+body.light-theme [class*="priority"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="priority"] [class*="item"],
+body.light-theme [class*="priority"] [class*="row"],
+body.light-theme [class*="priority"] [class*="card"] {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="priority"] strong,
+body.light-theme [class*="priority"] h3,
+body.light-theme [class*="priority"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="priority"] p,
+body.light-theme [class*="priority"] small {
+  color: #64748b !important;
+}
+
+
+/* =========================
+   SMART ALERTS
+========================= */
+
+body.light-theme [class*="alert"] {
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="alert"] strong,
+body.light-theme [class*="alert"] h3,
+body.light-theme [class*="alert"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="alert"] p,
+body.light-theme [class*="alert"] small {
+  color: #64748b !important;
+}
+
+
+/* =========================
+   RESOURCE MANAGEMENT
+========================= */
+
+body.light-theme [class*="resource"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="resource"] [class*="card"],
+body.light-theme [class*="resource"] [class*="row"],
+body.light-theme [class*="resource"] [class*="item"],
+body.light-theme [class*="resource"] [class*="box"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="resource"] [class*="stat"] {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="resource"] strong,
+body.light-theme [class*="resource"] h3,
+body.light-theme [class*="resource"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="resource"] p,
+body.light-theme [class*="resource"] span {
+  color: #64748b;
+}
+
+
+/* =========================
+   RESOURCE TABLE
+========================= */
+
+body.light-theme table {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #dbe3ec !important;
+}
+
+body.light-theme thead,
+body.light-theme th {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border-color: #dbe3ec !important;
+}
+
+body.light-theme tbody,
+body.light-theme tr,
+body.light-theme td {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.light-theme tbody tr:hover {
+  background: #f8fafc !important;
+}
+
+body.light-theme td strong {
+  color: #1e293b !important;
+}
+
+
+/* =========================
+   TEAM MANAGEMENT
+========================= */
+
+body.light-theme [class*="team"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="team"] [class*="card"],
+body.light-theme [class*="team"] [class*="item"],
+body.light-theme [class*="team"] [class*="row"],
+body.light-theme [class*="team"] [class*="box"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="team"] strong,
+body.light-theme [class*="team"] h3,
+body.light-theme [class*="team"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="team"] p,
+body.light-theme [class*="team"] small,
+body.light-theme [class*="team"] label {
+  color: #64748b !important;
+}
+
+
+/* =========================
+   TEAM CARDS
+========================= */
+
+body.light-theme [class*="team-card"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.light-theme [class*="team-card"] [class*="header"],
+body.light-theme [class*="team-card"] [class*="info"] {
+  color: #1e293b !important;
+}
+
+
+/* =========================
+   ZONES
+========================= */
+
+body.light-theme [class*="zone"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="zone"] [class*="card"],
+body.light-theme [class*="zone"] [class*="item"],
+body.light-theme [class*="zone"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   ALLOCATION
+========================= */
+
+body.light-theme [class*="allocation"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="allocation"] [class*="card"],
+body.light-theme [class*="allocation"] [class*="item"],
+body.light-theme [class*="allocation"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   DEPOTS
+========================= */
+
+body.light-theme [class*="depot"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="depot"] [class*="card"],
+body.light-theme [class*="depot"] [class*="item"],
+body.light-theme [class*="depot"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   LIVE FEED
+========================= */
+
+body.light-theme [class*="feed"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="feed"] [class*="card"],
+body.light-theme [class*="feed"] [class*="item"],
+body.light-theme [class*="feed"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   COMMON DARK BOXES
+========================= */
+
+body.light-theme [class*="stat"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="stat"] strong,
+body.light-theme [class*="stat"] h2,
+body.light-theme [class*="stat"] h3,
+body.light-theme [class*="stat"] h4 {
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   PROGRESS BARS
+========================= */
+
+body.light-theme [class*="progress"] {
+  background: #e2e8f0 !important;
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+body.light-theme button {
+  color: #334155;
+}
+
+body.light-theme button:hover {
+  background-color: #f1f5f9;
+}
+
+
+/* =========================
+   FORM ELEMENTS
+========================= */
+
+body.light-theme input,
+body.light-theme select,
+body.light-theme textarea {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-theme input::placeholder,
+body.light-theme textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+
+/* =========================
+   COMMON HEADINGS
+========================= */
+
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme h4,
+body.light-theme h5 {
+  color: #0f172a !important;
+}
+
+body.light-theme p {
+  color: #64748b;
+}
+
+
+/* =========================
+   LINKS
+========================= */
+
+body.light-theme a {
+  color: #0284c7;
+}
+
+body.light-theme a:hover {
+  color: #0369a1;
+}
+
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+body.light-theme ::-webkit-scrollbar {
+  width: 8px;
+}
+
+body.light-theme ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+body.light-theme ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+body.light-theme ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

@@ -1,52 +1,52 @@
 """
-Resource Inventory Database Model
-Tracks all relief resources: food, water, medical, transport, shelter
+Resource Database Model
+Stores disaster response resources.
 """
 
 from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
 from sqlalchemy.sql import func
-from app.db.database import Base
 
-
-class ResourceCategory(str):
-    FOOD      = "food"
-    WATER     = "water"
-    MEDICAL   = "medical"
-    TRANSPORT = "transport"
-    SHELTER   = "shelter"
-    PERSONNEL = "personnel"
+from app.database import Base
 
 
 class Resource(Base):
     __tablename__ = "resources"
 
-    id           = Column(Integer, primary_key=True, index=True)
-    name         = Column(String(200), nullable=False)        # e.g. "Food Packets"
-    category     = Column(String(50),  nullable=False)        # food / water / medical / transport
-    unit         = Column(String(50),  default="units")       # units / liters / kits / vehicles
+    id = Column(Integer, primary_key=True, index=True)
 
-    # Quantities
-    quantity_available = Column(Integer, default=0)
-    quantity_total     = Column(Integer, default=0)
-    quantity_deployed  = Column(Integer, default=0)
+    # Resource information
+    name = Column(String(200), nullable=False)
+    category = Column(String(100), nullable=False)
+    unit = Column(String(50), nullable=False)
 
-    # Depot this resource belongs to (optional FK)
-    depot_id     = Column(Integer, ForeignKey("depots.id"), nullable=True)
+    # Quantity tracking
+    quantity_available = Column(Integer, nullable=False, default=0)
+    quantity_total = Column(Integer, nullable=False, default=0)
+    quantity_deployed = Column(Integer, nullable=False, default=0)
 
-    # Thresholds
-    critical_threshold = Column(Float, default=0.20)  # 20% → alert
+    # Alert threshold
+    critical_threshold = Column(Float, nullable=False, default=0.20)
 
-    # Timestamps
-    created_at   = Column(DateTime, server_default=func.now())
-    updated_at   = Column(DateTime, server_default=func.now(), onupdate=func.now())
+    # Depot
+    depot_id = Column(
+        Integer,
+        ForeignKey("depots.id"),
+        nullable=True,
+    )
 
-    def availability_pct(self):
-        if self.quantity_total == 0:
-            return 0.0
-        return round(self.quantity_available / self.quantity_total * 100, 1)
+    # Existing project fields
+    resource_type = Column(String(100), nullable=True)
+    quantity = Column(Integer, nullable=True)
 
-    def is_critical(self):
-        return self.availability_pct() / 100 <= self.critical_threshold
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
+
+    status = Column(String(50), default="Available")
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
 
     def __repr__(self):
-        return f"<Resource id={self.id} name={self.name} available={self.quantity_available}>"
+        return f"<Resource id={self.id} name={self.name}>"

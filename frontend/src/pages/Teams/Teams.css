@@ -1,0 +1,1081 @@
+/* =========================================================
+   TEAMS PAGE — LIGHT + DARK THEME
+========================================================= */
+
+.teams-page {
+  padding: 35px;
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  color: #0f172a;
+  background: #f4f7fb;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.teams-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  gap: 20px;
+}
+
+.teams-header h1 {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.teams-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.refresh-teams-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+}
+
+.refresh-teams-btn:hover {
+  background: #1d4ed8;
+}
+
+.refresh-teams-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spin {
+  animation: team-spin 1s linear infinite;
+}
+
+@keyframes team-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+   SUMMARY
+========================================================= */
+
+.team-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.summary-card {
+  min-height: 100px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.summary-card span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.summary-card strong {
+  color: #0f172a;
+  font-size: 26px;
+}
+
+.summary-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
+}
+
+.deployed-summary {
+  border-top: 3px solid #10b981;
+}
+
+.deployed-summary strong {
+  color: #059669;
+}
+
+.standby-summary {
+  border-top: 3px solid #3b82f6;
+}
+
+.standby-summary strong {
+  color: #2563eb;
+}
+
+/* =========================================================
+   FILTERS
+========================================================= */
+
+.team-filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 5px 0 25px;
+}
+
+.team-filter {
+  padding: 9px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.team-filter:hover {
+  border-color: #3b82f6;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.team-filter.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.15);
+}
+
+.team-filter span {
+  margin-left: 7px;
+  opacity: 0.8;
+}
+
+/* =========================================================
+   TEAM GRID
+========================================================= */
+
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 20px;
+}
+
+/* =========================================================
+   TEAM CARD
+========================================================= */
+
+.team-card {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-top: 3px solid;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-4px);
+  border-color: #bfdbfe;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+
+.team-card-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.team-avatar {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
+}
+
+.team-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.team-title h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 17px;
+}
+
+.team-title span {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 11px;
+  font-family: monospace;
+}
+
+.team-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.team-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.team-divider {
+  height: 1px;
+  margin: 20px 0;
+  background: #e2e8f0;
+}
+
+.team-info {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.team-info-row {
+  display: grid;
+  grid-template-columns: 20px 90px 1fr;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.team-info-row span {
+  color: #64748b;
+}
+
+.team-info-row strong {
+  color: #334155;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   ASSIGNED ZONE
+========================================================= */
+
+.assigned-zone {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 11px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.assigned-zone span {
+  display: block;
+  color: #64748b;
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.assigned-zone strong {
+  display: block;
+  margin-top: 4px;
+  color: #15803d;
+  font-size: 11px;
+}
+
+/* =========================================================
+   TEAM FOOTER
+========================================================= */
+
+.team-card-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.team-card-footer strong {
+  color: #475569;
+}
+
+/* =========================================================
+   LOADING / EMPTY
+========================================================= */
+
+.teams-loading {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #64748b;
+}
+
+.teams-loading p {
+  margin-top: 12px;
+}
+
+.teams-empty {
+  grid-column: 1 / -1;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+  color: #64748b;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.teams-empty h3 {
+  margin: 15px 0 5px;
+  color: #0f172a;
+}
+
+.teams-empty p {
+  margin: 0;
+  color: #64748b;
+}
+
+/* =========================================================
+   TEAM ASSIGNMENT
+========================================================= */
+
+.team-assignment-box {
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #dbe3ee;
+}
+
+.assignment-label {
+  margin-bottom: 7px;
+}
+
+.assignment-label span {
+  color: #2563eb;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.team-zone-select {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #334155;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.team-zone-select:focus {
+  border-color: #3b82f6;
+}
+
+.team-zone-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.team-zone-select option {
+  background: #ffffff;
+  color: #334155;
+}
+
+/* =========================================================
+   ASSIGN BUTTON
+========================================================= */
+
+.team-assign-btn {
+  width: 100%;
+  margin-top: 9px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #2563eb;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.team-assign-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.team-assign-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   UNASSIGN BUTTON
+========================================================= */
+
+.team-unassign-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.team-unassign-btn:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.team-unassign-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   SUCCESS MESSAGE
+========================================================= */
+
+.team-action-success {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   DARK THEME
+   Supports the theme selectors used across the application
+========================================================= */
+
+body.dark .teams-page,
+.dark .teams-page,
+body.dark-mode .teams-page,
+.dark-mode .teams-page,
+html.dark .teams-page,
+html.dark-mode .teams-page,
+html[data-theme="dark"] .teams-page,
+body[data-theme="dark"] .teams-page {
+  background: #070b14 !important;
+  color: #e5e7eb !important;
+}
+
+/* =========================================================
+   DARK HEADER
+========================================================= */
+
+body.dark .teams-header h1,
+.dark .teams-header h1,
+body.dark-mode .teams-header h1,
+.dark-mode .teams-header h1,
+html.dark .teams-header h1,
+html.dark-mode .teams-header h1,
+html[data-theme="dark"] .teams-header h1,
+body[data-theme="dark"] .teams-header h1 {
+  color: #f8fafc !important;
+}
+
+body.dark .teams-header p,
+.dark .teams-header p,
+body.dark-mode .teams-header p,
+.dark-mode .teams-header p,
+html.dark .teams-header p,
+html.dark-mode .teams-header p,
+html[data-theme="dark"] .teams-header p,
+body[data-theme="dark"] .teams-header p {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK SUMMARY
+========================================================= */
+
+body.dark .summary-card,
+.dark .summary-card,
+body.dark-mode .summary-card,
+.dark-mode .summary-card,
+html.dark .summary-card,
+html.dark-mode .summary-card,
+html[data-theme="dark"] .summary-card,
+body[data-theme="dark"] .summary-card {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .summary-card span,
+.dark .summary-card span,
+body.dark-mode .summary-card span,
+.dark-mode .summary-card span,
+html.dark .summary-card span,
+html.dark-mode .summary-card span,
+html[data-theme="dark"] .summary-card span,
+body[data-theme="dark"] .summary-card span {
+  color: #94a3b8 !important;
+}
+
+body.dark .summary-card strong,
+.dark .summary-card strong,
+body.dark-mode .summary-card strong,
+.dark-mode .summary-card strong,
+html.dark .summary-card strong,
+html.dark-mode .summary-card strong,
+html[data-theme="dark"] .summary-card strong,
+body[data-theme="dark"] .summary-card strong {
+  color: #f8fafc !important;
+}
+
+body.dark .summary-icon,
+.dark .summary-icon,
+body.dark-mode .summary-icon,
+.dark-mode .summary-icon,
+html.dark .summary-icon,
+html.dark-mode .summary-icon,
+html[data-theme="dark"] .summary-icon,
+body[data-theme="dark"] .summary-icon {
+  background: #172554 !important;
+  color: #60a5fa !important;
+  border-color: #1e3a8a !important;
+}
+
+/* Keep summary status colors */
+
+body.dark .deployed-summary strong,
+.dark .deployed-summary strong,
+body.dark-mode .deployed-summary strong,
+.dark-mode .deployed-summary strong {
+  color: #34d399 !important;
+}
+
+body.dark .standby-summary strong,
+.dark .standby-summary strong,
+body.dark-mode .standby-summary strong,
+.dark-mode .standby-summary strong {
+  color: #60a5fa !important;
+}
+
+/* =========================================================
+   DARK FILTERS
+========================================================= */
+
+body.dark .team-filter,
+.dark .team-filter,
+body.dark-mode .team-filter,
+.dark-mode .team-filter,
+html.dark .team-filter,
+html.dark-mode .team-filter,
+html[data-theme="dark"] .team-filter,
+body[data-theme="dark"] .team-filter {
+  background: #111827 !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark .team-filter:hover,
+.dark .team-filter:hover,
+body.dark-mode .team-filter:hover,
+.dark-mode .team-filter:hover,
+html.dark .team-filter:hover,
+html.dark-mode .team-filter:hover,
+html[data-theme="dark"] .team-filter:hover,
+body[data-theme="dark"] .team-filter:hover {
+  background: #172033 !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+body.dark .team-filter.active,
+.dark .team-filter.active,
+body.dark-mode .team-filter.active,
+.dark-mode .team-filter.active,
+html.dark .team-filter.active,
+html.dark-mode .team-filter.active,
+html[data-theme="dark"] .team-filter.active,
+body[data-theme="dark"] .team-filter.active {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   DARK TEAM CARDS
+========================================================= */
+
+body.dark .team-card,
+.dark .team-card,
+body.dark-mode .team-card,
+.dark-mode .team-card,
+html.dark .team-card,
+html.dark-mode .team-card,
+html[data-theme="dark"] .team-card,
+body[data-theme="dark"] .team-card {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .team-card:hover,
+.dark .team-card:hover,
+body.dark-mode .team-card:hover,
+.dark-mode .team-card:hover,
+html.dark .team-card:hover,
+html.dark-mode .team-card:hover,
+html[data-theme="dark"] .team-card:hover,
+body[data-theme="dark"] .team-card:hover {
+  background: #131e31 !important;
+  border-color: #334155 !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* =========================================================
+   DARK TEAM HEADER
+========================================================= */
+
+body.dark .team-avatar,
+.dark .team-avatar,
+body.dark-mode .team-avatar,
+.dark-mode .team-avatar,
+html.dark .team-avatar,
+html.dark-mode .team-avatar,
+html[data-theme="dark"] .team-avatar,
+body[data-theme="dark"] .team-avatar {
+  background: #172554 !important;
+  color: #60a5fa !important;
+  border-color: #1e3a8a !important;
+}
+
+body.dark .team-title h2,
+.dark .team-title h2,
+body.dark-mode .team-title h2,
+.dark-mode .team-title h2,
+html.dark .team-title h2,
+html.dark-mode .team-title h2,
+html[data-theme="dark"] .team-title h2,
+body[data-theme="dark"] .team-title h2 {
+  color: #f8fafc !important;
+}
+
+body.dark .team-title span,
+.dark .team-title span,
+body.dark-mode .team-title span,
+.dark-mode .team-title span,
+html.dark .team-title span,
+html.dark-mode .team-title span,
+html[data-theme="dark"] .team-title span,
+body[data-theme="dark"] .team-title span {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   DARK DIVIDERS
+========================================================= */
+
+body.dark .team-divider,
+.dark .team-divider,
+body.dark-mode .team-divider,
+.dark-mode .team-divider,
+html.dark .team-divider,
+html.dark-mode .team-divider,
+html[data-theme="dark"] .team-divider,
+body[data-theme="dark"] .team-divider {
+  background: #263244 !important;
+}
+
+body.dark .team-card-footer,
+.dark .team-card-footer,
+body.dark-mode .team-card-footer,
+.dark-mode .team-card-footer,
+html.dark .team-card-footer,
+html.dark-mode .team-card-footer,
+html[data-theme="dark"] .team-card-footer,
+body[data-theme="dark"] .team-card-footer {
+  border-color: #263244 !important;
+  color: #64748b !important;
+}
+
+body.dark .team-card-footer strong,
+.dark .team-card-footer strong,
+body.dark-mode .team-card-footer strong,
+.dark-mode .team-card-footer strong,
+html.dark .team-card-footer strong,
+html.dark-mode .team-card-footer strong,
+html[data-theme="dark"] .team-card-footer strong,
+body[data-theme="dark"] .team-card-footer strong {
+  color: #cbd5e1 !important;
+}
+
+/* =========================================================
+   DARK INFORMATION
+========================================================= */
+
+body.dark .team-info-row,
+.dark .team-info-row,
+body.dark-mode .team-info-row,
+.dark-mode .team-info-row,
+html.dark .team-info-row,
+html.dark-mode .team-info-row,
+html[data-theme="dark"] .team-info-row,
+body[data-theme="dark"] .team-info-row {
+  color: #64748b !important;
+}
+
+body.dark .team-info-row span,
+.dark .team-info-row span,
+body.dark-mode .team-info-row span,
+.dark-mode .team-info-row span,
+html.dark .team-info-row span,
+html.dark-mode .team-info-row span,
+html[data-theme="dark"] .team-info-row span,
+body[data-theme="dark"] .team-info-row span {
+  color: #94a3b8 !important;
+}
+
+body.dark .team-info-row strong,
+.dark .team-info-row strong,
+body.dark-mode .team-info-row strong,
+.dark-mode .team-info-row strong,
+html.dark .team-info-row strong,
+html.dark-mode .team-info-row strong,
+html[data-theme="dark"] .team-info-row strong,
+body[data-theme="dark"] .team-info-row strong {
+  color: #e2e8f0 !important;
+}
+
+/* =========================================================
+   DARK ASSIGNED ZONE
+========================================================= */
+
+body.dark .assigned-zone,
+.dark .assigned-zone,
+body.dark-mode .assigned-zone,
+.dark-mode .assigned-zone,
+html.dark .assigned-zone,
+html.dark-mode .assigned-zone,
+html[data-theme="dark"] .assigned-zone,
+body[data-theme="dark"] .assigned-zone {
+  background: #052e16 !important;
+  border-color: #166534 !important;
+}
+
+body.dark .assigned-zone span,
+.dark .assigned-zone span,
+body.dark-mode .assigned-zone span,
+.dark-mode .assigned-zone span,
+html.dark .assigned-zone span,
+html.dark-mode .assigned-zone span,
+html[data-theme="dark"] .assigned-zone span,
+body[data-theme="dark"] .assigned-zone span {
+  color: #94a3b8 !important;
+}
+
+body.dark .assigned-zone strong,
+.dark .assigned-zone strong,
+body.dark-mode .assigned-zone strong,
+.dark-mode .assigned-zone strong,
+html.dark .assigned-zone strong,
+html.dark-mode .assigned-zone strong,
+html[data-theme="dark"] .assigned-zone strong,
+body[data-theme="dark"] .assigned-zone strong {
+  color: #4ade80 !important;
+}
+
+/* =========================================================
+   DARK ASSIGNMENT BOX
+========================================================= */
+
+body.dark .team-assignment-box,
+.dark .team-assignment-box,
+body.dark-mode .team-assignment-box,
+.dark-mode .team-assignment-box,
+html.dark .team-assignment-box,
+html.dark-mode .team-assignment-box,
+html[data-theme="dark"] .team-assignment-box,
+body[data-theme="dark"] .team-assignment-box {
+  background: #0f172a !important;
+  border-color: #263244 !important;
+}
+
+body.dark .assignment-label span,
+.dark .assignment-label span,
+body.dark-mode .assignment-label span,
+.dark-mode .assignment-label span,
+html.dark .assignment-label span,
+html.dark-mode .assignment-label span,
+html[data-theme="dark"] .assignment-label span,
+body[data-theme="dark"] .assignment-label span {
+  color: #60a5fa !important;
+}
+
+/* =========================================================
+   DARK SELECT
+========================================================= */
+
+body.dark .team-zone-select,
+.dark .team-zone-select,
+body.dark-mode .team-zone-select,
+.dark-mode .team-zone-select,
+html.dark .team-zone-select,
+html.dark-mode .team-zone-select,
+html[data-theme="dark"] .team-zone-select,
+body[data-theme="dark"] .team-zone-select {
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+
+body.dark .team-zone-select:focus,
+.dark .team-zone-select:focus,
+body.dark-mode .team-zone-select:focus,
+.dark-mode .team-zone-select:focus {
+  border-color: #3b82f6 !important;
+}
+
+body.dark .team-zone-select option,
+.dark .team-zone-select option,
+body.dark-mode .team-zone-select option,
+.dark-mode .team-zone-select option,
+html.dark .team-zone-select option,
+html.dark-mode .team-zone-select option,
+html[data-theme="dark"] .team-zone-select option,
+body[data-theme="dark"] .team-zone-select option {
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+}
+
+/* =========================================================
+   DARK UNASSIGN BUTTON
+========================================================= */
+
+body.dark .team-unassign-btn,
+.dark .team-unassign-btn,
+body.dark-mode .team-unassign-btn,
+.dark-mode .team-unassign-btn,
+html.dark .team-unassign-btn,
+html.dark-mode .team-unassign-btn,
+html[data-theme="dark"] .team-unassign-btn,
+body[data-theme="dark"] .team-unassign-btn {
+  background: #450a0a !important;
+  border-color: #7f1d1d !important;
+  color: #fca5a5 !important;
+}
+
+body.dark .team-unassign-btn:hover:not(:disabled),
+.dark .team-unassign-btn:hover:not(:disabled),
+body.dark-mode .team-unassign-btn:hover:not(:disabled),
+.dark-mode .team-unassign-btn:hover:not(:disabled) {
+  background: #5f1111 !important;
+  border-color: #ef4444 !important;
+  color: #fecaca !important;
+}
+
+/* =========================================================
+   DARK SUCCESS
+========================================================= */
+
+body.dark .team-action-success,
+.dark .team-action-success,
+body.dark-mode .team-action-success,
+.dark-mode .team-action-success,
+html.dark .team-action-success,
+html.dark-mode .team-action-success,
+html[data-theme="dark"] .team-action-success,
+body[data-theme="dark"] .team-action-success {
+  background: #052e16 !important;
+  border-color: #166534 !important;
+  color: #86efac !important;
+}
+
+/* =========================================================
+   DARK EMPTY
+========================================================= */
+
+body.dark .teams-empty,
+.dark .teams-empty,
+body.dark-mode .teams-empty,
+.dark-mode .teams-empty,
+html.dark .teams-empty,
+html.dark-mode .teams-empty,
+html[data-theme="dark"] .teams-empty,
+body[data-theme="dark"] .teams-empty {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  color: #94a3b8 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .teams-empty h3,
+.dark .teams-empty h3,
+body.dark-mode .teams-empty h3,
+.dark-mode .teams-empty h3,
+html.dark .teams-empty h3,
+html.dark-mode .teams-empty h3,
+html[data-theme="dark"] .teams-empty h3,
+body[data-theme="dark"] .teams-empty h3 {
+  color: #f8fafc !important;
+}
+
+body.dark .teams-empty p,
+.dark .teams-empty p,
+body.dark-mode .teams-empty p,
+.dark-mode .teams-empty p,
+html.dark .teams-empty p,
+html.dark-mode .teams-empty p,
+html[data-theme="dark"] .teams-empty p,
+body[data-theme="dark"] .teams-empty p {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK LOADING
+========================================================= */
+
+body.dark .teams-loading,
+.dark .teams-loading,
+body.dark-mode .teams-loading,
+.dark-mode .teams-loading,
+html.dark .teams-loading,
+html.dark-mode .teams-loading,
+html[data-theme="dark"] .teams-loading,
+body[data-theme="dark"] .teams-loading {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   THEME TRANSITION
+========================================================= */
+
+.teams-page,
+.summary-card,
+.summary-icon,
+.team-filter,
+.team-card,
+.team-avatar,
+.team-divider,
+.team-card-footer,
+.team-assignment-box,
+.team-zone-select,
+.assigned-zone,
+.teams-empty {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1000px) {
+  .team-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .teams-page {
+    padding: 20px;
+  }
+
+  .teams-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .teams-header h1 {
+    font-size: 30px;
+  }
+
+  .team-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .teams-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-assignment-box {
+    padding: 10px;
+  }
+
+  .team-assign-btn,
+  .team-unassign-btn {
+    padding: 10px 12px;
+  }
+}

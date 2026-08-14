@@ -1,0 +1,610 @@
+/* =========================================================
+   DISASTER AI - GLOBAL LIGHT THEME FIXES
+   ========================================================= */
+
+:root {
+  --light-bg: #f4f7fb;
+  --light-surface: #ffffff;
+  --light-surface-soft: #f8fafc;
+  --light-border: #dbe3ee;
+
+  --light-text: #0f172a;
+  --light-text-secondary: #475569;
+  --light-text-muted: #64748b;
+
+  --primary: #2563eb;
+  --primary-soft: #e8f1ff;
+
+  --purple: #7c3aed;
+  --green: #16a34a;
+  --orange: #f59e0b;
+  --red: #ef4444;
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+
+/* =========================================================
+   PAGE BACKGROUND
+   ========================================================= */
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--light-bg) !important;
+  color: var(--light-text) !important;
+}
+
+
+/* =========================================================
+   MAIN CONTENT
+   ========================================================= */
+
+main,
+.main-content,
+.content,
+.page-content,
+.dashboard-content {
+  background: var(--light-bg) !important;
+  color: var(--light-text) !important;
+}
+
+
+/* =========================================================
+   GENERIC LIGHT CARDS
+   ========================================================= */
+
+.card,
+.dashboard-card,
+.summary-card,
+.stat-card,
+.stats-card,
+.info-card,
+.panel,
+.section-card,
+.resource-card,
+.resource-item,
+.team-card,
+.depot-card,
+.zone-card,
+.operation-card {
+  background: var(--light-surface) !important;
+  color: var(--light-text) !important;
+  border-color: var(--light-border) !important;
+}
+
+
+/* =========================================================
+   REMOVE OLD DARK NESTED CARDS
+   ========================================================= */
+
+.resource-utilization,
+.resource-section,
+.resource-list,
+.resource-row,
+.team-deployment,
+.team-section,
+.team-summary,
+.deployment-card,
+.assignment-card {
+  background: var(--light-surface) !important;
+  color: var(--light-text) !important;
+}
+
+
+/* =========================================================
+   RESOURCE UTILIZATION
+   ========================================================= */
+
+.resource-utilization *,
+.resource-section *,
+.resource-list *,
+.resource-row {
+  color: var(--light-text);
+}
+
+
+/* Resource name */
+
+.resource-name,
+.resource-title,
+.resource-item h3,
+.resource-item h4,
+.resource-row h3,
+.resource-row strong {
+  color: #0f172a !important;
+  font-weight: 600;
+}
+
+
+/* Resource secondary text */
+
+.resource-meta,
+.resource-info,
+.resource-subtitle,
+.resource-item p,
+.resource-row p {
+  color: #64748b !important;
+}
+
+
+/* =========================================================
+   RESOURCE PROGRESS BAR
+   IMPORTANT:
+   Do NOT use generic .resource-progress here.
+   ResourceUtilization.css controls its own progress bar.
+   ========================================================= */
+
+.resource-utilization .resource-progress-track {
+  width: 100% !important;
+  height: 7px !important;
+  min-height: 7px !important;
+
+  background: #e2e8f0 !important;
+
+  border-radius: 999px !important;
+  overflow: hidden !important;
+
+  display: block !important;
+}
+
+.resource-utilization .resource-progress-fill {
+  height: 100% !important;
+  min-height: 100% !important;
+
+  display: block !important;
+
+  background: linear-gradient(90deg,
+      #3b82f6 0%,
+      #7c3aed 100%) !important;
+
+  border-radius: 999px !important;
+
+  opacity: 1 !important;
+  visibility: visible !important;
+
+  transition: width 0.35s ease !important;
+}
+
+
+/* Percentage */
+
+.resource-utilization .resource-percentage {
+  color: #334155 !important;
+  font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   TEAM DEPLOYMENT
+   ========================================================= */
+
+.team-deployment,
+.team-deployment-card,
+.deployment-panel,
+.response-team-panel {
+  background: #ffffff !important;
+  color: #0f172a !important;
+
+  border: 1px solid #dbe3ee !important;
+  border-radius: 16px !important;
+
+  box-shadow: var(--shadow-sm) !important;
+}
+
+
+/* Remove dark response-team summary */
+
+.team-deployment .summary,
+.team-deployment .team-summary,
+.team-deployment .response-summary,
+.team-deployment .total-teams,
+.team-summary-card {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+
+  border: 1px solid #e2e8f0 !important;
+}
+
+
+/* =========================================================
+   TEAM DEPLOYMENT TEXT
+   ========================================================= */
+
+.team-deployment h1,
+.team-deployment h2,
+.team-deployment h3,
+.team-deployment h4,
+.team-deployment strong {
+  color: #0f172a !important;
+}
+
+.team-deployment p,
+.team-deployment span,
+.team-deployment small,
+.team-deployment label {
+  color: #64748b !important;
+}
+
+
+/* Main team count */
+
+.team-deployment .count,
+.team-deployment .total,
+.team-deployment .number,
+.response-team-count {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   TEAM STATUS CARDS
+   ========================================================= */
+
+.status-card,
+.team-status-card,
+.deployment-status-card {
+  background: #ffffff !important;
+  color: #0f172a !important;
+
+  border: 1px solid #dbe3ee !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.status-card strong,
+.team-status-card strong,
+.deployment-status-card strong {
+  color: #0f172a !important;
+}
+
+.status-card span,
+.team-status-card span,
+.deployment-status-card span {
+  color: #64748b !important;
+}
+
+
+/* =========================================================
+   ASSIGNMENT STATUS
+   ========================================================= */
+
+.assignment-status,
+.assignment-card,
+.assignment-summary {
+  background: #f3f5ff !important;
+  color: #0f172a !important;
+
+  border-left: 3px solid #6366f1 !important;
+}
+
+.assignment-status strong,
+.assignment-status span,
+.assignment-summary strong,
+.assignment-summary span {
+  color: #334155 !important;
+}
+
+
+/* =========================================================
+   DEPOTS
+   ========================================================= */
+
+.depot-card,
+.depot-item {
+  background: #ffffff !important;
+  color: #0f172a !important;
+
+  border: 1px solid #dbe3ee !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.depot-card h2,
+.depot-card h3,
+.depot-card strong {
+  color: #0f172a !important;
+}
+
+.depot-card p,
+.depot-card span,
+.depot-card label {
+  color: #64748b !important;
+}
+
+
+/* Depot icon */
+
+.depot-icon {
+  background: #e8f1ff !important;
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   FIELD TEAMS
+   ========================================================= */
+
+.team-card {
+  background: #ffffff !important;
+  color: #0f172a !important;
+
+  border: 1px solid #dbe3ee !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.team-card h2,
+.team-card h3,
+.team-card strong {
+  color: #0f172a !important;
+}
+
+.team-card p,
+.team-card span,
+.team-card label {
+  color: #64748b !important;
+}
+
+
+/* Team information */
+
+.team-info,
+.team-details {
+  color: #475569 !important;
+}
+
+
+/* =========================================================
+   ZONES
+   ========================================================= */
+
+.zone-card,
+.zone-row {
+  background: #ffffff !important;
+  color: #0f172a !important;
+
+  border-color: #dbe3ee !important;
+}
+
+.zone-card h3,
+.zone-card strong,
+.zone-row strong {
+  color: #0f172a !important;
+}
+
+.zone-card p,
+.zone-card span,
+.zone-row span {
+  color: #64748b !important;
+}
+
+
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
+
+.status-badge,
+.badge {
+  font-weight: 600 !important;
+}
+
+
+/* High */
+
+.status-high,
+.badge-high,
+.high {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+}
+
+
+/* Medium */
+
+.status-medium,
+.badge-medium,
+.medium {
+  background: #fff7ed !important;
+  color: #ea580c !important;
+  border-color: #fed7aa !important;
+}
+
+
+/* Low */
+
+.status-low,
+.badge-low,
+.low {
+  background: #f0fdf4 !important;
+  color: #16a34a !important;
+  border-color: #bbf7d0 !important;
+}
+
+
+/* =========================================================
+   DEPLOYMENT STATUS
+   ========================================================= */
+
+.deployed,
+.status-deployed {
+  color: #15803d !important;
+  background: #f0fdf4 !important;
+  border-color: #bbf7d0 !important;
+}
+
+.standby,
+.status-standby {
+  color: #2563eb !important;
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+}
+
+.in-transit,
+.status-transit {
+  color: #d97706 !important;
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+
+.offline,
+.status-offline {
+  color: #64748b !important;
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+button {
+  font-family: inherit;
+}
+
+.primary-btn,
+.add-btn,
+.refresh-btn,
+.action-btn {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+
+.primary-btn:hover,
+.add-btn:hover,
+.refresh-btn:hover,
+.action-btn:hover {
+  background: #1d4ed8 !important;
+}
+
+
+/* =========================================================
+   TABLES
+   ========================================================= */
+
+table {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+thead {
+  background: #f8fafc !important;
+}
+
+th {
+  color: #334155 !important;
+  background: #f8fafc !important;
+}
+
+td {
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+}
+
+tbody tr:hover {
+  background: #f8fafc !important;
+}
+
+
+/* =========================================================
+   INPUTS
+   ========================================================= */
+
+input,
+select,
+textarea {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   LINKS
+   ========================================================= */
+
+a {
+  color: #2563eb;
+}
+
+
+/* =========================================================
+   LIGHT THEME SCROLLBAR
+   ========================================================= */
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+/* =========================================================
+   KEEP MAP DARK
+   ========================================================= */
+
+.map,
+.map-container,
+.disaster-map,
+.live-map,
+.leaflet-container,
+.map-wrapper {
+  color-scheme: dark;
+}
+
+
+/* =========================================================
+   REMOVE COMMON DARK BACKGROUNDS FROM LIGHT UI
+   ========================================================= */
+
+.light-theme .dark-card,
+.light-theme .dark-panel,
+.light-theme .dark-section {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .resource-utilization .resource-progress-track {
+    height: 7px !important;
+    min-height: 7px !important;
+  }
+
+  .resource-utilization .resource-progress-fill {
+    height: 100% !important;
+    min-height: 100% !important;
+  }
+
+  .team-deployment {
+    border-radius: 12px !important;
+  }
+}

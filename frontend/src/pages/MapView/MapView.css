@@ -1,0 +1,2814 @@
+/* =========================================================
+   MAP PAGE
+========================================================= */
+
+.map-page {
+  padding: 30px;
+  min-height: 100vh;
+  max-width: 1500px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.eyebrow,
+.panel-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #60a5fa;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.map-header h1 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 750;
+}
+
+.map-header p {
+  margin: 9px 0 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.map-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-refresh-btn {
+  padding: 10px 19px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.map-refresh-btn:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.map-error {
+  margin-bottom: 18px;
+  padding: 13px 17px;
+  border: 1px solid #7f1d1d;
+  border-radius: 9px;
+  background: #450a0a;
+  color: #fecaca;
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+.map-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 16px;
+}
+
+.map-stat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 98px;
+  padding: 17px 19px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+}
+
+.map-stat-card::after {
+  content: "";
+  position: absolute;
+  top: -38px;
+  right: -38px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.07);
+}
+
+.map-stat-label {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.map-stat-value {
+  color: #0f172a;
+  font-size: 27px;
+  line-height: 1;
+  font-weight: 750;
+}
+
+.map-stat-subtitle {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.high-risk-value {
+  color: #f97316;
+}
+
+.low-risk-value {
+  color: #22c55e;
+}
+
+
+/* =========================================================
+   SEARCH / FILTER
+========================================================= */
+
+.map-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.map-search-wrapper {
+  flex: 1;
+  min-width: 250px;
+}
+
+.map-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.map-search-input::placeholder {
+  color: #64748b;
+}
+
+.map-search-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.severity-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.severity-filter {
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.severity-filter:hover {
+  border-color: #64748b;
+  color: #f8fafc;
+}
+
+.severity-filter.active {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.severity-filter.critical.active {
+  background: #7f1d1d;
+  border-color: #ef4444;
+}
+
+.severity-filter.high.active {
+  background: #7c2d12;
+  border-color: #f97316;
+}
+
+.severity-filter.medium.active {
+  background: #713f12;
+  border-color: #eab308;
+}
+
+.severity-filter.low.active {
+  background: #14532d;
+  border-color: #22c55e;
+}
+
+.reset-filter-btn {
+  padding: 7px 11px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.reset-filter-btn:hover {
+  background: #1e293b;
+}
+
+
+/* =========================================================
+   MAP CARD
+========================================================= */
+
+.map-card {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+
+/* =========================================================
+   MAP CARD HEADER
+========================================================= */
+
+.map-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 19px 23px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.map-card-header h2 {
+  margin: 0;
+  color: #1d4ed8;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.map-card-header p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.map-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: 20px;
+  background: #ecfdf5;
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+}
+
+
+/* =========================================================
+   MAP TOOLBAR
+========================================================= */
+
+.map-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.map-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-toolbar-title {
+  color: #334155;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.map-toolbar-info {
+  padding-left: 10px;
+  border-left: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.map-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.map-tool-btn {
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.map-tool-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #60a5fa;
+  color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.map-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   MAP WORKSPACE
+========================================================= */
+
+.map-workspace {
+  display: flex;
+  width: 100%;
+  min-height: 580px;
+  background: #e2e8f0;
+}
+
+.map-container-wrapper {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 580px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #e2e8f0;
+  overflow: hidden;
+  transition: width 0.25s ease;
+}
+
+.map-workspace.panel-open .map-container-wrapper {
+  min-width: 0;
+}
+
+
+/* =========================================================
+   LEAFLET MAP
+========================================================= */
+
+.disaster-map {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  min-height: 560px;
+  border-radius: 9px;
+  overflow: hidden;
+  z-index: 1;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.disaster-map:active {
+  cursor: grabbing;
+}
+
+.leaflet-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #dbeafe;
+  cursor: grab !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  touch-action: none !important;
+}
+
+.leaflet-container:active {
+  cursor: grabbing !important;
+}
+
+.leaflet-map-pane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.leaflet-pane {
+  pointer-events: auto;
+}
+
+.leaflet-tile-pane {
+  pointer-events: none;
+}
+
+.leaflet-tile {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.leaflet-overlay-pane {
+  pointer-events: auto;
+}
+
+.leaflet-marker-pane {
+  pointer-events: auto;
+}
+
+.leaflet-shadow-pane {
+  pointer-events: none;
+}
+
+.leaflet-tooltip-pane {
+  pointer-events: none;
+}
+
+.leaflet-popup-pane {
+  pointer-events: auto;
+}
+
+
+/* =========================================================
+   LEAFLET DRAGGING
+========================================================= */
+
+.leaflet-grab {
+  cursor: grab !important;
+}
+
+.leaflet-dragging {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.leaflet-dragging .leaflet-grab {
+  cursor: grabbing !important;
+}
+
+
+/* =========================================================
+   LEAFLET CONTROLS
+========================================================= */
+
+.leaflet-control-container {
+  pointer-events: none;
+}
+
+.leaflet-control-container .leaflet-control {
+  pointer-events: auto;
+}
+
+.leaflet-control-layers {
+  pointer-events: auto !important;
+  border: none !important;
+  border-radius: 9px !important;
+  overflow: hidden;
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+.leaflet-control-layers-toggle {
+  width: 38px !important;
+  height: 38px !important;
+}
+
+.leaflet-control-layers-expanded {
+  padding: 10px 12px !important;
+  color: #1e293b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.leaflet-control-zoom {
+  pointer-events: auto !important;
+  border: none !important;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.2) !important;
+}
+
+.leaflet-control-zoom a {
+  color: #1e293b !important;
+  font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   MAP LABEL
+========================================================= */
+
+.zone-map-label {
+  background: rgba(15, 23, 42, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 5px !important;
+  color: #ffffff !important;
+  padding: 4px 7px !important;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+.zone-map-label::before {
+  display: none !important;
+}
+
+
+/* =========================================================
+   ZONE INTELLIGENCE PANEL
+========================================================= */
+
+.zone-intelligence-panel {
+  flex: 0 0 365px;
+  width: 365px;
+  height: 580px;
+  box-sizing: border-box;
+  padding: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #0f172a;
+  border-left: 1px solid #1e293b;
+  color: #f8fafc;
+  animation: intelligenceSlideIn 0.25s ease;
+}
+
+@keyframes intelligenceSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.zone-intelligence-panel::-webkit-scrollbar {
+  width: 5px;
+}
+
+.zone-intelligence-panel::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+.zone-intelligence-panel::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #334155;
+}
+
+
+/* =========================================================
+   INTELLIGENCE HEADER
+========================================================= */
+
+.intelligence-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.intelligence-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #60a5fa;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+}
+
+.intelligence-header h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.intelligence-header p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.intelligence-close-btn {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.intelligence-close-btn:hover {
+  border-color: #64748b;
+  background: #334155;
+  color: #ffffff;
+}
+
+
+/* =========================================================
+   SEVERITY
+========================================================= */
+
+.intelligence-severity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.intelligence-small-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #94a3b8;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.intelligence-severity>div:first-child strong {
+  font-size: 18px;
+}
+
+.severity-score-box {
+  text-align: right;
+}
+
+.severity-score-box span {
+  display: block;
+  margin-bottom: 4px;
+  color: #94a3b8;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.severity-score-box strong {
+  color: #f8fafc;
+  font-size: 18px;
+}
+
+
+/* =========================================================
+   INTELLIGENCE SECTION
+========================================================= */
+
+.intelligence-section {
+  margin-bottom: 18px;
+}
+
+.intelligence-section-title {
+  display: block;
+  margin-bottom: 9px;
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 1.1px;
+}
+
+.intelligence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.intelligence-item {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  background: #111827;
+}
+
+.intelligence-item span {
+  display: block;
+  margin-bottom: 5px;
+  color: #64748b;
+  font-size: 8px;
+}
+
+.intelligence-item strong {
+  display: block;
+  overflow: hidden;
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   POPULATION
+========================================================= */
+
+.population-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.population-main>div {
+  padding: 11px;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  background: #111827;
+}
+
+.population-main span {
+  display: block;
+  margin-bottom: 6px;
+  color: #64748b;
+  font-size: 8px;
+}
+
+.population-main strong {
+  color: #f8fafc;
+  font-size: 15px;
+}
+
+.impact-bar-container {
+  margin-top: 11px;
+  padding: 11px;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  background: #111827;
+}
+
+.impact-bar-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.impact-bar-header span {
+  color: #94a3b8;
+  font-size: 9px;
+}
+
+.impact-bar-header strong {
+  color: #f8fafc;
+  font-size: 9px;
+}
+
+.impact-bar {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1e293b;
+}
+
+.impact-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+
+/* =========================================================
+   AI RESPONSE PRIORITY
+========================================================= */
+
+.response-priority {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid #1e293b;
+  border-radius: 9px;
+  background: #111827;
+}
+
+.priority-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #1e293b;
+}
+
+.priority-indicator span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.response-priority strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.response-priority p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.priority-critical {
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.priority-critical strong {
+  color: #ef4444;
+}
+
+.priority-critical .priority-indicator span {
+  background: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+}
+
+.priority-high {
+  border-color: rgba(249, 115, 22, 0.4);
+}
+
+.priority-high strong {
+  color: #f97316;
+}
+
+.priority-high .priority-indicator span {
+  background: #f97316;
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.12);
+}
+
+.priority-medium {
+  border-color: rgba(234, 179, 8, 0.4);
+}
+
+.priority-medium strong {
+  color: #eab308;
+}
+
+.priority-medium .priority-indicator span {
+  background: #eab308;
+  box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.12);
+}
+
+.priority-low {
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.priority-low strong {
+  color: #22c55e;
+}
+
+.priority-low .priority-indicator span {
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+}
+
+
+/* =========================================================
+   COORDINATES
+========================================================= */
+
+.coordinates-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.coordinates-box>div {
+  padding: 10px;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  background: #111827;
+}
+
+.coordinates-box span {
+  display: block;
+  margin-bottom: 5px;
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.coordinates-box strong {
+  color: #cbd5e1;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   CLOSE PANEL BUTTON
+========================================================= */
+
+.close-intelligence-btn {
+  width: 100%;
+  margin-top: 2px;
+  padding: 10px 12px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.close-intelligence-btn:hover {
+  border-color: #60a5fa;
+  background: #1e3a8a;
+  color: #ffffff;
+}
+
+
+/* =========================================================
+   MAP FOOTER
+========================================================= */
+
+.map-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 13px 23px;
+}
+
+.legend-title {
+  color: #1e293b;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 11px;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.legend-dot.critical {
+  background: #dc2626;
+}
+
+.legend-dot.high {
+  background: #f97316;
+}
+
+.legend-dot.medium {
+  background: #eab308;
+}
+
+.legend-dot.low {
+  background: #22c55e;
+}
+
+.map-result-count {
+  padding-right: 23px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.map-result-count strong {
+  color: #1e293b;
+}
+
+
+/* =========================================================
+   POPULATION SUMMARY
+========================================================= */
+
+.map-summary-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  margin-top: 18px;
+  padding: 20px 23px;
+  border: 1px solid #1e293b;
+  border-radius: 13px;
+  background: #111827;
+}
+
+.map-summary-panel h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 19px;
+}
+
+.map-summary-panel p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.map-summary-panel p strong {
+  color: #f8fafc;
+}
+
+.summary-risk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 82px);
+  gap: 9px;
+}
+
+.summary-risk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 7px;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  background: #0f172a;
+}
+
+.summary-risk-card strong {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.summary-risk-card span {
+  color: #94a3b8;
+  font-size: 9px;
+}
+
+.critical-summary strong {
+  color: #ef4444;
+}
+
+.high-summary strong {
+  color: #f97316;
+}
+
+.medium-summary strong {
+  color: #eab308;
+}
+
+.low-summary strong {
+  color: #22c55e;
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.map-empty {
+  margin-top: 18px;
+  padding: 40px;
+  text-align: center;
+  border: 1px solid #1e293b;
+  border-radius: 11px;
+  background: #111827;
+}
+
+.map-empty h3 {
+  margin: 0 0 7px;
+  color: #f8fafc;
+  font-size: 17px;
+}
+
+.map-empty p {
+  margin: 0 0 17px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.map-loading {
+  padding: 80px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 16px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1150px) {
+
+  .map-page {
+    padding: 24px;
+  }
+
+  .map-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .map-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .map-search-wrapper {
+    width: 100%;
+  }
+
+  .severity-filters {
+    width: 100%;
+  }
+
+  .map-summary-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .zone-intelligence-panel {
+    flex-basis: 340px;
+    width: 340px;
+  }
+
+}
+
+
+@media (max-width: 900px) {
+
+  .map-workspace {
+    flex-direction: column;
+  }
+
+  .map-container-wrapper {
+    width: 100%;
+    height: 560px;
+  }
+
+  .disaster-map {
+    height: 540px;
+    min-height: 540px;
+  }
+
+  .zone-intelligence-panel {
+    width: 100%;
+    height: auto;
+    max-height: 600px;
+    border-left: none;
+    border-top: 1px solid #1e293b;
+  }
+
+}
+
+
+@media (max-width: 800px) {
+
+  .map-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-header-actions,
+  .map-refresh-btn {
+    width: 100%;
+  }
+
+  .map-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-toolbar-actions {
+    width: 100%;
+  }
+
+  .map-tool-btn {
+    flex: 1;
+  }
+
+  .map-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-result-count {
+    padding: 0 23px 13px;
+  }
+
+  .summary-risk-grid {
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .map-page {
+    padding: 15px;
+  }
+
+  .map-header h1 {
+    font-size: 28px;
+  }
+
+  .map-header p {
+    font-size: 12px;
+  }
+
+  .map-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .map-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .map-container-wrapper {
+    height: 460px;
+    padding: 8px;
+  }
+
+  .disaster-map {
+    height: 444px;
+    min-height: 444px;
+  }
+
+  .map-legend {
+    gap: 11px;
+    padding: 13px 17px;
+  }
+
+  .summary-risk-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .map-summary-panel {
+    padding: 17px;
+  }
+
+  .intelligence-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .zone-intelligence-panel {
+    padding: 16px;
+  }
+
+  .intelligence-header h2 {
+    font-size: 19px;
+  }
+
+}
+
+/* =========================================================
+   MAP PAGE — FINAL THEME SYSTEM
+   LIGHT + DARK
+========================================================= */
+
+
+/* =========================================================
+   LIGHT THEME
+========================================================= */
+
+.map-page {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+
+/* ---------- HEADER ---------- */
+
+.map-page .map-header h1 {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.map-page .map-header p {
+  color: #64748b !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.map-page .eyebrow,
+.map-page .panel-label {
+  color: #2563eb !important;
+}
+
+
+/* ---------- REFRESH BUTTON ---------- */
+
+.map-page .map-refresh-btn {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+.map-page .map-refresh-btn:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+
+
+/* =========================================================
+   LIGHT — STATISTICS
+========================================================= */
+
+.map-page .map-stat-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07) !important;
+}
+
+.map-page .map-stat-label {
+  color: #64748b !important;
+}
+
+.map-page .map-stat-value {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.map-page .map-stat-value.high-risk-value {
+  color: #f97316 !important;
+}
+
+.map-page .map-stat-value.low-risk-value {
+  color: #16a34a !important;
+}
+
+.map-page .map-stat-subtitle {
+  color: #64748b !important;
+}
+
+
+/* =========================================================
+   LIGHT — SEARCH / FILTER
+========================================================= */
+
+.map-page .map-controls {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .map-search-input {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.map-page .map-search-input::placeholder {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+.map-page .severity-filter {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.map-page .severity-filter:hover {
+  background: #eff6ff !important;
+  border-color: #60a5fa !important;
+  color: #1d4ed8 !important;
+}
+
+.map-page .severity-filter.active {
+  color: #ffffff !important;
+}
+
+
+/* Active severity colors */
+
+.map-page .severity-filter.critical.active {
+  background: #7f1d1d !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.map-page .severity-filter.high.active {
+  background: #7c2d12 !important;
+  border-color: #f97316 !important;
+  color: #ffffff !important;
+}
+
+.map-page .severity-filter.medium.active {
+  background: #713f12 !important;
+  border-color: #eab308 !important;
+  color: #ffffff !important;
+}
+
+.map-page .severity-filter.low.active {
+  background: #14532d !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+.map-page .reset-filter-btn {
+  background: transparent !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.map-page .reset-filter-btn:hover {
+  background: #f1f5f9 !important;
+}
+
+
+/* =========================================================
+   LIGHT — MAP CARD
+========================================================= */
+
+.map-page .map-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+.map-page .map-card-header {
+  background: #ffffff !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+
+.map-page .map-card-header h2 {
+  color: #1d4ed8 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.map-page .map-card-header p {
+  color: #64748b !important;
+}
+
+.map-page .map-status {
+  background: #ecfdf5 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+
+
+/* =========================================================
+   LIGHT — MAP TOOLBAR
+========================================================= */
+
+.map-page .map-toolbar {
+  background: #f8fafc !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+
+.map-page .map-toolbar-title {
+  color: #334155 !important;
+}
+
+.map-page .map-toolbar-info {
+  color: #64748b !important;
+  border-left-color: #cbd5e1 !important;
+}
+
+.map-page .map-tool-btn {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.map-page .map-tool-btn:hover:not(:disabled) {
+  background: #eff6ff !important;
+  border-color: #60a5fa !important;
+  color: #1d4ed8 !important;
+}
+
+
+/* =========================================================
+   LIGHT — MAP WORKSPACE
+========================================================= */
+
+.map-page .map-workspace,
+.map-page .map-container-wrapper {
+  background: #e2e8f0 !important;
+}
+
+.map-page .leaflet-container {
+  background: #dbeafe !important;
+}
+
+
+/* =========================================================
+   LIGHT — LEAFLET CONTROLS
+========================================================= */
+
+.map-page .leaflet-control-layers-expanded {
+  background: #ffffff !important;
+  color: #1e293b !important;
+}
+
+.map-page .leaflet-control-zoom a {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+
+.map-page .leaflet-control-zoom a:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================================================
+   LIGHT — FOOTER / LEGEND
+========================================================= */
+
+.map-page .map-footer {
+  background: #ffffff !important;
+  border-top-color: #e2e8f0 !important;
+}
+
+.map-page .legend-title {
+  color: #1e293b !important;
+}
+
+.map-page .legend-item {
+  color: #475569 !important;
+}
+
+.map-page .map-result-count {
+  color: #64748b !important;
+}
+
+.map-page .map-result-count strong {
+  color: #1e293b !important;
+}
+
+
+/* =========================================================
+   LIGHT — SUMMARY
+========================================================= */
+
+.map-page .map-summary-panel {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .map-summary-panel h2 {
+  color: #0f172a !important;
+}
+
+.map-page .map-summary-panel p {
+  color: #64748b !important;
+}
+
+.map-page .map-summary-panel p strong {
+  color: #0f172a !important;
+}
+
+.map-page .summary-risk-card {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .summary-risk-card span {
+  color: #64748b !important;
+}
+
+
+/* =========================================================
+   LIGHT — EMPTY / LOADING
+========================================================= */
+
+.map-page .map-empty {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .map-empty h3 {
+  color: #0f172a !important;
+}
+
+.map-page .map-empty p,
+.map-page .map-loading {
+  color: #64748b !important;
+}
+
+
+/* =========================================================
+   DARK THEME
+========================================================= */
+
+body.dark .map-page,
+.dark .map-page {
+  background: #070b14 !important;
+  color: #f8fafc !important;
+}
+
+
+/* =========================================================
+   DARK — HEADER
+========================================================= */
+
+body.dark .map-page .map-header h1,
+.dark .map-page .map-header h1 {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .map-header p,
+.dark .map-page .map-header p {
+  color: #94a3b8 !important;
+}
+
+body.dark .map-page .eyebrow,
+body.dark .map-page .panel-label,
+.dark .map-page .eyebrow,
+.dark .map-page .panel-label {
+  color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   DARK — REFRESH BUTTON
+========================================================= */
+
+body.dark .map-page .map-refresh-btn,
+.dark .map-page .map-refresh-btn {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+body.dark .map-page .map-refresh-btn:hover,
+.dark .map-page .map-refresh-btn:hover {
+  background: #1d4ed8 !important;
+}
+
+
+/* =========================================================
+   DARK — STATISTICS
+========================================================= */
+
+body.dark .map-page .map-stat-card,
+.dark .map-page .map-stat-card {
+  background: #0d1728 !important;
+  border-color: #1d304b !important;
+
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+
+body.dark .map-page .map-stat-card::after,
+.dark .map-page .map-stat-card::after {
+  background: rgba(59, 130, 246, 0.08) !important;
+}
+
+body.dark .map-page .map-stat-label,
+.dark .map-page .map-stat-label {
+  color: #7890ad !important;
+}
+
+body.dark .map-page .map-stat-value,
+.dark .map-page .map-stat-value {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .map-stat-value.high-risk-value,
+.dark .map-page .map-stat-value.high-risk-value {
+  color: #fb923c !important;
+}
+
+body.dark .map-page .map-stat-value.low-risk-value,
+.dark .map-page .map-stat-value.low-risk-value {
+  color: #4ade80 !important;
+}
+
+body.dark .map-page .map-stat-subtitle,
+.dark .map-page .map-stat-subtitle {
+  color: #7890ad !important;
+}
+
+
+/* =========================================================
+   DARK — SEARCH / FILTER
+========================================================= */
+
+body.dark .map-page .map-controls,
+.dark .map-page .map-controls {
+  background: #0d1728 !important;
+  border-color: #1d304b !important;
+}
+
+body.dark .map-page .map-search-input,
+.dark .map-page .map-search-input {
+  background: #091321 !important;
+  color: #e5e7eb !important;
+  border-color: #243954 !important;
+}
+
+body.dark .map-page .map-search-input::placeholder,
+.dark .map-page .map-search-input::placeholder {
+  color: #64748b !important;
+}
+
+body.dark .map-page .severity-filter,
+.dark .map-page .severity-filter {
+  background: #111c2d !important;
+  color: #cbd5e1 !important;
+  border-color: #2a405e !important;
+}
+
+body.dark .map-page .severity-filter:hover,
+.dark .map-page .severity-filter:hover {
+  background: #172942 !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+
+body.dark .map-page .severity-filter.active,
+.dark .map-page .severity-filter.active {
+  color: #ffffff !important;
+}
+
+
+/* Active severity */
+
+body.dark .map-page .severity-filter.critical.active,
+.dark .map-page .severity-filter.critical.active {
+  background: #7f1d1d !important;
+  border-color: #ef4444 !important;
+}
+
+body.dark .map-page .severity-filter.high.active,
+.dark .map-page .severity-filter.high.active {
+  background: #7c2d12 !important;
+  border-color: #f97316 !important;
+}
+
+body.dark .map-page .severity-filter.medium.active,
+.dark .map-page .severity-filter.medium.active {
+  background: #713f12 !important;
+  border-color: #eab308 !important;
+}
+
+body.dark .map-page .severity-filter.low.active,
+.dark .map-page .severity-filter.low.active {
+  background: #14532d !important;
+  border-color: #22c55e !important;
+}
+
+body.dark .map-page .reset-filter-btn,
+.dark .map-page .reset-filter-btn {
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border-color: #475569 !important;
+}
+
+body.dark .map-page .reset-filter-btn:hover,
+.dark .map-page .reset-filter-btn:hover {
+  background: #1e293b !important;
+}
+
+
+/* =========================================================
+   DARK — MAP CARD
+========================================================= */
+
+body.dark .map-page .map-card,
+.dark .map-page .map-card {
+  background: #0d1728 !important;
+  border-color: #263d5c !important;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.32) !important;
+}
+
+body.dark .map-page .map-card-header,
+.dark .map-page .map-card-header {
+  background: #0d1728 !important;
+  border-bottom-color: #1d304b !important;
+}
+
+body.dark .map-page .map-card-header h2,
+.dark .map-page .map-card-header h2 {
+  color: #60a5fa !important;
+}
+
+body.dark .map-page .map-card-header p,
+.dark .map-page .map-card-header p {
+  color: #94a3b8 !important;
+}
+
+body.dark .map-page .map-status,
+.dark .map-page .map-status {
+  background: #052e1b !important;
+  border-color: #166534 !important;
+  color: #4ade80 !important;
+}
+
+
+/* =========================================================
+   DARK — TOOLBAR
+========================================================= */
+
+body.dark .map-page .map-toolbar,
+.dark .map-page .map-toolbar {
+  background: #0a1423 !important;
+  border-bottom-color: #1d304b !important;
+}
+
+body.dark .map-page .map-toolbar-title,
+.dark .map-page .map-toolbar-title {
+  color: #94a3b8 !important;
+}
+
+body.dark .map-page .map-toolbar-info,
+.dark .map-page .map-toolbar-info {
+  color: #64748b !important;
+  border-left-color: #334155 !important;
+}
+
+body.dark .map-page .map-tool-btn,
+.dark .map-page .map-tool-btn {
+  background: #111c2d !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+body.dark .map-page .map-tool-btn:hover:not(:disabled),
+.dark .map-page .map-tool-btn:hover:not(:disabled) {
+  background: #172942 !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+
+
+/* =========================================================
+   DARK — MAP WORKSPACE
+========================================================= */
+
+body.dark .map-page .map-workspace,
+body.dark .map-page .map-container-wrapper,
+.dark .map-page .map-workspace,
+.dark .map-page .map-container-wrapper {
+  background: #0a1423 !important;
+}
+
+
+/*
+   Leaflet map tiles:
+   Dark theme makes the geographical map darker.
+   Markers remain normal colors.
+*/
+
+body.dark .map-page .leaflet-container,
+.dark .map-page .leaflet-container {
+  background: #111827 !important;
+}
+
+
+/* Darken only the actual map tiles */
+
+body.dark .map-page .leaflet-tile-pane,
+.dark .map-page .leaflet-tile-pane {
+  filter:
+    brightness(0.62) saturate(0.72) contrast(1.05);
+}
+
+
+/* =========================================================
+   DARK — LEAFLET CONTROLS
+========================================================= */
+
+body.dark .map-page .leaflet-control-layers,
+.dark .map-page .leaflet-control-layers {
+  background: #111827 !important;
+  border: 1px solid #334155 !important;
+}
+
+body.dark .map-page .leaflet-control-layers-expanded,
+.dark .map-page .leaflet-control-layers-expanded {
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .map-page .leaflet-control-zoom,
+.dark .map-page .leaflet-control-zoom {
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.dark .map-page .leaflet-control-zoom a,
+.dark .map-page .leaflet-control-zoom a {
+  background: #111827 !important;
+  color: #f8fafc !important;
+  border-bottom-color: #334155 !important;
+}
+
+body.dark .map-page .leaflet-control-zoom a:hover,
+.dark .map-page .leaflet-control-zoom a:hover {
+  background: #1e293b !important;
+}
+
+
+/* =========================================================
+   DARK — ZONE LABEL
+========================================================= */
+
+body.dark .map-page .zone-map-label,
+.dark .map-page .zone-map-label {
+  background: rgba(7, 11, 20, 0.94) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  color: #f8fafc !important;
+}
+
+
+/* =========================================================
+   DARK — INTELLIGENCE PANEL
+========================================================= */
+
+body.dark .map-page .zone-intelligence-panel,
+.dark .map-page .zone-intelligence-panel {
+  background: #0a0f1c !important;
+  border-left-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .zone-intelligence-panel::-webkit-scrollbar-track,
+.dark .map-page .zone-intelligence-panel::-webkit-scrollbar-track {
+  background: #0a0f1c !important;
+}
+
+body.dark .map-page .zone-intelligence-panel::-webkit-scrollbar-thumb,
+.dark .map-page .zone-intelligence-panel::-webkit-scrollbar-thumb {
+  background: #334155 !important;
+}
+
+
+/* Intelligence header */
+
+body.dark .map-page .intelligence-eyebrow,
+.dark .map-page .intelligence-eyebrow {
+  color: #60a5fa !important;
+}
+
+body.dark .map-page .intelligence-header h2,
+.dark .map-page .intelligence-header h2 {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .intelligence-header p,
+.dark .map-page .intelligence-header p {
+  color: #94a3b8 !important;
+}
+
+body.dark .map-page .intelligence-close-btn,
+.dark .map-page .intelligence-close-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+
+/* Intelligence cards */
+
+body.dark .map-page .intelligence-item,
+.dark .map-page .intelligence-item {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+}
+
+body.dark .map-page .intelligence-item span,
+.dark .map-page .intelligence-item span {
+  color: #64748b !important;
+}
+
+body.dark .map-page .intelligence-item strong,
+.dark .map-page .intelligence-item strong {
+  color: #e2e8f0 !important;
+}
+
+
+/* Population */
+
+body.dark .map-page .population-main>div,
+body.dark .map-page .impact-bar-container,
+.dark .map-page .population-main>div,
+.dark .map-page .impact-bar-container {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+}
+
+body.dark .map-page .population-main span,
+.dark .map-page .population-main span {
+  color: #64748b !important;
+}
+
+body.dark .map-page .population-main strong,
+.dark .map-page .population-main strong {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .impact-bar-header span,
+.dark .map-page .impact-bar-header span {
+  color: #94a3b8 !important;
+}
+
+body.dark .map-page .impact-bar-header strong,
+.dark .map-page .impact-bar-header strong {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .impact-bar,
+.dark .map-page .impact-bar {
+  background: #1e293b !important;
+}
+
+
+/* Response priority */
+
+body.dark .map-page .response-priority,
+.dark .map-page .response-priority {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+}
+
+body.dark .map-page .priority-indicator,
+.dark .map-page .priority-indicator {
+  background: #1e293b !important;
+}
+
+body.dark .map-page .response-priority p,
+.dark .map-page .response-priority p {
+  color: #94a3b8 !important;
+}
+
+
+/* Coordinates */
+
+body.dark .map-page .coordinates-box>div,
+.dark .map-page .coordinates-box>div {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+}
+
+body.dark .map-page .coordinates-box span,
+.dark .map-page .coordinates-box span {
+  color: #64748b !important;
+}
+
+body.dark .map-page .coordinates-box strong,
+.dark .map-page .coordinates-box strong {
+  color: #cbd5e1 !important;
+}
+
+
+/* Close */
+
+body.dark .map-page .close-intelligence-btn,
+.dark .map-page .close-intelligence-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark .map-page .close-intelligence-btn:hover,
+.dark .map-page .close-intelligence-btn:hover {
+  background: #1e3a8a !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+
+
+/* =========================================================
+   DARK — FOOTER / LEGEND
+========================================================= */
+
+body.dark .map-page .map-footer,
+.dark .map-page .map-footer {
+  background: #0d1728 !important;
+  border-top-color: #1d304b !important;
+}
+
+body.dark .map-page .legend-title,
+.dark .map-page .legend-title {
+  color: #e2e8f0 !important;
+}
+
+body.dark .map-page .legend-item,
+.dark .map-page .legend-item {
+  color: #94a3b8 !important;
+}
+
+body.dark .map-page .map-result-count,
+.dark .map-page .map-result-count {
+  color: #64748b !important;
+}
+
+body.dark .map-page .map-result-count strong,
+.dark .map-page .map-result-count strong {
+  color: #e2e8f0 !important;
+}
+
+
+/* =========================================================
+   DARK — SUMMARY
+========================================================= */
+
+body.dark .map-page .map-summary-panel,
+.dark .map-page .map-summary-panel {
+  background: #111827 !important;
+  border-color: #263244 !important;
+}
+
+body.dark .map-page .map-summary-panel h2,
+.dark .map-page .map-summary-panel h2 {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .map-summary-panel p,
+.dark .map-page .map-summary-panel p {
+  color: #94a3b8 !important;
+}
+
+body.dark .map-page .map-summary-panel p strong,
+.dark .map-page .map-summary-panel p strong {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .summary-risk-card,
+.dark .map-page .summary-risk-card {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+}
+
+body.dark .map-page .summary-risk-card span,
+.dark .map-page .summary-risk-card span {
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   DARK — EMPTY / LOADING
+========================================================= */
+
+body.dark .map-page .map-empty,
+.dark .map-page .map-empty {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+}
+
+body.dark .map-page .map-empty h3,
+.dark .map-page .map-empty h3 {
+  color: #f8fafc !important;
+}
+
+body.dark .map-page .map-empty p,
+body.dark .map-page .map-loading,
+.dark .map-page .map-empty p,
+.dark .map-page .map-loading {
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   DARK — ERROR
+========================================================= */
+
+body.dark .map-page .map-error,
+.dark .map-page .map-error {
+  background: #450a0a !important;
+  border-color: #7f1d1d !important;
+  color: #fecaca !important;
+}
+
+
+/* =========================================================
+   DARK — LOADING
+========================================================= */
+
+body.dark .map-page .map-loading,
+.dark .map-page .map-loading {
+  background: transparent !important;
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   THEME TRANSITION
+========================================================= */
+
+.map-page,
+.map-page .map-stat-card,
+.map-page .map-controls,
+.map-page .map-card,
+.map-page .map-card-header,
+.map-page .map-toolbar,
+.map-page .map-tool-btn,
+.map-page .map-summary-panel,
+.map-page .summary-risk-card,
+.map-page .map-footer,
+.map-page .map-empty {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1150px) {
+  .map-page {
+    padding: 24px;
+  }
+
+  .map-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .map-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .map-search-wrapper {
+    width: 100%;
+  }
+
+  .severity-filters {
+    width: 100%;
+  }
+
+  .map-summary-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .zone-intelligence-panel {
+    flex-basis: 340px;
+    width: 340px;
+  }
+}
+
+
+@media (max-width: 900px) {
+  .map-workspace {
+    flex-direction: column;
+  }
+
+  .map-container-wrapper {
+    width: 100%;
+    height: 560px;
+  }
+
+  .disaster-map {
+    height: 540px;
+    min-height: 540px;
+  }
+
+  .zone-intelligence-panel {
+    width: 100%;
+    height: auto;
+    max-height: 600px;
+    border-left: none;
+    border-top: 1px solid #1e293b;
+  }
+}
+
+
+@media (max-width: 800px) {
+  .map-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-header-actions,
+  .map-refresh-btn {
+    width: 100%;
+  }
+
+  .map-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-toolbar-actions {
+    width: 100%;
+  }
+
+  .map-tool-btn {
+    flex: 1;
+  }
+
+  .map-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-result-count {
+    padding: 0 23px 13px;
+  }
+
+  .summary-risk-grid {
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+
+@media (max-width: 600px) {
+  .map-page {
+    padding: 15px;
+  }
+
+  .map-header h1 {
+    font-size: 28px;
+  }
+
+  .map-header p {
+    font-size: 12px;
+  }
+
+  .map-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .map-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .map-container-wrapper {
+    height: 460px;
+    padding: 8px;
+  }
+
+  .disaster-map {
+    height: 444px;
+    min-height: 444px;
+  }
+
+  .map-legend {
+    gap: 11px;
+    padding: 13px 17px;
+  }
+
+  .summary-risk-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .map-summary-panel {
+    padding: 17px;
+  }
+
+  .intelligence-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .zone-intelligence-panel {
+    padding: 16px;
+  }
+
+  .intelligence-header h2 {
+    font-size: 19px;
+  }
+}
+
+/* =========================================================
+   MAP PAGE — FORCE DARK THEME COMPATIBILITY
+   Works with common dark-mode selectors
+========================================================= */
+
+html.dark .map-page,
+html.dark-mode .map-page,
+html[data-theme="dark"] .map-page,
+body.dark .map-page,
+body.dark-mode .map-page,
+body[data-theme="dark"] .map-page,
+.dark .map-page,
+.dark-mode .map-page {
+  background: #070b14 !important;
+  color: #f8fafc !important;
+}
+
+/* Header */
+html.dark .map-page .map-header h1,
+html.dark-mode .map-page .map-header h1,
+html[data-theme="dark"] .map-page .map-header h1,
+body.dark .map-page .map-header h1,
+body.dark-mode .map-page .map-header h1,
+body[data-theme="dark"] .map-page .map-header h1,
+.dark .map-page .map-header h1,
+.dark-mode .map-page .map-header h1 {
+  color: #f8fafc !important;
+}
+
+html.dark .map-page .map-header p,
+html.dark-mode .map-page .map-header p,
+html[data-theme="dark"] .map-page .map-header p,
+body.dark .map-page .map-header p,
+body.dark-mode .map-page .map-header p,
+body[data-theme="dark"] .map-page .map-header p,
+.dark .map-page .map-header p,
+.dark-mode .map-page .map-header p {
+  color: #94a3b8 !important;
+}
+
+/* Statistics */
+html.dark .map-page .map-stat-card,
+html.dark-mode .map-page .map-stat-card,
+html[data-theme="dark"] .map-page .map-stat-card,
+body.dark .map-page .map-stat-card,
+body.dark-mode .map-page .map-stat-card,
+body[data-theme="dark"] .map-page .map-stat-card,
+.dark .map-page .map-stat-card,
+.dark-mode .map-page .map-stat-card {
+  background: #0d1728 !important;
+  border-color: #1d304b !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.dark .map-page .map-stat-label,
+html.dark-mode .map-page .map-stat-label,
+html[data-theme="dark"] .map-page .map-stat-label,
+body.dark .map-page .map-stat-label,
+body.dark-mode .map-page .map-stat-label,
+body[data-theme="dark"] .map-page .map-stat-label,
+.dark .map-page .map-stat-label,
+.dark-mode .map-page .map-stat-label {
+  color: #7890ad !important;
+}
+
+html.dark .map-page .map-stat-value,
+html.dark-mode .map-page .map-stat-value,
+html[data-theme="dark"] .map-page .map-stat-value,
+body.dark .map-page .map-stat-value,
+body.dark-mode .map-page .map-stat-value,
+body[data-theme="dark"] .map-page .map-stat-value,
+.dark .map-page .map-stat-value,
+.dark-mode .map-page .map-stat-value {
+  color: #f8fafc !important;
+}
+
+html.dark .map-page .map-stat-subtitle,
+html.dark-mode .map-page .map-stat-subtitle,
+html[data-theme="dark"] .map-page .map-stat-subtitle,
+body.dark .map-page .map-stat-subtitle,
+body.dark-mode .map-page .map-stat-subtitle,
+body[data-theme="dark"] .map-page .map-stat-subtitle,
+.dark .map-page .map-stat-subtitle,
+.dark-mode .map-page .map-stat-subtitle {
+  color: #7890ad !important;
+}
+
+/* Search / Filters */
+html.dark .map-page .map-controls,
+html.dark-mode .map-page .map-controls,
+html[data-theme="dark"] .map-page .map-controls,
+body.dark .map-page .map-controls,
+body.dark-mode .map-page .map-controls,
+body[data-theme="dark"] .map-page .map-controls,
+.dark .map-page .map-controls,
+.dark-mode .map-page .map-controls {
+  background: #0d1728 !important;
+  border-color: #1d304b !important;
+}
+
+html.dark .map-page .map-search-input,
+html.dark-mode .map-page .map-search-input,
+html[data-theme="dark"] .map-page .map-search-input,
+body.dark .map-page .map-search-input,
+body.dark-mode .map-page .map-search-input,
+body[data-theme="dark"] .map-page .map-search-input,
+.dark .map-page .map-search-input,
+.dark-mode .map-page .map-search-input {
+  background: #091321 !important;
+  color: #f8fafc !important;
+  border-color: #243954 !important;
+}
+
+html.dark .map-page .severity-filter,
+html.dark-mode .map-page .severity-filter,
+html[data-theme="dark"] .map-page .severity-filter,
+body.dark .map-page .severity-filter,
+body.dark-mode .map-page .severity-filter,
+body[data-theme="dark"] .map-page .severity-filter,
+.dark .map-page .severity-filter,
+.dark-mode .map-page .severity-filter {
+  background: #111c2d !important;
+  color: #cbd5e1 !important;
+  border-color: #2a405e !important;
+}
+
+/* Map Card */
+html.dark .map-page .map-card,
+html.dark-mode .map-page .map-card,
+html[data-theme="dark"] .map-page .map-card,
+body.dark .map-page .map-card,
+body.dark-mode .map-page .map-card,
+body[data-theme="dark"] .map-page .map-card,
+.dark .map-page .map-card,
+.dark-mode .map-page .map-card {
+  background: #0d1728 !important;
+  border-color: #263d5c !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Map Card Header */
+html.dark .map-page .map-card-header,
+html.dark-mode .map-page .map-card-header,
+html[data-theme="dark"] .map-page .map-card-header,
+body.dark .map-page .map-card-header,
+body.dark-mode .map-page .map-card-header,
+body[data-theme="dark"] .map-page .map-card-header,
+.dark .map-page .map-card-header,
+.dark-mode .map-page .map-card-header {
+  background: #0d1728 !important;
+  border-bottom-color: #1d304b !important;
+}
+
+html.dark .map-page .map-card-header h2,
+html.dark-mode .map-page .map-card-header h2,
+html[data-theme="dark"] .map-page .map-card-header h2,
+body.dark .map-page .map-card-header h2,
+body.dark-mode .map-page .map-card-header h2,
+body[data-theme="dark"] .map-page .map-card-header h2,
+.dark .map-page .map-card-header h2,
+.dark-mode .map-page .map-card-header h2 {
+  color: #60a5fa !important;
+}
+
+html.dark .map-page .map-card-header p,
+html.dark-mode .map-page .map-card-header p,
+html[data-theme="dark"] .map-page .map-card-header p,
+body.dark .map-page .map-card-header p,
+body.dark-mode .map-page .map-card-header p,
+body[data-theme="dark"] .map-page .map-card-header p,
+.dark .map-page .map-card-header p,
+.dark-mode .map-page .map-card-header p {
+  color: #94a3b8 !important;
+}
+
+/* Toolbar */
+html.dark .map-page .map-toolbar,
+html.dark-mode .map-page .map-toolbar,
+html[data-theme="dark"] .map-page .map-toolbar,
+body.dark .map-page .map-toolbar,
+body.dark-mode .map-page .map-toolbar,
+body[data-theme="dark"] .map-page .map-toolbar,
+.dark .map-page .map-toolbar,
+.dark-mode .map-page .map-toolbar {
+  background: #0a1423 !important;
+  border-bottom-color: #1d304b !important;
+}
+
+html.dark .map-page .map-tool-btn,
+html.dark-mode .map-page .map-tool-btn,
+html[data-theme="dark"] .map-page .map-tool-btn,
+body.dark .map-page .map-tool-btn,
+body.dark-mode .map-page .map-tool-btn,
+body[data-theme="dark"] .map-page .map-tool-btn,
+.dark .map-page .map-tool-btn,
+.dark-mode .map-page .map-tool-btn {
+  background: #111c2d !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+/* Workspace around map */
+html.dark .map-page .map-workspace,
+html.dark .map-page .map-container-wrapper,
+html.dark-mode .map-page .map-workspace,
+html.dark-mode .map-page .map-container-wrapper,
+html[data-theme="dark"] .map-page .map-workspace,
+html[data-theme="dark"] .map-page .map-container-wrapper,
+body.dark .map-page .map-workspace,
+body.dark .map-page .map-container-wrapper,
+body.dark-mode .map-page .map-workspace,
+body.dark-mode .map-page .map-container-wrapper,
+body[data-theme="dark"] .map-page .map-workspace,
+body[data-theme="dark"] .map-page .map-container-wrapper,
+.dark .map-page .map-workspace,
+.dark .map-page .map-container-wrapper,
+.dark-mode .map-page .map-workspace,
+.dark-mode .map-page .map-container-wrapper {
+  background: #0a1423 !important;
+}
+
+/*
+   IMPORTANT:
+   Actual geographical map stays LIGHT.
+   Only the page/UI becomes DARK.
+*/
+
+html.dark .map-page .leaflet-container,
+html.dark-mode .map-page .leaflet-container,
+html[data-theme="dark"] .map-page .leaflet-container,
+body.dark .map-page .leaflet-container,
+body.dark-mode .map-page .leaflet-container,
+body[data-theme="dark"] .map-page .leaflet-container,
+.dark .map-page .leaflet-container,
+.dark-mode .map-page .leaflet-container {
+  background: #dbeafe !important;
+}
+
+html.dark .map-page .leaflet-tile-pane,
+html.dark-mode .map-page .leaflet-tile-pane,
+html[data-theme="dark"] .map-page .leaflet-tile-pane,
+body.dark .map-page .leaflet-tile-pane,
+body.dark-mode .map-page .leaflet-tile-pane,
+body[data-theme="dark"] .map-page .leaflet-tile-pane,
+.dark .map-page .leaflet-tile-pane,
+.dark-mode .map-page .leaflet-tile-pane {
+  filter: none !important;
+}
+
+/* Footer */
+html.dark .map-page .map-footer,
+html.dark-mode .map-page .map-footer,
+html[data-theme="dark"] .map-page .map-footer,
+body.dark .map-page .map-footer,
+body.dark-mode .map-page .map-footer,
+body[data-theme="dark"] .map-page .map-footer,
+.dark .map-page .map-footer,
+.dark-mode .map-page .map-footer {
+  background: #0d1728 !important;
+  border-top-color: #1d304b !important;
+}
+
+html.dark .map-page .legend-title,
+html.dark-mode .map-page .legend-title,
+html[data-theme="dark"] .map-page .legend-title,
+body.dark .map-page .legend-title,
+body.dark-mode .map-page .legend-title,
+body[data-theme="dark"] .map-page .legend-title,
+.dark .map-page .legend-title,
+.dark-mode .map-page .legend-title {
+  color: #e2e8f0 !important;
+}
+
+html.dark .map-page .legend-item,
+html.dark-mode .map-page .legend-item,
+html[data-theme="dark"] .map-page .legend-item,
+body.dark .map-page .legend-item,
+body.dark-mode .map-page .legend-item,
+body[data-theme="dark"] .map-page .legend-item,
+.dark .map-page .legend-item,
+.dark-mode .map-page .legend-item {
+  color: #94a3b8 !important;
+}
+
+/* Summary */
+html.dark .map-page .map-summary-panel,
+html.dark-mode .map-page .map-summary-panel,
+html[data-theme="dark"] .map-page .map-summary-panel,
+body.dark .map-page .map-summary-panel,
+body.dark-mode .map-page .map-summary-panel,
+body[data-theme="dark"] .map-page .map-summary-panel,
+.dark .map-page .map-summary-panel,
+.dark-mode .map-page .map-summary-panel {
+  background: #111827 !important;
+  border-color: #263244 !important;
+}
+
+html.dark .map-page .summary-risk-card,
+html.dark-mode .map-page .summary-risk-card,
+html[data-theme="dark"] .map-page .summary-risk-card,
+body.dark .map-page .summary-risk-card,
+body.dark-mode .map-page .summary-risk-card,
+body[data-theme="dark"] .map-page .summary-risk-card,
+.dark .map-page .summary-risk-card,
+.dark-mode .map-page .summary-risk-card {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+}
+
+/* Empty / Loading */
+html.dark .map-page .map-empty,
+html.dark-mode .map-page .map-empty,
+html[data-theme="dark"] .map-page .map-empty,
+body.dark .map-page .map-empty,
+body.dark-mode .map-page .map-empty,
+body[data-theme="dark"] .map-page .map-empty,
+.dark .map-page .map-empty,
+.dark-mode .map-page .map-empty {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+}
+
+html.dark .map-page .map-loading,
+html.dark-mode .map-page .map-loading,
+html[data-theme="dark"] .map-page .map-loading,
+body.dark .map-page .map-loading,
+body.dark-mode .map-page .map-loading,
+body[data-theme="dark"] .map-page .map-loading,
+.dark .map-page .map-loading,
+.dark-mode .map-page .map-loading {
+  color: #94a3b8 !important;
+}

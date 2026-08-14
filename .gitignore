@@ -49,3 +49,10 @@ htmlcov/
 # Population dataset
 backend/app/data/population/
 backend/app/data/population/*
+# Runtime cache
+backend/cache/*.json
+
+# Backup files
+*.backup
+
+*.dashboard-backup

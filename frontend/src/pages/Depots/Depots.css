@@ -1,0 +1,624 @@
+/* =========================================================
+   DEPOTS PAGE — LIGHT + DARK THEME
+========================================================= */
+
+.depots-page {
+  padding: 30px;
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.depots-loading {
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #2563eb;
+  font-size: 20px;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.depots-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 20px;
+}
+
+.depots-header h1 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.depots-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+/* =========================================================
+   DEPOT SUMMARY
+========================================================= */
+
+.depot-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 25px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   DEPOT GRID
+========================================================= */
+
+.depots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 24px;
+}
+
+/* =========================================================
+   DEPOT CARD
+========================================================= */
+
+.depot-card {
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.depot-card:hover {
+  transform: translateY(-5px);
+  border-color: #93c5fd;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+}
+
+.depot-active {
+  border-top: 4px solid #22c55e;
+}
+
+.depot-inactive {
+  border-top: 4px solid #ef4444;
+}
+
+/* =========================================================
+   CARD HEADER
+========================================================= */
+
+.depot-card-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.depot-icon {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
+}
+
+.depot-title h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.depot-location {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* =========================================================
+   INFORMATION
+========================================================= */
+
+.depot-info {
+  padding: 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 15px;
+}
+
+.info-label {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.info-value {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.coordinates {
+  color: #64748b;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.depot-footer {
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-active {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.status-inactive {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.depot-id {
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-depots {
+  padding: 70px 20px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 16px;
+  color: #64748b;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.empty-depots h2 {
+  margin: 15px 0 8px;
+  color: #0f172a;
+}
+
+.empty-depots p {
+  margin: 0;
+  color: #64748b;
+}
+
+/* =========================================================
+   DARK THEME
+========================================================= */
+
+/* Page */
+
+body.dark .depots-page,
+.dark .depots-page,
+body.dark-mode .depots-page,
+.dark-mode .depots-page,
+html.dark .depots-page,
+html.dark-mode .depots-page,
+html[data-theme="dark"] .depots-page,
+body[data-theme="dark"] .depots-page {
+  background: #070b14 !important;
+  color: #e5e7eb !important;
+}
+
+/* =========================================================
+   DARK HEADER
+========================================================= */
+
+body.dark .depots-header h1,
+.dark .depots-header h1,
+body.dark-mode .depots-header h1,
+.dark-mode .depots-header h1,
+html.dark .depots-header h1,
+html.dark-mode .depots-header h1,
+html[data-theme="dark"] .depots-header h1,
+body[data-theme="dark"] .depots-header h1 {
+  color: #f8fafc !important;
+}
+
+body.dark .depots-header p,
+.dark .depots-header p,
+body.dark-mode .depots-header p,
+.dark-mode .depots-header p,
+html.dark .depots-header p,
+html.dark-mode .depots-header p,
+html[data-theme="dark"] .depots-header p,
+body[data-theme="dark"] .depots-header p {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK SUMMARY
+========================================================= */
+
+body.dark .depot-summary,
+.dark .depot-summary,
+body.dark-mode .depot-summary,
+.dark-mode .depot-summary,
+html.dark .depot-summary,
+html.dark-mode .depot-summary,
+html[data-theme="dark"] .depot-summary,
+body[data-theme="dark"] .depot-summary {
+  background: #172554 !important;
+  border-color: #1d4ed8 !important;
+  color: #93c5fd !important;
+}
+
+/* =========================================================
+   DARK CARDS
+========================================================= */
+
+body.dark .depot-card,
+.dark .depot-card,
+body.dark-mode .depot-card,
+.dark-mode .depot-card,
+html.dark .depot-card,
+html.dark-mode .depot-card,
+html[data-theme="dark"] .depot-card,
+body[data-theme="dark"] .depot-card {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .depot-card:hover,
+.dark .depot-card:hover,
+body.dark-mode .depot-card:hover,
+.dark-mode .depot-card:hover,
+html.dark .depot-card:hover,
+html.dark-mode .depot-card:hover,
+html[data-theme="dark"] .depot-card:hover,
+body[data-theme="dark"] .depot-card:hover {
+  background: #131e31 !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Keep status top borders */
+
+body.dark .depot-active,
+.dark .depot-active,
+body.dark-mode .depot-active,
+.dark-mode .depot-active {
+  border-top-color: #22c55e !important;
+}
+
+body.dark .depot-inactive,
+.dark .depot-inactive,
+body.dark-mode .depot-inactive,
+.dark-mode .depot-inactive {
+  border-top-color: #ef4444 !important;
+}
+
+/* =========================================================
+   DARK CARD HEADER
+========================================================= */
+
+body.dark .depot-card-header,
+.dark .depot-card-header,
+body.dark-mode .depot-card-header,
+.dark-mode .depot-card-header,
+html.dark .depot-card-header,
+html.dark-mode .depot-card-header,
+html[data-theme="dark"] .depot-card-header,
+body[data-theme="dark"] .depot-card-header {
+  border-bottom-color: #263244 !important;
+}
+
+body.dark .depot-title h2,
+.dark .depot-title h2,
+body.dark-mode .depot-title h2,
+.dark-mode .depot-title h2,
+html.dark .depot-title h2,
+html.dark-mode .depot-title h2,
+html[data-theme="dark"] .depot-title h2,
+body[data-theme="dark"] .depot-title h2 {
+  color: #f8fafc !important;
+}
+
+body.dark .depot-location,
+.dark .depot-location,
+body.dark-mode .depot-location,
+.dark-mode .depot-location,
+html.dark .depot-location,
+html.dark-mode .depot-location,
+html[data-theme="dark"] .depot-location,
+body[data-theme="dark"] .depot-location {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK ICON
+========================================================= */
+
+body.dark .depot-icon,
+.dark .depot-icon,
+body.dark-mode .depot-icon,
+.dark-mode .depot-icon,
+html.dark .depot-icon,
+html.dark-mode .depot-icon,
+html[data-theme="dark"] .depot-icon,
+body[data-theme="dark"] .depot-icon {
+  background: #172554 !important;
+  color: #60a5fa !important;
+  border-color: #1e3a8a !important;
+}
+
+/* =========================================================
+   DARK INFORMATION
+========================================================= */
+
+body.dark .info-label,
+.dark .info-label,
+body.dark-mode .info-label,
+.dark-mode .info-label,
+html.dark .info-label,
+html.dark-mode .info-label,
+html[data-theme="dark"] .info-label,
+body[data-theme="dark"] .info-label {
+  color: #64748b !important;
+}
+
+body.dark .info-value,
+.dark .info-value,
+body.dark-mode .info-value,
+.dark-mode .info-value,
+html.dark .info-value,
+html.dark-mode .info-value,
+html[data-theme="dark"] .info-value,
+body[data-theme="dark"] .info-value {
+  color: #e2e8f0 !important;
+}
+
+body.dark .coordinates,
+.dark .coordinates,
+body.dark-mode .coordinates,
+.dark-mode .coordinates,
+html.dark .coordinates,
+html.dark-mode .coordinates,
+html[data-theme="dark"] .coordinates,
+body[data-theme="dark"] .coordinates {
+  color: #cbd5e1 !important;
+}
+
+/* =========================================================
+   DARK FOOTER
+========================================================= */
+
+body.dark .depot-footer,
+.dark .depot-footer,
+body.dark-mode .depot-footer,
+.dark-mode .depot-footer,
+html.dark .depot-footer,
+html.dark-mode .depot-footer,
+html[data-theme="dark"] .depot-footer,
+body[data-theme="dark"] .depot-footer {
+  border-top-color: #263244 !important;
+}
+
+body.dark .depot-id,
+.dark .depot-id,
+body.dark-mode .depot-id,
+.dark-mode .depot-id,
+html.dark .depot-id,
+html.dark-mode .depot-id,
+html[data-theme="dark"] .depot-id,
+body[data-theme="dark"] .depot-id {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   DARK ACTIVE STATUS
+========================================================= */
+
+body.dark .status-active,
+.dark .status-active,
+body.dark-mode .status-active,
+.dark-mode .status-active,
+html.dark .status-active,
+html.dark-mode .status-active,
+html[data-theme="dark"] .status-active,
+body[data-theme="dark"] .status-active {
+  background: #052e16 !important;
+  color: #86efac !important;
+  border-color: #166534 !important;
+}
+
+/* =========================================================
+   DARK INACTIVE STATUS
+========================================================= */
+
+body.dark .status-inactive,
+.dark .status-inactive,
+body.dark-mode .status-inactive,
+.dark-mode .status-inactive,
+html.dark .status-inactive,
+html.dark-mode .status-inactive,
+html[data-theme="dark"] .status-inactive,
+body[data-theme="dark"] .status-inactive {
+  background: #450a0a !important;
+  color: #fca5a5 !important;
+  border-color: #7f1d1d !important;
+}
+
+/* =========================================================
+   DARK EMPTY STATE
+========================================================= */
+
+body.dark .empty-depots,
+.dark .empty-depots,
+body.dark-mode .empty-depots,
+.dark-mode .empty-depots,
+html.dark .empty-depots,
+html.dark-mode .empty-depots,
+html[data-theme="dark"] .empty-depots,
+body[data-theme="dark"] .empty-depots {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  color: #94a3b8 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark .empty-depots h2,
+.dark .empty-depots h2,
+body.dark-mode .empty-depots h2,
+.dark-mode .empty-depots h2,
+html.dark .empty-depots h2,
+html.dark-mode .empty-depots h2,
+html[data-theme="dark"] .empty-depots h2,
+body[data-theme="dark"] .empty-depots h2 {
+  color: #f8fafc !important;
+}
+
+body.dark .empty-depots p,
+.dark .empty-depots p,
+body.dark-mode .empty-depots p,
+.dark-mode .empty-depots p,
+html.dark .empty-depots p,
+html.dark-mode .empty-depots p,
+html[data-theme="dark"] .empty-depots p,
+body[data-theme="dark"] .empty-depots p {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   THEME TRANSITION
+========================================================= */
+
+.depots-page,
+.depot-summary,
+.depot-card,
+.depot-card-header,
+.depot-icon,
+.depot-title h2,
+.depot-location,
+.info-label,
+.info-value,
+.coordinates,
+.depot-footer,
+.depot-id,
+.empty-depots {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .depots-page {
+    padding: 20px;
+  }
+
+  .depots-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .depots-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .depots-page {
+    padding: 15px;
+  }
+
+  .depots-header h1 {
+    font-size: 30px;
+  }
+
+  .depot-card {
+    padding: 20px;
+  }
+
+  .depot-card-header {
+    align-items: flex-start;
+  }
+
+  .info-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .depot-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}

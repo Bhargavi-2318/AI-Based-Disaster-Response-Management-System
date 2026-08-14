@@ -1,0 +1,6208 @@
+.dashboard-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.16), transparent 35%),
+    linear-gradient(145deg, #111a2d, #0b1220);
+  border: 1px solid rgba(71, 105, 155, 0.35);
+  border-radius: 18px;
+  padding: 22px;
+  min-height: 145px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+}
+
+.dashboard-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg,
+      #38bdf8,
+      #6366f1,
+      #a855f7);
+  opacity: 0.9;
+}
+
+.dashboard-card::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  right: -45px;
+  top: -45px;
+  background: rgba(99, 102, 241, 0.12);
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow:
+    0 14px 35px rgba(0, 0, 0, 0.3),
+    0 0 25px rgba(59, 130, 246, 0.08);
+}
+
+.dashboard-card h3 {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fb1c9;
+  margin: 0 0 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.dashboard-card h1 {
+  position: relative;
+  z-index: 1;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 750;
+  color: #f8fafc;
+  margin: 0 0 12px;
+  letter-spacing: -0.8px;
+}
+
+.dashboard-card p {
+  position: relative;
+  z-index: 1;
+  color: #71839d;
+  font-size: 11px;
+  margin: 0;
+}
+
+/* =========================================================
+   FULL DASHBOARD LIGHT THEME
+   ========================================================= */
+
+body.light-theme .dashboard-page,
+body.light-theme .dashboard-container,
+body.light-theme .dashboard-main,
+body.light-theme .dashboard-content {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+/* Main dashboard sections */
+body.light-theme .dashboard-section,
+body.light-theme .dashboard-panel,
+body.light-theme .section-card,
+body.light-theme .live-operations,
+body.light-theme .live-operations-card,
+body.light-theme .map-card,
+body.light-theme .map-panel,
+body.light-theme .ai-intelligence,
+body.light-theme .ai-intelligence-card,
+body.light-theme .risk-overview {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Panel headings */
+body.light-theme .dashboard-section h2,
+body.light-theme .dashboard-section h3,
+body.light-theme .dashboard-panel h2,
+body.light-theme .dashboard-panel h3,
+body.light-theme .live-operations h2,
+body.light-theme .live-operations h3,
+body.light-theme .ai-intelligence h2,
+body.light-theme .ai-intelligence h3 {
+  color: #0f172a !important;
+}
+
+/* Panel secondary text */
+body.light-theme .dashboard-section p,
+body.light-theme .dashboard-panel p,
+body.light-theme .live-operations p,
+body.light-theme .ai-intelligence p {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   AI RISK AREA
+   ========================================================= */
+
+body.light-theme .risk-overview,
+body.light-theme .risk-overview-card,
+body.light-theme .risk-summary,
+body.light-theme .risk-cards,
+body.light-theme .risk-grid {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.light-theme .risk-card,
+body.light-theme .risk-box,
+body.light-theme .risk-item,
+body.light-theme .risk-stat {
+  background: #f8fafc !important;
+  border: 1px solid #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme .risk-card strong,
+body.light-theme .risk-card h3,
+body.light-theme .risk-card h4,
+body.light-theme .risk-box strong,
+body.light-theme .risk-item strong {
+  color: #0f172a !important;
+}
+
+body.light-theme .risk-card span,
+body.light-theme .risk-card p,
+body.light-theme .risk-box span,
+body.light-theme .risk-item p {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   AI RECOMMENDATION
+   ========================================================= */
+
+body.light-theme .ai-recommendation,
+body.light-theme .ai-recommendation-card,
+body.light-theme .recommendation-card {
+  background: #eef4ff !important;
+  border: 1px solid #cbdaf5 !important;
+  color: #1e293b !important;
+}
+
+body.light-theme .ai-recommendation h4,
+body.light-theme .ai-recommendation strong {
+  color: #2563eb !important;
+}
+
+body.light-theme .ai-recommendation p {
+  color: #475569 !important;
+}
+
+/* =========================================================
+   MAP AREA
+   ========================================================= */
+
+body.light-theme .map-container,
+body.light-theme .map-wrapper,
+body.light-theme .map-area,
+body.light-theme .disaster-map,
+body.light-theme .live-map {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+}
+
+/* Map visualization itself */
+body.light-theme .map-inner,
+body.light-theme .map-content,
+body.light-theme .map-visual {
+  background: #f8fafc !important;
+}
+
+/* Map India label */
+body.light-theme .map-container .india-label,
+body.light-theme .map-wrapper .india-label {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   LINKS
+   ========================================================= */
+
+body.light-theme .view-map,
+body.light-theme .view-live-map,
+body.light-theme a {
+  color: #0284c7;
+}
+
+body.light-theme .view-map:hover,
+body.light-theme .view-live-map:hover,
+body.light-theme a:hover {
+  color: #0369a1;
+}
+
+/* =========================================================
+   STATUS / BADGES
+   ========================================================= */
+
+body.light-theme .system-status,
+body.light-theme .system-operational {
+  background: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(16, 185, 129, 0.25) !important;
+  color: #047857 !important;
+}
+
+/* =========================================================
+   GENERIC DASHBOARD CARDS
+   ========================================================= */
+
+body.light-theme [class*="dashboard-card"],
+body.light-theme [class*="section-card"],
+body.light-theme [class*="panel-card"],
+body.light-theme [class*="overview-card"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   REMOVE DARK BACKGROUNDS FROM DASHBOARD PANELS
+   ========================================================= */
+
+body.light-theme .dashboard-card,
+body.light-theme .dashboard-panel,
+body.light-theme .content-card,
+body.light-theme .section,
+body.light-theme .panel {
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* =========================================================
+   LIGHT THEME HOVER
+   ========================================================= */
+
+body.light-theme .dashboard-card:hover,
+body.light-theme .dashboard-panel:hover,
+body.light-theme .risk-card:hover {
+  border-color: #bfdbfe !important;
+}
+
+/* =========================================================
+   FORCE COMMON DARK BACKGROUNDS TO LIGHT
+   ========================================================= */
+
+body.light-theme [class*="operations"],
+body.light-theme [class*="intelligence"],
+body.light-theme [class*="risk-overview"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   FULL LIGHT THEME - RESOURCE & TEAM OPERATIONS
+   ========================================================= */
+
+body.light-theme [class*="resource"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="resource"] .resource-item,
+body.light-theme [class*="resource"] .resource-card,
+body.light-theme [class*="resource"] .resource-row,
+body.light-theme [class*="resource"] .resource-box {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Resource operation inner cards */
+body.light-theme .resource-utilization-card,
+body.light-theme .resource-utilization,
+body.light-theme .resource-stat,
+body.light-theme .resource-stat-card,
+body.light-theme .resource-item-card {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Resource dark rows */
+body.light-theme .resource-row,
+body.light-theme .resource-list-item,
+body.light-theme .resource-progress-item {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+}
+
+/* Resource headings */
+body.light-theme .resource-row h4,
+body.light-theme .resource-row strong,
+body.light-theme .resource-item strong,
+body.light-theme .resource-card strong {
+  color: #1e293b !important;
+}
+
+/* Resource secondary text */
+body.light-theme .resource-row p,
+body.light-theme .resource-row span,
+body.light-theme .resource-item p,
+body.light-theme .resource-item span {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   TEAM DEPLOYMENT
+   ========================================================= */
+
+body.light-theme [class*="team"] {
+  color: #0f172a;
+}
+
+body.light-theme .team-deployment,
+body.light-theme .team-deployment-card,
+body.light-theme .team-status,
+body.light-theme .team-status-card,
+body.light-theme .team-summary {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Team main summary */
+body.light-theme .team-deployment-header,
+body.light-theme .team-summary-card {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Team status boxes */
+body.light-theme .team-status-grid,
+body.light-theme .team-status-item,
+body.light-theme .team-stat,
+body.light-theme .team-stat-card {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* Team text */
+body.light-theme .team-status-card strong,
+body.light-theme .team-status-card h3,
+body.light-theme .team-status-card h4,
+body.light-theme .team-stat strong {
+  color: #1e293b !important;
+}
+
+body.light-theme .team-status-card p,
+body.light-theme .team-status-card span,
+body.light-theme .team-stat p,
+body.light-theme .team-stat span {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   GENERIC INNER DARK CARDS
+   ========================================================= */
+
+/*
+   Converts common nested dark cards to light.
+   This catches cards which have fixed dark backgrounds.
+*/
+
+body.light-theme .dashboard-panel>div>div,
+body.light-theme .dashboard-section>div>div {
+  color: #0f172a;
+}
+
+/* Any common dark card colors */
+body.light-theme .resource-utilization-card [class*="item"],
+body.light-theme .resource-utilization [class*="item"],
+body.light-theme .team-deployment-card [class*="item"],
+body.light-theme .team-deployment [class*="item"] {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   PROGRESS BARS
+   ========================================================= */
+
+body.light-theme .progress-bar,
+body.light-theme .resource-progress,
+body.light-theme .progress-track {
+  background: #e2e8f0 !important;
+}
+
+body.light-theme .progress-fill {
+  background: linear-gradient(90deg,
+      #3b82f6,
+      #8b5cf6) !important;
+}
+
+/* =========================================================
+   ASSIGNMENT STATUS
+   ========================================================= */
+
+body.light-theme .assignment-status,
+body.light-theme .assignment-card,
+body.light-theme .assignment-summary {
+  background: #eef4ff !important;
+  border-color: #cbdaf5 !important;
+  color: #1e293b !important;
+}
+
+body.light-theme .assignment-status strong,
+body.light-theme .assignment-status h4 {
+  color: #2563eb !important;
+}
+
+body.light-theme .assignment-status p,
+body.light-theme .assignment-status span {
+  color: #64748b !important;
+}
+
+/* =========================================================
+   RESOURCE / TEAM PANEL LINKS
+   ========================================================= */
+
+body.light-theme .resource-utilization a,
+body.light-theme .team-deployment a {
+  color: #0284c7 !important;
+}
+
+body.light-theme .resource-utilization a:hover,
+body.light-theme .team-deployment a:hover {
+  color: #0369a1 !important;
+}
+
+/* =========================================================
+   GLOBAL LIGHT THEME
+   Applies to Dashboard, Resources, Teams, Zones, Allocation,
+   Live Map and all other pages.
+   ========================================================= */
+
+body.light-theme {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+/* =========================
+   PAGE BACKGROUNDS
+========================= */
+
+body.light-theme main,
+body.light-theme #root,
+body.light-theme .app,
+body.light-theme .main-content,
+body.light-theme .page-content,
+body.light-theme .content-area,
+body.light-theme .page-container {
+  background: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   ALL COMMON PANELS
+========================= */
+
+body.light-theme [class*="card"],
+body.light-theme [class*="panel"],
+body.light-theme [class*="section"] {
+  color: #0f172a;
+}
+
+
+/* =========================
+   PRIORITY ZONES
+========================= */
+
+body.light-theme [class*="priority"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="priority"] [class*="item"],
+body.light-theme [class*="priority"] [class*="row"],
+body.light-theme [class*="priority"] [class*="card"] {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="priority"] strong,
+body.light-theme [class*="priority"] h3,
+body.light-theme [class*="priority"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="priority"] p,
+body.light-theme [class*="priority"] small {
+  color: #64748b !important;
+}
+
+
+/* =========================
+   SMART ALERTS
+========================= */
+
+body.light-theme [class*="alert"] {
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="alert"] strong,
+body.light-theme [class*="alert"] h3,
+body.light-theme [class*="alert"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="alert"] p,
+body.light-theme [class*="alert"] small {
+  color: #64748b !important;
+}
+
+
+/* =========================
+   RESOURCE MANAGEMENT
+========================= */
+
+body.light-theme [class*="resource"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="resource"] [class*="card"],
+body.light-theme [class*="resource"] [class*="row"],
+body.light-theme [class*="resource"] [class*="item"],
+body.light-theme [class*="resource"] [class*="box"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="resource"] [class*="stat"] {
+  background: #f8fafc !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="resource"] strong,
+body.light-theme [class*="resource"] h3,
+body.light-theme [class*="resource"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="resource"] p,
+body.light-theme [class*="resource"] span {
+  color: #64748b;
+}
+
+
+/* =========================
+   RESOURCE TABLE
+========================= */
+
+body.light-theme table {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #dbe3ec !important;
+}
+
+body.light-theme thead,
+body.light-theme th {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border-color: #dbe3ec !important;
+}
+
+body.light-theme tbody,
+body.light-theme tr,
+body.light-theme td {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.light-theme tbody tr:hover {
+  background: #f8fafc !important;
+}
+
+body.light-theme td strong {
+  color: #1e293b !important;
+}
+
+
+/* =========================
+   TEAM MANAGEMENT
+========================= */
+
+body.light-theme [class*="team"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="team"] [class*="card"],
+body.light-theme [class*="team"] [class*="item"],
+body.light-theme [class*="team"] [class*="row"],
+body.light-theme [class*="team"] [class*="box"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme [class*="team"] strong,
+body.light-theme [class*="team"] h3,
+body.light-theme [class*="team"] h4 {
+  color: #1e293b !important;
+}
+
+body.light-theme [class*="team"] p,
+body.light-theme [class*="team"] small,
+body.light-theme [class*="team"] label {
+  color: #64748b !important;
+}
+
+
+/* =========================
+   TEAM CARDS
+========================= */
+
+body.light-theme [class*="team-card"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.light-theme [class*="team-card"] [class*="header"],
+body.light-theme [class*="team-card"] [class*="info"] {
+  color: #1e293b !important;
+}
+
+
+/* =========================
+   ZONES
+========================= */
+
+body.light-theme [class*="zone"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="zone"] [class*="card"],
+body.light-theme [class*="zone"] [class*="item"],
+body.light-theme [class*="zone"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   ALLOCATION
+========================= */
+
+body.light-theme [class*="allocation"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="allocation"] [class*="card"],
+body.light-theme [class*="allocation"] [class*="item"],
+body.light-theme [class*="allocation"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   DEPOTS
+========================= */
+
+body.light-theme [class*="depot"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="depot"] [class*="card"],
+body.light-theme [class*="depot"] [class*="item"],
+body.light-theme [class*="depot"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   LIVE FEED
+========================= */
+
+body.light-theme [class*="feed"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="feed"] [class*="card"],
+body.light-theme [class*="feed"] [class*="item"],
+body.light-theme [class*="feed"] [class*="row"] {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   COMMON DARK BOXES
+========================= */
+
+body.light-theme [class*="stat"] {
+  color: #0f172a;
+}
+
+body.light-theme [class*="stat"] strong,
+body.light-theme [class*="stat"] h2,
+body.light-theme [class*="stat"] h3,
+body.light-theme [class*="stat"] h4 {
+  color: #0f172a !important;
+}
+
+
+/* =========================
+   PROGRESS BARS
+========================= */
+
+body.light-theme [class*="progress"] {
+  background: #e2e8f0 !important;
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+body.light-theme button {
+  color: #334155;
+}
+
+body.light-theme button:hover {
+  background-color: #f1f5f9;
+}
+
+
+/* =========================
+   FORM ELEMENTS
+========================= */
+
+body.light-theme input,
+body.light-theme select,
+body.light-theme textarea {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-theme input::placeholder,
+body.light-theme textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+
+/* =========================
+   COMMON HEADINGS
+========================= */
+
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme h4,
+body.light-theme h5 {
+  color: #0f172a !important;
+}
+
+body.light-theme p {
+  color: #64748b;
+}
+
+
+/* =========================
+   LINKS
+========================= */
+
+body.light-theme a {
+  color: #0284c7;
+}
+
+body.light-theme a:hover {
+  color: #0369a1;
+}
+
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+body.light-theme ::-webkit-scrollbar {
+  width: 8px;
+}
+
+body.light-theme ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+body.light-theme ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+body.light-theme ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* =========================================================
+   STEP 5 — AI RISK INTELLIGENCE
+   Dark + Light Theme
+========================================================= */
+
+.ai-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-risk-intelligence {
+  position: relative;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.16), transparent 38%),
+    linear-gradient(145deg, rgba(20, 18, 42, 0.96), rgba(10, 15, 30, 0.96));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 12px 30px rgba(0, 0, 0, 0.18),
+    0 0 28px rgba(168, 85, 247, 0.06);
+}
+
+.ai-risk-intelligence::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #a855f7, #7c3aed, #6366f1);
+  border-radius: 16px 0 0 16px;
+}
+
+.ai-risk-intelligence-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ai-section-kicker,
+.ai-reasons-title,
+.ai-analysis-label {
+  display: block;
+  color: #a78bfa;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+}
+
+.ai-risk-intelligence-header h3 {
+  margin: 6px 0 7px;
+  color: #f8fafc;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.ai-zone-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  border: 1px solid transparent;
+}
+
+.ai-zone-level.high {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.ai-zone-level.medium {
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.10);
+  border-color: rgba(249, 115, 22, 0.28);
+}
+
+.ai-zone-level.low {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.10);
+  border-color: rgba(34, 197, 94, 0.28);
+}
+
+.ai-live-map-link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.08);
+  color: #93c5fd !important;
+  font-size: 10px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.ai-live-map-link:hover {
+  transform: translateY(-1px);
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.48);
+  color: #dbeafe !important;
+}
+
+.ai-score-block {
+  margin-top: 18px;
+}
+
+.ai-score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ai-score-header span {
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.ai-score-header strong {
+  color: #c4b5fd;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ai-score-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.10);
+}
+
+.ai-score-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #c084fc);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+  transition: width 0.7s ease;
+}
+
+.ai-risk-reasons {
+  margin-top: 18px;
+}
+
+.ai-reason-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.ai-reason-item {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid rgba(71, 85, 105, 0.36);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.62);
+  transition: 0.2s ease;
+}
+
+.ai-reason-item:hover {
+  transform: translateY(-1px);
+  border-color: rgba(168, 85, 247, 0.34);
+  background: rgba(30, 27, 55, 0.78);
+}
+
+.ai-reason-item span {
+  display: block;
+  color: #7f8ea3;
+  font-size: 9px;
+  margin-bottom: 5px;
+}
+
+.ai-reason-item strong {
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.ai-reason-item .high-value {
+  color: #fca5a5;
+}
+
+.ai-reason-item .medium-value {
+  color: #fdba74;
+}
+
+.ai-reason-item .low-value,
+.ai-reason-item .no-value {
+  color: #86efac;
+}
+
+.ai-reason-item .yes-value {
+  color: #fca5a5;
+}
+
+.ai-analysis-box {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 92, 246, 0.20);
+  background: rgba(99, 102, 241, 0.07);
+}
+
+.ai-analysis-box p {
+  margin: 6px 0 0;
+  color: #aebbd0;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.ai-panel .ai-recommendation {
+  margin-top: 12px;
+}
+
+/* =========================================================
+   STEP 5 — LIGHT THEME
+========================================================= */
+
+body.light-theme .ai-risk-intelligence {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.10), transparent 38%),
+    linear-gradient(145deg, #fbfaff, #f5f3ff) !important;
+  border-color: #ddd6fe !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    0 10px 26px rgba(76, 29, 149, 0.06) !important;
+}
+
+body.light-theme .ai-risk-intelligence::before {
+  background: linear-gradient(180deg, #8b5cf6, #7c3aed, #6366f1);
+}
+
+body.light-theme .ai-section-kicker,
+body.light-theme .ai-reasons-title,
+body.light-theme .ai-analysis-label {
+  color: #7c3aed !important;
+}
+
+body.light-theme .ai-risk-intelligence-header h3 {
+  color: #1e1b4b !important;
+}
+
+body.light-theme .ai-live-map-link {
+  background: #eef2ff !important;
+  border-color: #c7d2fe !important;
+  color: #4f46e5 !important;
+}
+
+body.light-theme .ai-live-map-link:hover {
+  background: #e0e7ff !important;
+  color: #4338ca !important;
+}
+
+body.light-theme .ai-score-header span {
+  color: #64748b !important;
+}
+
+body.light-theme .ai-score-header strong {
+  color: #7c3aed !important;
+}
+
+body.light-theme .ai-score-track {
+  background: #e5e7eb !important;
+  border-color: #dbe3ec !important;
+}
+
+body.light-theme .ai-score-fill {
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7) !important;
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.20);
+}
+
+body.light-theme .ai-reason-item {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.light-theme .ai-reason-item:hover {
+  background: #ffffff !important;
+  border-color: #c4b5fd !important;
+}
+
+body.light-theme .ai-reason-item span {
+  color: #64748b !important;
+}
+
+body.light-theme .ai-reason-item strong {
+  color: #1e293b !important;
+}
+
+body.light-theme .ai-reason-item .high-value,
+body.light-theme .ai-reason-item .yes-value {
+  color: #dc2626 !important;
+}
+
+body.light-theme .ai-reason-item .medium-value {
+  color: #ea580c !important;
+}
+
+body.light-theme .ai-reason-item .low-value,
+body.light-theme .ai-reason-item .no-value {
+  color: #16a34a !important;
+}
+
+body.light-theme .ai-analysis-box {
+  background: #f5f3ff !important;
+  border-color: #ddd6fe !important;
+}
+
+body.light-theme .ai-analysis-box p {
+  color: #475569 !important;
+}
+
+@media (max-width: 700px) {
+  .ai-risk-intelligence {
+    padding: 14px;
+  }
+
+  .ai-risk-intelligence-header {
+    flex-direction: column;
+  }
+
+  .ai-live-map-link {
+    align-self: flex-start;
+  }
+
+  .ai-reason-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================================================
+   STEP 6 — RESOURCE ALLOCATION INTELLIGENCE
+========================================================= */
+
+.allocation-intelligence-panel {
+  position: relative;
+  overflow: hidden;
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.13), transparent 34%),
+    radial-gradient(circle at 0% 100%, rgba(34, 211, 238, 0.07), transparent 30%),
+    linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(8, 15, 30, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 14px 36px rgba(0, 0, 0, 0.16);
+}
+
+.allocation-intelligence-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 18px 0 0 18px;
+  background: linear-gradient(180deg, #38bdf8, #6366f1, #a855f7);
+}
+
+.allocation-intelligence-header {
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.allocation-label {
+  color: #818cf8 !important;
+}
+
+.allocation-subtitle {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.allocation-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: 9px;
+  background: rgba(99, 102, 241, 0.09);
+  color: #a5b4fc;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.allocation-action:hover {
+  transform: translateY(-1px);
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(129, 140, 248, 0.55);
+}
+
+.allocation-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.allocation-metric {
+  position: relative;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #1e293b;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.72);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.allocation-metric:hover {
+  transform: translateY(-2px);
+  background: rgba(20, 30, 50, 0.9);
+  border-color: #334155;
+}
+
+.allocation-metric::after {
+  content: "";
+  position: absolute;
+  right: -28px;
+  top: -28px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  opacity: 0.14;
+}
+
+.allocation-metric.available::after {
+  background: #22c55e;
+}
+
+.allocation-metric.required::after {
+  background: #f59e0b;
+}
+
+.allocation-metric.allocated::after {
+  background: #60a5fa;
+}
+
+.allocation-metric.remaining::after {
+  background: #a855f7;
+}
+
+.allocation-metric>span {
+  display: block;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.allocation-metric strong {
+  display: block;
+  margin-top: 8px;
+  color: #f8fafc;
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.allocation-metric small {
+  display: block;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.allocation-metric.available strong {
+  color: #86efac;
+}
+
+.allocation-metric.required strong {
+  color: #fdba74;
+}
+
+.allocation-metric.allocated strong {
+  color: #93c5fd;
+}
+
+.allocation-metric.remaining strong {
+  color: #c4b5fd;
+}
+
+.allocation-progress-area {
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid #1e293b;
+  border-radius: 13px;
+  background: rgba(2, 6, 23, 0.48);
+}
+
+.allocation-progress-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.allocation-progress-heading>div {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.allocation-progress-heading span:first-child {
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.allocation-progress-heading strong {
+  color: #c4b5fd;
+  font-size: 18px;
+}
+
+.allocation-progress-heading>span:last-child {
+  color: #64748b;
+  font-size: 10px;
+  text-align: right;
+}
+
+.allocation-progress-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1e293b;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.allocation-progress-fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+  transition: width 0.5s ease;
+}
+
+@media (max-width: 900px) {
+  .allocation-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .allocation-intelligence-panel {
+    padding: 17px;
+  }
+
+  .allocation-intelligence-header {
+    flex-direction: column;
+  }
+
+  .allocation-action {
+    width: 100%;
+  }
+
+  .allocation-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .allocation-progress-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .allocation-progress-heading>span:last-child {
+    text-align: left;
+  }
+}
+
+
+/* =========================================================
+   STEP 7 — RECENT ALERTS
+========================================================= */
+
+.recent-alerts-panel {
+  min-height: 0;
+}
+
+.recent-alerts-header {
+  margin-bottom: 14px;
+}
+
+.recent-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.recent-alert-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 68px;
+  padding: 11px 12px;
+  border: 1px solid rgba(51, 65, 85, 0.72);
+  border-radius: 10px;
+  background: rgba(10, 18, 32, 0.62);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recent-alert-row:hover {
+  transform: translateY(-1px);
+  background: rgba(20, 31, 52, 0.88);
+  border-color: rgba(96, 165, 250, 0.42);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.recent-alert-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.recent-alert-row.high .recent-alert-dot {
+  color: #ef4444;
+  background: #ef4444;
+}
+
+.recent-alert-row.medium .recent-alert-dot {
+  color: #f97316;
+  background: #f97316;
+}
+
+.recent-alert-row.low .recent-alert-dot {
+  color: #22c55e;
+  background: #22c55e;
+}
+
+.recent-alert-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.recent-alert-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recent-alert-level {
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.recent-alert-level.high {
+  color: #f87171;
+}
+
+.recent-alert-level.medium {
+  color: #fb923c;
+}
+
+.recent-alert-level.low {
+  color: #4ade80;
+}
+
+.recent-alert-time {
+  color: #64748b;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.recent-alert-content strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.recent-alert-content>span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #7f93b2;
+  font-size: 11px;
+}
+
+.recent-alert-arrow {
+  color: #60a5fa;
+  font-size: 15px;
+  opacity: 0.75;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.recent-alert-row:hover .recent-alert-arrow {
+  transform: translateX(3px);
+  opacity: 1;
+}
+
+body.light-theme .recent-alert-row {
+  background: rgba(248, 250, 252, 0.9);
+  border-color: #dbe3ee;
+}
+
+body.light-theme .recent-alert-row:hover {
+  background: #ffffff;
+  border-color: #bfdbfe;
+}
+
+body.light-theme .recent-alert-content strong {
+  color: #0f172a;
+}
+
+body.light-theme .recent-alert-content>span:last-child {
+  color: #64748b;
+}
+
+@media (max-width: 700px) {
+  .recent-alert-row {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    padding: 10px;
+  }
+
+  .recent-alert-time {
+    font-size: 9px;
+  }
+}
+
+/* =========================================================
+   STEP 8 — TEAM DEPLOYMENT
+========================================================= */
+
+.team-deployment-card {
+  position: relative;
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid #1e3a5f;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 100% 0%,
+      rgba(37, 99, 235, 0.12),
+      transparent 32%),
+    linear-gradient(145deg,
+      rgba(15, 23, 42, 0.98),
+      rgba(8, 15, 29, 0.98));
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+}
+
+.team-deployment-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg,
+      #38bdf8,
+      #6366f1,
+      #8b5cf6);
+}
+
+.team-deployment-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.team-deployment-header h2 {
+  margin: 4px 0 4px;
+  color: #f8fafc;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.team-deployment-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.section-kicker {
+  display: block;
+  color: #60a5fa;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.team-manage-link {
+  flex-shrink: 0;
+  padding: 9px 13px;
+  border: 1px solid #334c78;
+  border-radius: 9px;
+  color: #93c5fd;
+  background: rgba(30, 64, 175, 0.12);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.team-manage-link:hover {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: #3b82f6;
+  transform: translateY(-1px);
+}
+
+.team-deployment-content {
+  display: grid;
+  grid-template-columns: 0.9fr 1.6fr;
+  gap: 16px;
+}
+
+.team-force-panel,
+.team-status-panel {
+  position: relative;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  background: rgba(9, 18, 34, 0.78);
+}
+
+.team-force-panel {
+  overflow: hidden;
+}
+
+.team-force-panel::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -55px;
+  top: -55px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.08);
+  pointer-events: none;
+}
+
+.team-label {
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.team-force-value {
+  margin-top: 8px;
+  color: #f8fafc;
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.team-force-subtitle {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.team-readiness {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid #1e293b;
+}
+
+.team-readiness-ring {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center,
+      #0b1628 57%,
+      transparent 58%),
+    conic-gradient(#6366f1 calc(var(--readiness, 80) * 1%),
+      #1e293b 0);
+  box-shadow:
+    0 0 18px rgba(99, 102, 241, 0.18);
+}
+
+.team-readiness-ring span {
+  color: #c4b5fd;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.team-readiness-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.team-readiness-info span {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.team-readiness-info strong {
+  color: #e2e8f0;
+  font-size: 12px;
+}
+
+.team-status-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.team-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.team-status-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 11px;
+  border: 1px solid #1e293b;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.72);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.team-status-item:hover {
+  transform: translateY(-2px);
+  background: rgba(20, 32, 53, 0.9);
+}
+
+.team-status-item>div {
+  min-width: 0;
+}
+
+.team-status-item strong {
+  display: block;
+  color: #f8fafc;
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.team-status-item div span {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.team-status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.team-status-item.deployed .team-status-dot {
+  background: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+}
+
+.team-status-item.transit .team-status-dot {
+  background: #f97316;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.7);
+}
+
+.team-status-item.standby .team-status-dot {
+  background: #8b5cf6;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.7);
+}
+
+.team-status-item.offline .team-status-dot {
+  background: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+}
+
+.team-status-item.deployed:hover {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.team-status-item.transit:hover {
+  border-color: rgba(249, 115, 22, 0.45);
+}
+
+.team-status-item.standby:hover {
+  border-color: rgba(139, 92, 246, 0.45);
+}
+
+.team-status-item.offline:hover {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.team-deployment-progress {
+  padding-top: 2px;
+}
+
+.team-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.team-progress-header span {
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.team-progress-header strong {
+  color: #c4b5fd;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.team-progress-track {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #172236;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.team-progress-fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg,
+      #22c55e,
+      #38bdf8,
+      #6366f1);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+  transition: width 0.7s ease;
+}
+
+.team-progress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+  .team-deployment-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .team-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .team-deployment-card {
+    padding: 16px;
+  }
+
+  .team-deployment-header {
+    flex-direction: column;
+  }
+
+  .team-manage-link {
+    width: fit-content;
+  }
+
+  .team-status-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .team-readiness {
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   STEP 8 — FINAL COMPACT TEAM DEPLOYMENT
+   ========================================================= */
+
+.dashboard-grid.operations-grid {
+  align-items: start !important;
+  grid-auto-rows: auto !important;
+}
+
+.dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+  align-self: start !important;
+  justify-self: stretch !important;
+
+  height: fit-content !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  margin: 0 !important;
+  padding: 18px !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* Header */
+
+.team-deployment-modern .team-deployment-header {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+
+  margin-bottom: 14px !important;
+}
+
+.team-deployment-modern .team-deployment-header h2 {
+  margin: 4px 0 !important;
+  font-size: 20px !important;
+}
+
+.team-deployment-modern .team-deployment-header p {
+  margin: 0 !important;
+  font-size: 11px !important;
+}
+
+/* Main two-column area */
+
+.team-deployment-modern .team-deployment-overview {
+  display: grid !important;
+
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1.15fr) !important;
+
+  gap: 12px !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+
+  align-items: start !important;
+}
+
+/* LEFT READINESS CARD */
+
+.team-deployment-modern .team-readiness-card {
+  position: relative !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+
+  padding: 16px !important;
+
+  border-radius: 14px !important;
+
+  box-sizing: border-box !important;
+
+  overflow: hidden !important;
+}
+
+.team-deployment-modern .team-readiness-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+
+  gap: 10px !important;
+}
+
+.team-deployment-modern .team-card-label {
+  font-size: 8px !important;
+  letter-spacing: 1px !important;
+}
+
+.team-deployment-modern .team-force-number {
+  margin-top: 5px !important;
+  gap: 5px !important;
+}
+
+.team-deployment-modern .team-force-number strong {
+  font-size: 34px !important;
+}
+
+.team-deployment-modern .team-force-number span {
+  font-size: 10px !important;
+}
+
+.team-deployment-modern .team-readiness-top p {
+  margin: 5px 0 0 !important;
+  font-size: 10px !important;
+}
+
+/* Readiness ring */
+
+.team-deployment-modern .team-readiness-ring {
+  width: 72px !important;
+  height: 72px !important;
+  flex: 0 0 72px !important;
+}
+
+.team-deployment-modern .team-readiness-ring>div {
+  width: 54px !important;
+  height: 54px !important;
+}
+
+.team-deployment-modern .team-readiness-ring strong {
+  font-size: 15px !important;
+}
+
+.team-deployment-modern .team-readiness-ring span {
+  font-size: 7px !important;
+}
+
+/* Readiness status */
+
+.team-deployment-modern .team-readiness-status {
+  margin-top: 15px !important;
+}
+
+.team-deployment-modern .team-readiness-status span:first-child {
+  font-size: 7px !important;
+}
+
+.team-deployment-modern .team-readiness-status strong {
+  font-size: 12px !important;
+}
+
+.team-deployment-modern .team-operational-count {
+  font-size: 9px !important;
+}
+
+.team-deployment-modern .team-readiness-track {
+  height: 6px !important;
+  margin-top: 8px !important;
+}
+
+/* RIGHT STATUS PANEL */
+
+.team-deployment-modern .team-status-panel {
+  display: block !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+
+  padding: 15px !important;
+
+  box-sizing: border-box !important;
+
+  border-radius: 14px !important;
+
+  overflow: hidden !important;
+}
+
+.team-deployment-modern .team-status-heading {
+  margin-bottom: 12px !important;
+}
+
+.team-deployment-modern .team-status-heading span {
+  font-size: 8px !important;
+}
+
+.team-deployment-modern .team-status-heading strong {
+  font-size: 9px !important;
+}
+
+/* Status rows */
+
+.team-deployment-modern .team-status-stack {
+  display: flex !important;
+  flex-direction: column !important;
+
+  gap: 10px !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.team-deployment-modern .team-status-row {
+  display: grid !important;
+
+  grid-template-columns:
+    72px minmax(70px, 1fr) 28px !important;
+
+  align-items: center !important;
+
+  gap: 8px !important;
+
+  min-height: 24px !important;
+  height: 24px !important;
+}
+
+.team-deployment-modern .team-status-name {
+  gap: 6px !important;
+}
+
+.team-deployment-modern .team-status-name strong {
+  font-size: 9px !important;
+}
+
+.team-deployment-modern .team-status-dot {
+  width: 7px !important;
+  height: 7px !important;
+  flex: 0 0 7px !important;
+}
+
+.team-deployment-modern .team-status-bar {
+  width: 100% !important;
+  height: 6px !important;
+}
+
+.team-deployment-modern .team-status-value {
+  font-size: 12px !important;
+  text-align: right !important;
+}
+
+/* Hide separate percentage column.
+   This makes the status panel cleaner and compact. */
+
+.team-deployment-modern .team-status-percent {
+  display: none !important;
+}
+
+/* Summary cards */
+
+.team-deployment-modern .team-deployment-summary {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) !important;
+
+  gap: 8px !important;
+
+  margin-top: 10px !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+
+  align-items: stretch !important;
+}
+
+.team-deployment-modern .team-summary-card {
+  min-width: 0 !important;
+
+  padding: 10px 11px !important;
+
+  min-height: 72px !important;
+
+  box-sizing: border-box !important;
+}
+
+.team-deployment-modern .team-summary-card span {
+  font-size: 7px !important;
+  letter-spacing: 0.8px !important;
+}
+
+.team-deployment-modern .team-summary-card strong {
+  margin-top: 4px !important;
+  font-size: 18px !important;
+}
+
+.team-deployment-modern .team-summary-card small {
+  margin-top: 3px !important;
+  font-size: 8px !important;
+}
+
+/* =========================================================
+   IMPORTANT — STOP GRID HEIGHT STRETCH
+   ========================================================= */
+
+.dashboard-grid.operations-grid>.team-deployment-modern,
+.dashboard-grid.operations-grid>.resource-panel {
+  align-self: start !important;
+}
+
+.dashboard-grid.operations-grid>.team-deployment-modern {
+  height: fit-content !important;
+  min-height: 0 !important;
+  max-height: fit-content !important;
+
+  grid-row: auto !important;
+}
+
+.team-deployment-modern>* {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* =========================================================
+   DESKTOP
+   ========================================================= */
+
+@media (min-width: 1101px) {
+
+  .dashboard-grid.operations-grid {
+    align-items: start !important;
+    grid-auto-rows: auto !important;
+  }
+
+  .dashboard-grid.operations-grid>.team-deployment-modern {
+    height: fit-content !important;
+    min-height: 0 !important;
+  }
+
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+  .team-deployment-modern .team-deployment-overview {
+    grid-template-columns: 1fr !important;
+  }
+
+  .team-deployment-modern {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .team-deployment-modern {
+    padding: 14px !important;
+  }
+
+  .team-deployment-modern .team-deployment-header {
+    flex-direction: column !important;
+  }
+
+  .team-deployment-modern .team-deployment-overview {
+    grid-template-columns: 1fr !important;
+  }
+
+  .team-deployment-modern .team-deployment-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .team-deployment-modern .team-deployment-summary {
+    grid-template-columns: 1fr !important;
+  }
+
+  .team-deployment-modern .team-status-row {
+    grid-template-columns:
+      68px minmax(60px, 1fr) 25px !important;
+  }
+
+}
+
+/* =========================================================
+   STEP 9 — DISASTER DISTRIBUTION
+   ========================================================= */
+
+.disaster-distribution-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.disaster-distribution-subtitle {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.disaster-distribution-list {
+  display: grid;
+  gap: 17px;
+  margin-top: 20px;
+}
+
+.disaster-distribution-row {
+  min-width: 0;
+}
+
+.disaster-distribution-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+
+.disaster-distribution-label strong {
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.disaster-distribution-label span {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.disaster-distribution-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #172236;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.disaster-distribution-track span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg,
+      #38bdf8,
+      #6366f1,
+      #8b5cf6);
+  transition: width 0.55s ease;
+}
+
+body.light-theme .disaster-distribution-panel {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+  color: #0f172a !important;
+}
+
+body.light-theme .disaster-distribution-subtitle {
+  color: #64748b !important;
+}
+
+body.light-theme .disaster-distribution-label strong {
+  color: #1e293b !important;
+}
+
+body.light-theme .disaster-distribution-label span {
+  color: #64748b !important;
+}
+
+body.light-theme .disaster-distribution-track {
+  background: #e2e8f0 !important;
+}
+
+
+
+/* =========================================================
+   STEP 9 — PREMIUM DISASTER DISTRIBUTION OVERRIDES
+   ========================================================= */
+
+.dashboard-page .disaster-distribution-panel {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 22px !important;
+}
+
+.dashboard-page .disaster-distribution-panel::before {
+  content: "";
+  position: absolute;
+  top: -90px;
+  right: -70px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.08);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.dashboard-page .disaster-distribution-panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, #38bdf8, #6366f1, #8b5cf6);
+}
+
+.dashboard-page .disaster-distribution-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.dashboard-page .disaster-distribution-header h2 {
+  margin: 5px 0 0;
+  color: #f8fafc;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+}
+
+.dashboard-page .disaster-distribution-subtitle {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.dashboard-page .disaster-total {
+  min-width: 105px;
+  padding: 9px 13px;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 10px;
+  background: rgba(30, 64, 175, 0.08);
+  text-align: right;
+}
+
+.dashboard-page .disaster-total span {
+  display: block;
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.dashboard-page .disaster-total strong {
+  display: block;
+  margin-top: 4px;
+  color: #60a5fa;
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 800;
+  animation: disasterTotalPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes disasterTotalPulse {
+
+  0%,
+  100% {
+    text-shadow: 0 0 0 rgba(96, 165, 250, 0);
+  }
+
+  50% {
+    text-shadow: 0 0 14px rgba(96, 165, 250, 0.45);
+  }
+}
+
+.dashboard-page .disaster-distribution-list {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 18px;
+}
+
+.dashboard-page .disaster-distribution-row {
+  position: relative;
+  padding: 10px 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.dashboard-page .disaster-distribution-row:hover {
+  background: rgba(30, 41, 59, 0.38);
+  border-color: rgba(96, 165, 250, 0.14);
+  transform: translateX(3px);
+}
+
+.dashboard-page .disaster-distribution-row.highest {
+  background: rgba(99, 102, 241, 0.045);
+  border-color: rgba(99, 102, 241, 0.13);
+}
+
+.dashboard-page .disaster-distribution-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dashboard-page .disaster-type-info {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.dashboard-page .disaster-type-info strong {
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.dashboard-page .disaster-type-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.10), 0 0 10px rgba(56, 189, 248, 0.45);
+  animation: disasterDotPulse 2s ease-in-out infinite;
+}
+
+@keyframes disasterDotPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+.dashboard-page .disaster-highest-badge {
+  padding: 3px 6px;
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  border-radius: 5px;
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.08);
+  font-size: 7px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.7px;
+}
+
+.dashboard-page .disaster-count {
+  min-width: 25px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+  animation: disasterCountAppear 0.5s ease both;
+  animation-delay: var(--animation-delay);
+}
+
+@keyframes disasterCountAppear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-page .disaster-distribution-track {
+  position: relative;
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #172236;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-page .disaster-distribution-fill {
+  position: relative;
+  display: block;
+  width: var(--bar-width);
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(90deg,
+      #38bdf8 0%,
+      #4f8df7 35%,
+      #6366f1 62%,
+      #8b5cf6 100%);
+  background-size: 160% 100%;
+  box-shadow:
+    0 0 12px rgba(99, 102, 241, 0.38),
+    0 0 22px rgba(56, 189, 248, 0.10);
+  transform-origin: left center;
+  animation:
+    disasterBarGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+    disasterBarFlow 2.2s linear 1.1s infinite;
+  animation-delay: var(--animation-delay), calc(var(--animation-delay) + 1.1s);
+  animation-fill-mode: both, none;
+}
+
+@keyframes disasterBarGrow {
+  from {
+    width: 0;
+    opacity: 0;
+    transform: scaleX(0.8);
+  }
+
+  to {
+    width: var(--bar-width);
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Continuous color movement inside every non-zero disaster bar */
+@keyframes disasterBarFlow {
+  0% {
+    background-position: 0% 50%;
+    filter: brightness(1);
+  }
+
+  50% {
+    background-position: 100% 50%;
+    filter: brightness(1.12);
+  }
+
+  100% {
+    background-position: 0% 50%;
+    filter: brightness(1);
+  }
+}
+
+/* Strong visible light sweep */
+.dashboard-page .disaster-distribution-fill::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -20%;
+  left: -32%;
+  width: 24%;
+  height: 140%;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.10) 25%,
+      rgba(255, 255, 255, 0.82) 50%,
+      rgba(255, 255, 255, 0.10) 75%,
+      transparent 100%);
+  filter: blur(1px);
+  opacity: 0;
+  transform: skewX(-18deg);
+  animation: disasterBarShine 1.9s linear infinite;
+  animation-delay: calc(var(--animation-delay) + 1.35s);
+  pointer-events: none;
+}
+
+@keyframes disasterBarShine {
+  0% {
+    left: -32%;
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.85;
+  }
+
+  48% {
+    opacity: 0.9;
+  }
+
+  58% {
+    left: 108%;
+    opacity: 0.8;
+  }
+
+  59%,
+  100% {
+    left: 108%;
+    opacity: 0;
+  }
+}
+
+/* Make the active bars visibly alive */
+.dashboard-page .disaster-distribution-row:not(:has(.disaster-distribution-fill[style*="--bar-width: 0"])) .disaster-distribution-fill {
+  will-change: background-position, filter;
+}
+
+/* Extra hover feedback */
+.dashboard-page .disaster-distribution-row:hover .disaster-distribution-fill {
+  box-shadow:
+    0 0 16px rgba(99, 102, 241, 0.55),
+    0 0 28px rgba(56, 189, 248, 0.16);
+  filter: brightness(1.08);
+}
+
+.dashboard-page .disaster-distribution-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px solid #1e293b;
+  color: #475569;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.dashboard-page .disaster-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.dashboard-page .disaster-live-indicator i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1), 0 0 9px rgba(34, 197, 94, 0.55);
+  animation: disasterLivePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes disasterLivePulse {
+
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+
+/* Fallback animation rule for browsers without :has() */
+.dashboard-page .disaster-distribution-fill {
+  will-change: background-position, filter;
+}
+
+/* =========================================================
+   STEP 10 — AI RECOMMENDATIONS
+   ========================================================= */
+
+.dashboard-page .ai-recommendations-panel {
+  position: relative;
+  overflow: hidden;
+  margin-top: 18px;
+  padding: 22px !important;
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.16), transparent 38%),
+    radial-gradient(circle at 0% 100%, rgba(99, 102, 241, 0.08), transparent 35%),
+    linear-gradient(145deg, rgba(20, 18, 42, 0.98), rgba(10, 15, 30, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 12px 35px rgba(0, 0, 0, 0.18),
+    0 0 30px rgba(168, 85, 247, 0.07);
+}
+
+.dashboard-page .ai-recommendations-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #c084fc, #a855f7, #7c3aed, #6366f1);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
+}
+
+.dashboard-page .ai-recommendations-panel::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  top: -120px;
+  right: -70px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.10);
+  filter: blur(8px);
+  pointer-events: none;
+  animation: aiRecommendationGlow 4s ease-in-out infinite;
+}
+
+@keyframes aiRecommendationGlow {
+
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.8;
+    transform: scale(1.12);
+  }
+}
+
+.dashboard-page .ai-recommendations-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dashboard-page .ai-recommendations-title-group {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.dashboard-page .ai-recommendations-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 12px;
+  color: #e9d5ff;
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.24), rgba(99, 102, 241, 0.18));
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.14);
+  animation: aiIconPulse 3s ease-in-out infinite;
+}
+
+@keyframes aiIconPulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.12);
+  }
+
+  50% {
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.28);
+  }
+}
+
+.dashboard-page .ai-recommendations-title-group h2 {
+  margin: 5px 0 0;
+  color: #f8fafc;
+  font-size: 19px;
+  font-weight: 780;
+  letter-spacing: -0.2px;
+}
+
+.dashboard-page .ai-recommendations-title-group p {
+  margin: 5px 0 0;
+  color: #8b9bb1;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.dashboard-page .ai-recommendations-status {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid rgba(34, 197, 94, 0.22);
+  border-radius: 999px;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.07);
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dashboard-page .ai-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.10), 0 0 10px rgba(34, 197, 94, 0.55);
+  animation: aiStatusPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes aiStatusPulse {
+
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.dashboard-page .ai-recommendations-context {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border: 1px solid rgba(168, 85, 247, 0.16);
+  border-radius: 9px;
+  background: rgba(99, 102, 241, 0.055);
+}
+
+.dashboard-page .ai-recommendations-context>span:first-child {
+  color: #8b9bb1;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.dashboard-page .ai-recommendations-context strong {
+  color: #ddd6fe;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.dashboard-page .ai-context-risk {
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  border-radius: 5px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.08);
+  font-size: 7px !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.7px;
+}
+
+.dashboard-page .ai-recommendations-list {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.dashboard-page .ai-recommendation-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 47px;
+  padding: 9px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.10);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.52);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  opacity: 0;
+  animation: aiRecommendationAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--recommendation-delay);
+}
+
+@keyframes aiRecommendationAppear {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-page .ai-recommendation-item:hover {
+  transform: translateX(4px);
+  border-color: rgba(168, 85, 247, 0.28);
+  background: rgba(88, 28, 135, 0.12);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.14);
+}
+
+.dashboard-page .ai-recommendation-check {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 50%;
+  color: #d8b4fe;
+  background: rgba(168, 85, 247, 0.13);
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.10);
+}
+
+.dashboard-page .ai-recommendation-text {
+  flex: 1;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.dashboard-page .ai-recommendation-arrow {
+  color: #8b5cf6;
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-page .ai-recommendation-item:hover .ai-recommendation-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.dashboard-page .ai-recommendations-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.10);
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.dashboard-page .ai-recommendations-footer span:last-child {
+  color: #7c6f9c;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+
+/* =========================================================
+   STEP 12 — GLOBAL DARK COMMAND CENTER THEME
+   Final shared visual system
+   ========================================================= */
+
+:root {
+  --dc-bg: #07101f;
+  --dc-bg-deep: #050b16;
+  --dc-surface: #0d1728;
+  --dc-surface-2: #111d31;
+  --dc-surface-glass: rgba(13, 23, 40, 0.78);
+  --dc-border: rgba(71, 105, 155, 0.34);
+  --dc-border-strong: rgba(56, 189, 248, 0.42);
+  --dc-cyan: #38bdf8;
+  --dc-cyan-soft: #7dd3fc;
+  --dc-purple: #a855f7;
+  --dc-purple-soft: #c084fc;
+  --dc-high: #ef4444;
+  --dc-medium: #f97316;
+  --dc-low: #22c55e;
+  --dc-text: #f8fafc;
+  --dc-text-soft: #cbd5e1;
+  --dc-muted: #7f8ea3;
+  --dc-radius: 16px;
+  --dc-radius-sm: 10px;
+  --dc-gap: 18px;
+  --dc-transition: 0.25s ease;
+}
+
+/* Main command-center background */
+
+body:not(.light-theme) {
+  background:
+    radial-gradient(circle at 75% 0%, rgba(37, 99, 235, 0.07), transparent 30%),
+    radial-gradient(circle at 15% 90%, rgba(124, 58, 237, 0.05), transparent 28%),
+    var(--dc-bg-deep);
+  color: var(--dc-text);
+}
+
+body:not(.light-theme) .dashboard-page,
+body:not(.light-theme) .dashboard-container,
+body:not(.light-theme) .dashboard-main,
+body:not(.light-theme) .dashboard-content {
+  background: transparent !important;
+}
+
+/* Common dashboard panels = glass cards */
+
+.dashboard-page .dashboard-panel,
+.dashboard-page .dashboard-card,
+.dashboard-page .section-card,
+.dashboard-page .content-card {
+  position: relative;
+  border-radius: var(--dc-radius);
+  border: 1px solid var(--dc-border);
+  background:
+    linear-gradient(145deg,
+      rgba(17, 29, 49, 0.88),
+      rgba(8, 17, 31, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.025),
+    0 10px 28px rgba(0, 0, 0, 0.18);
+  transition:
+    transform var(--dc-transition),
+    border-color var(--dc-transition),
+    box-shadow var(--dc-transition),
+    background var(--dc-transition);
+}
+
+/* Cyan highlight on interaction */
+
+.dashboard-page .dashboard-panel:hover,
+.dashboard-page .dashboard-card:hover,
+.dashboard-page .section-card:hover,
+.dashboard-page .content-card:hover {
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 14px 34px rgba(0, 0, 0, 0.24),
+    0 0 22px rgba(56, 189, 248, 0.045);
+}
+
+/* Shared headings */
+
+.dashboard-page .dashboard-panel h2,
+.dashboard-page .dashboard-card h2,
+.dashboard-page .section-card h2 {
+  color: var(--dc-text);
+}
+
+.dashboard-page .dashboard-panel p,
+.dashboard-page .dashboard-card p,
+.dashboard-page .section-card p {
+  color: var(--dc-muted);
+}
+
+/* Common small labels */
+
+.dashboard-page .panel-label {
+  color: var(--dc-cyan-soft);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+/* Common glass inner blocks */
+
+.dashboard-page .risk-item,
+.dashboard-page .resource-item,
+.dashboard-page .team-item,
+.dashboard-page .alert-item,
+.dashboard-page .priority-item,
+.dashboard-page .allocation-item {
+  border-radius: var(--dc-radius-sm);
+  border: 1px solid rgba(71, 105, 155, 0.24);
+  background: rgba(8, 17, 31, 0.58);
+  transition:
+    border-color var(--dc-transition),
+    background var(--dc-transition),
+    transform var(--dc-transition);
+}
+
+.dashboard-page .risk-item:hover,
+.dashboard-page .resource-item:hover,
+.dashboard-page .team-item:hover,
+.dashboard-page .alert-item:hover,
+.dashboard-page .priority-item:hover,
+.dashboard-page .allocation-item:hover {
+  border-color: rgba(56, 189, 248, 0.28);
+  background: rgba(14, 29, 49, 0.72);
+  transform: translateY(-2px);
+}
+
+/* Consistent spacing between major dashboard sections */
+
+.dashboard-page>*,
+.dashboard-page .dashboard-content>*,
+.dashboard-page .dashboard-main>* {
+  scroll-margin-top: 90px;
+}
+
+/* Risk colors — HIGH / MEDIUM / LOW only */
+
+.dashboard-page .high,
+.dashboard-page .risk-high,
+.dashboard-page .high-value,
+.dashboard-page [data-risk="HIGH"] {
+  color: #fca5a5 !important;
+}
+
+.dashboard-page .medium,
+.dashboard-page .risk-medium,
+.dashboard-page .medium-value,
+.dashboard-page [data-risk="MEDIUM"] {
+  color: #fdba74 !important;
+}
+
+.dashboard-page .low,
+.dashboard-page .risk-low,
+.dashboard-page .low-value,
+.dashboard-page [data-risk="LOW"] {
+  color: #86efac !important;
+}
+
+/* High badge */
+
+.dashboard-page .risk-badge.high,
+.dashboard-page .status-high,
+.dashboard-page .badge-high {
+  color: #fca5a5 !important;
+  background: rgba(239, 68, 68, 0.10) !important;
+  border-color: rgba(239, 68, 68, 0.28) !important;
+}
+
+/* Medium badge */
+
+.dashboard-page .risk-badge.medium,
+.dashboard-page .status-medium,
+.dashboard-page .badge-medium {
+  color: #fdba74 !important;
+  background: rgba(249, 115, 22, 0.10) !important;
+  border-color: rgba(249, 115, 22, 0.28) !important;
+}
+
+/* Low badge */
+
+.dashboard-page .risk-badge.low,
+.dashboard-page .status-low,
+.dashboard-page .badge-low {
+  color: #86efac !important;
+  background: rgba(34, 197, 94, 0.10) !important;
+  border-color: rgba(34, 197, 94, 0.28) !important;
+}
+
+/* Common status dots */
+
+.dashboard-page .risk-dot.high,
+.dashboard-page .status-dot.high {
+  background: var(--dc-high) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.10), 0 0 10px rgba(239, 68, 68, 0.45);
+}
+
+.dashboard-page .risk-dot.medium,
+.dashboard-page .status-dot.medium {
+  background: var(--dc-medium) !important;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.10), 0 0 10px rgba(249, 115, 22, 0.45);
+}
+
+.dashboard-page .risk-dot.low,
+.dashboard-page .status-dot.low {
+  background: var(--dc-low) !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.10), 0 0 10px rgba(34, 197, 94, 0.45);
+}
+
+/* Cyan links / actions */
+
+.dashboard-page a,
+.dashboard-page .action-link,
+.dashboard-page .panel-action {
+  transition:
+    color var(--dc-transition),
+    border-color var(--dc-transition),
+    background var(--dc-transition),
+    transform var(--dc-transition);
+}
+
+.dashboard-page a:hover,
+.dashboard-page .action-link:hover,
+.dashboard-page .panel-action:hover {
+  color: var(--dc-cyan-soft);
+}
+
+/* Common buttons */
+
+.dashboard-page button {
+  border-radius: 9px;
+  transition:
+    transform var(--dc-transition),
+    border-color var(--dc-transition),
+    background var(--dc-transition),
+    box-shadow var(--dc-transition);
+}
+
+.dashboard-page button:hover {
+  transform: translateY(-1px);
+}
+
+/* Inputs */
+
+.dashboard-page input,
+.dashboard-page select,
+.dashboard-page textarea {
+  border-radius: 9px;
+  border: 1px solid rgba(71, 105, 155, 0.35);
+  background: rgba(7, 16, 31, 0.72);
+  color: var(--dc-text);
+  transition:
+    border-color var(--dc-transition),
+    box-shadow var(--dc-transition),
+    background var(--dc-transition);
+}
+
+.dashboard-page input:focus,
+.dashboard-page select:focus,
+.dashboard-page textarea:focus {
+  outline: none;
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.08);
+}
+
+/* Common progress tracks */
+
+.dashboard-page .progress-bar,
+.dashboard-page .progress-track,
+.dashboard-page .resource-progress,
+.dashboard-page .ai-score-track,
+.dashboard-page .disaster-distribution-track {
+  border-radius: 999px;
+  background: #172236;
+}
+
+/* Cyan-to-purple visual language */
+
+.dashboard-page .progress-fill,
+.dashboard-page .ai-score-fill {
+  background: linear-gradient(90deg,
+      var(--dc-cyan),
+      #6366f1,
+      var(--dc-purple));
+}
+
+/* Consistent rounded map / media containers */
+
+.dashboard-page .map-card,
+.dashboard-page .map-panel,
+.dashboard-page .live-map,
+.dashboard-page .chart-card {
+  border-radius: var(--dc-radius);
+  overflow: hidden;
+}
+
+/* Cyan section accent */
+
+.dashboard-page .cyan-accent {
+  color: var(--dc-cyan);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+/* Purple AI accent */
+
+.dashboard-page .ai-panel,
+.dashboard-page .ai-risk-intelligence,
+.dashboard-page .ai-recommendations-panel {
+  border-color: rgba(168, 85, 247, 0.28);
+}
+
+/* Respect reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dashboard-page *,
+  .dashboard-page *::before,
+  .dashboard-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Final responsive spacing */
+
+@media (max-width: 900px) {
+  .dashboard-page {
+    --dc-gap: 14px;
+  }
+
+  .dashboard-page .dashboard-panel,
+  .dashboard-page .dashboard-card,
+  .dashboard-page .section-card,
+  .dashboard-page .content-card {
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-page {
+    --dc-gap: 12px;
+  }
+
+  .dashboard-page .dashboard-panel,
+  .dashboard-page .dashboard-card,
+  .dashboard-page .section-card,
+  .dashboard-page .content-card {
+    border-radius: 12px;
+  }
+}
+
+/* =========================================================
+   STEP 12 — LIGHT THEME COMPATIBILITY
+   Existing light theme remains intact while common spacing,
+   radius and hover behavior stay consistent.
+   ========================================================= */
+
+body.light-theme .dashboard-page .dashboard-panel,
+body.light-theme .dashboard-page .dashboard-card,
+body.light-theme .dashboard-page .section-card,
+body.light-theme .dashboard-page .content-card {
+  border-radius: var(--dc-radius);
+  transition:
+    transform var(--dc-transition),
+    border-color var(--dc-transition),
+    box-shadow var(--dc-transition),
+    background var(--dc-transition);
+}
+
+body.light-theme .dashboard-page .dashboard-panel:hover,
+body.light-theme .dashboard-page .dashboard-card:hover,
+body.light-theme .dashboard-page .section-card:hover,
+body.light-theme .dashboard-page .content-card:hover {
+  border-color: #bfdbfe !important;
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, 0.08),
+    0 0 18px rgba(56, 189, 248, 0.035);
+}
+
+/* Step 9 light overrides */
+
+body.light-theme .dashboard-page .disaster-distribution-panel {
+  background: #ffffff !important;
+  border-color: #dbe3ec !important;
+}
+
+body.light-theme .dashboard-page .disaster-distribution-header h2 {
+  color: #0f172a !important;
+}
+
+body.light-theme .dashboard-page .disaster-type-info strong {
+  color: #1e293b !important;
+}
+
+body.light-theme .dashboard-page .disaster-count {
+  color: #334155 !important;
+}
+
+body.light-theme .dashboard-page .disaster-distribution-track {
+  background: #e2e8f0 !important;
+}
+
+body.light-theme .dashboard-page .disaster-distribution-fill {
+  background: linear-gradient(90deg, #2563eb, #4f46e5, #7c3aed);
+}
+
+body.light-theme .dashboard-page .disaster-distribution-footer {
+  border-color: #e2e8f0;
+}
+
+/* Step 10 light overrides */
+
+body.light-theme .dashboard-page .ai-recommendations-panel {
+  border-color: #ddd6fe !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.08), transparent 38%),
+    linear-gradient(145deg, #fbfaff, #f5f3ff) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 30px rgba(76, 29, 149, 0.06);
+}
+
+body.light-theme .dashboard-page .ai-recommendations-title-group h2 {
+  color: #1e1b4b !important;
+}
+
+body.light-theme .dashboard-page .ai-recommendation-item {
+  border-color: #e5e7eb;
+  background: #ffffff;
+}
+
+body.light-theme .dashboard-page .ai-recommendation-item:hover {
+  border-color: #c4b5fd;
+  background: #faf5ff;
+}
+
+body.light-theme .dashboard-page .ai-recommendation-text {
+  color: #334155;
+}
+
+@media (max-width: 700px) {
+  .dashboard-page .disaster-distribution-header {
+    gap: 12px;
+  }
+
+  .dashboard-page .ai-recommendations-header {
+    flex-direction: column;
+  }
+
+  .dashboard-page .ai-recommendations-status {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+
+  .dashboard-page .disaster-distribution-header,
+  .dashboard-page .ai-recommendations-header {
+    flex-direction: column;
+  }
+
+  .dashboard-page .disaster-total {
+    width: fit-content;
+    min-width: 90px;
+    text-align: left;
+  }
+
+  .dashboard-page .disaster-distribution-footer,
+  .dashboard-page .ai-recommendations-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-page .ai-recommendations-context {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-page .ai-context-risk {
+    margin-left: 0;
+  }
+}
+
+
+/* =========================================================
+   STEP 12 FINAL — SPACING / GAP FIX
+   Prevent dashboard cards from visually touching.
+   ========================================================= */
+
+/* Major dashboard grids */
+.dashboard-page .dashboard-grid {
+  column-gap: 18px !important;
+  row-gap: 18px !important;
+}
+
+/* Two-column bottom sections */
+.dashboard-page .dashboard-grid.bottom-grid {
+  column-gap: 18px !important;
+  row-gap: 18px !important;
+  margin-top: 18px !important;
+}
+
+/* Operations two-column section */
+.dashboard-page .dashboard-grid.operations-grid {
+  column-gap: 18px !important;
+  row-gap: 18px !important;
+}
+
+/* Full-width panels between major sections */
+.dashboard-page .allocation-intelligence-panel {
+  margin-bottom: 18px !important;
+}
+
+.dashboard-page .disaster-distribution-panel {
+  margin-top: 18px !important;
+  margin-bottom: 18px !important;
+}
+
+.dashboard-page .ai-recommendations-panel {
+  margin-top: 18px !important;
+  margin-bottom: 18px !important;
+}
+
+/* Make sure adjacent major panels always have breathing room */
+.dashboard-page>.dashboard-panel+.dashboard-panel {
+  margin-top: 18px !important;
+}
+
+/* Keep the bottom cards separated */
+.dashboard-page .bottom-grid>.dashboard-panel {
+  min-width: 0;
+}
+
+/* Consistent inner-card spacing */
+.dashboard-page .allocation-metrics {
+  gap: 12px !important;
+}
+
+.dashboard-page .ai-reason-grid {
+  gap: 10px !important;
+}
+
+.dashboard-page .recent-alert-list {
+  gap: 10px !important;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .dashboard-page .dashboard-grid {
+    column-gap: 12px !important;
+    row-gap: 12px !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid {
+    margin-top: 12px !important;
+  }
+
+  .dashboard-page .allocation-intelligence-panel,
+  .dashboard-page .disaster-distribution-panel,
+  .dashboard-page .ai-recommendations-panel {
+    margin-top: 12px !important;
+    margin-bottom: 12px !important;
+  }
+}
+
+
+/* =========================================================
+   STEP 13 — RESPONSIVE DESIGN
+   Desktop 1920 / Laptop 1366 / Tablet 768 / Mobile 375
+   ========================================================= */
+
+/* ---------- Global responsive safety ---------- */
+
+.dashboard-page,
+.dashboard-page * {
+  box-sizing: border-box;
+}
+
+.dashboard-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-page img,
+.dashboard-page svg,
+.dashboard-page canvas,
+.dashboard-page video {
+  max-width: 100%;
+}
+
+.dashboard-page .dashboard-panel,
+.dashboard-page .dashboard-card,
+.dashboard-page .section-card,
+.dashboard-page .content-card,
+.dashboard-page .dashboard-grid {
+  min-width: 0;
+}
+
+/* ---------- Large desktop: 1920 × 1080 ---------- */
+
+@media (min-width: 1600px) {
+
+  .dashboard-page .dashboard-content,
+  .dashboard-page .dashboard-main {
+    width: 100%;
+    max-width: 1680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .dashboard-page .dashboard-grid {
+    gap: 20px !important;
+  }
+
+  .dashboard-page .bottom-grid {
+    column-gap: 20px !important;
+    row-gap: 20px !important;
+  }
+
+  .dashboard-page .dashboard-panel {
+    border-radius: 16px;
+  }
+}
+
+/* ---------- Laptop: 1366 × 768 ---------- */
+
+@media (min-width: 1101px) and (max-width: 1599px) {
+  .dashboard-page .dashboard-grid {
+    gap: 18px !important;
+  }
+
+  .dashboard-page .bottom-grid {
+    column-gap: 18px !important;
+    row-gap: 18px !important;
+  }
+
+  .dashboard-page .dashboard-panel {
+    min-width: 0;
+  }
+}
+
+/* ---------- Tablet: 768px ---------- */
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .dashboard-page .dashboard-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .dashboard-page .bottom-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    margin-top: 14px !important;
+  }
+
+  .dashboard-page .operations-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .dashboard-page .dashboard-panel,
+  .dashboard-page .dashboard-card,
+  .dashboard-page .section-card,
+  .dashboard-page .content-card {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Header */
+  .dashboard-page .dashboard-header,
+  .dashboard-page .page-header {
+    gap: 12px;
+  }
+
+  /* Allocation metrics */
+  .dashboard-page .allocation-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  /* AI / Disaster headers */
+  .dashboard-page .ai-recommendations-header,
+  .dashboard-page .disaster-distribution-header {
+    gap: 14px;
+  }
+
+  /* Tables */
+  .dashboard-page table {
+    min-width: 620px;
+  }
+
+  .dashboard-page .table-wrapper,
+  .dashboard-page .table-container,
+  .dashboard-page .data-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Maps */
+  .dashboard-page .map-card,
+  .dashboard-page .map-panel,
+  .dashboard-page .live-map {
+    min-height: 420px;
+  }
+
+  /* Forms */
+  .dashboard-page .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .dashboard-page .form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Mobile: <= 700px ---------- */
+
+@media (max-width: 700px) {
+  .dashboard-page {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .dashboard-page .dashboard-grid,
+  .dashboard-page .bottom-grid,
+  .dashboard-page .operations-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .dashboard-page .dashboard-panel,
+  .dashboard-page .dashboard-card,
+  .dashboard-page .section-card,
+  .dashboard-page .content-card {
+    width: 100%;
+    min-width: 0;
+    border-radius: 12px;
+  }
+
+  /* Header */
+  .dashboard-page .dashboard-header,
+  .dashboard-page .page-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dashboard-page .dashboard-header h1,
+  .dashboard-page .page-header h1 {
+    font-size: 22px;
+  }
+
+  .dashboard-page .dashboard-header p,
+  .dashboard-page .page-header p {
+    font-size: 10px;
+  }
+
+  /* Generic card padding */
+  .dashboard-page .dashboard-panel,
+  .dashboard-page .dashboard-card,
+  .dashboard-page .section-card,
+  .dashboard-page .content-card {
+    padding: 16px !important;
+  }
+
+  /* Allocation */
+  .dashboard-page .allocation-metrics {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .dashboard-page .allocation-metrics>* {
+    min-width: 0;
+  }
+
+  /* Disaster distribution */
+  .dashboard-page .disaster-distribution-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dashboard-page .disaster-total {
+    min-width: 90px;
+    width: fit-content;
+    text-align: left;
+  }
+
+  .dashboard-page .disaster-distribution-list {
+    gap: 12px;
+  }
+
+  .dashboard-page .disaster-distribution-row {
+    padding: 9px 8px 10px;
+  }
+
+  /* AI recommendations */
+  .dashboard-page .ai-recommendations-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dashboard-page .ai-recommendations-status {
+    align-self: flex-start;
+  }
+
+  .dashboard-page .ai-recommendations-context {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-page .ai-context-risk {
+    margin-left: 0;
+  }
+
+  .dashboard-page .ai-recommendation-item {
+    min-height: 44px;
+    padding: 8px 9px;
+  }
+
+  .dashboard-page .ai-recommendation-text {
+    font-size: 10px;
+  }
+
+  .dashboard-page .ai-recommendation-arrow {
+    display: none;
+  }
+
+  /* Tables */
+  .dashboard-page .table-wrapper,
+  .dashboard-page .table-container,
+  .dashboard-page .data-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-page table {
+    min-width: 600px;
+  }
+
+  .dashboard-page th,
+  .dashboard-page td {
+    white-space: nowrap;
+    padding: 9px 10px;
+  }
+
+  /* Maps */
+  .dashboard-page .map-card,
+  .dashboard-page .map-panel,
+  .dashboard-page .live-map {
+    width: 100%;
+    min-height: 340px;
+  }
+
+  /* Forms */
+  .dashboard-page .form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .form-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dashboard-page .form-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dashboard-page .form-actions button {
+    width: 100%;
+  }
+
+  .dashboard-page input,
+  .dashboard-page select,
+  .dashboard-page textarea {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Buttons */
+  .dashboard-page button,
+  .dashboard-page .btn,
+  .dashboard-page .action-button {
+    min-height: 38px;
+  }
+
+  /* Footer rows */
+  .dashboard-page .disaster-distribution-footer,
+  .dashboard-page .ai-recommendations-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+}
+
+/* ---------- Small mobile: 375px ---------- */
+
+@media (max-width: 430px) {
+
+  .dashboard-page .dashboard-panel,
+  .dashboard-page .dashboard-card,
+  .dashboard-page .section-card,
+  .dashboard-page .content-card {
+    padding: 14px !important;
+    border-radius: 11px;
+  }
+
+  .dashboard-page .dashboard-grid,
+  .dashboard-page .bottom-grid,
+  .dashboard-page .operations-grid {
+    gap: 10px !important;
+  }
+
+  .dashboard-page .allocation-metrics {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-page .dashboard-header h1,
+  .dashboard-page .page-header h1 {
+    font-size: 20px;
+  }
+
+  .dashboard-page .panel-label {
+    font-size: 8px;
+    letter-spacing: 0.9px;
+  }
+
+  .dashboard-page .disaster-distribution-header h2,
+  .dashboard-page .ai-recommendations-title-group h2 {
+    font-size: 17px;
+  }
+
+  .dashboard-page .disaster-type-info strong {
+    font-size: 10px;
+  }
+
+  .dashboard-page .disaster-count {
+    font-size: 11px;
+  }
+
+  .dashboard-page .ai-recommendations-title-group {
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .dashboard-page .ai-recommendations-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 10px;
+  }
+
+  .dashboard-page .ai-recommendation-check {
+    width: 23px;
+    height: 23px;
+    flex-basis: 23px;
+  }
+
+  .dashboard-page .ai-recommendation-text {
+    font-size: 10px;
+  }
+
+  .dashboard-page .map-card,
+  .dashboard-page .map-panel,
+  .dashboard-page .live-map {
+    min-height: 300px;
+  }
+
+  .dashboard-page table {
+    min-width: 560px;
+  }
+}
+
+/* ---------- Very small screens ---------- */
+
+@media (max-width: 350px) {
+
+  .dashboard-page .dashboard-panel,
+  .dashboard-page .dashboard-card,
+  .dashboard-page .section-card,
+  .dashboard-page .content-card {
+    padding: 12px !important;
+  }
+
+  .dashboard-page .ai-recommendation-text {
+    font-size: 9px;
+  }
+
+  .dashboard-page .map-card,
+  .dashboard-page .map-panel,
+  .dashboard-page .live-map {
+    min-height: 270px;
+  }
+}
+
+/* =========================================================
+   MAP OPERATIONS INTELLIGENCE
+   Fills the space below India Satellite Map
+   ========================================================= */
+
+.dashboard-page .map-operations-strip {
+  position: relative;
+
+  margin-top: 14px;
+  padding: 15px 16px 13px;
+
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 12px;
+
+  background:
+    linear-gradient(145deg,
+      rgba(13, 30, 50, 0.82),
+      rgba(8, 18, 32, 0.88));
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.025),
+    0 8px 22px rgba(0, 0, 0, 0.12);
+
+  overflow: hidden;
+}
+
+/* Cyan top highlight */
+
+.dashboard-page .map-operations-strip::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background:
+    linear-gradient(90deg,
+      #38bdf8,
+      #6366f1,
+      transparent);
+
+  opacity: 0.75;
+}
+
+/* Header */
+
+.dashboard-page .map-operations-header {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+}
+
+.dashboard-page .map-operations-label {
+  display: block;
+
+  color: #38bdf8;
+
+  font-size: 8px;
+  font-weight: 850;
+
+  letter-spacing: 1.1px;
+}
+
+.dashboard-page .map-operations-header strong {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #e2e8f0;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* Live */
+
+.dashboard-page .map-operations-status {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 5px 8px;
+
+  border: 1px solid rgba(34, 197, 94, 0.22);
+  border-radius: 999px;
+
+  color: #86efac;
+
+  background: rgba(34, 197, 94, 0.06);
+
+  font-size: 8px;
+  font-weight: 850;
+}
+
+.dashboard-page .map-operations-status i {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: #22c55e;
+
+  box-shadow:
+    0 0 0 3px rgba(34, 197, 94, 0.10),
+    0 0 9px rgba(34, 197, 94, 0.5);
+
+  animation:
+    mapLivePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes mapLivePulse {
+
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+}
+
+/* Metrics */
+
+.dashboard-page .map-operations-metrics {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 9px;
+
+  margin-top: 12px;
+}
+
+.dashboard-page .map-operation-metric {
+  padding: 10px;
+
+  border: 1px solid rgba(71, 105, 155, 0.18);
+  border-radius: 9px;
+
+  background: rgba(7, 16, 31, 0.48);
+
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    background 0.22s ease;
+}
+
+.dashboard-page .map-operation-metric:hover {
+  transform: translateY(-2px);
+
+  border-color:
+    rgba(56, 189, 248, 0.30);
+
+  background:
+    rgba(14, 30, 50, 0.68);
+}
+
+.dashboard-page .map-operation-metric span {
+  display: block;
+
+  color: #64748b;
+
+  font-size: 7px;
+  font-weight: 850;
+
+  letter-spacing: 0.8px;
+}
+
+.dashboard-page .map-operation-metric strong {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #e2e8f0;
+
+  font-size: 18px;
+  line-height: 1;
+
+  font-weight: 850;
+}
+
+.dashboard-page .map-operation-metric small {
+  display: block;
+
+  margin-top: 5px;
+
+  color: #64748b;
+
+  font-size: 7px;
+}
+
+/* Risk colors */
+
+.dashboard-page .map-high-value {
+  color: #f87171 !important;
+
+  text-shadow:
+    0 0 10px rgba(239, 68, 68, 0.20);
+}
+
+.dashboard-page .map-medium-value {
+  color: #fb923c !important;
+
+  text-shadow:
+    0 0 10px rgba(249, 115, 22, 0.20);
+}
+
+.dashboard-page .map-low-value {
+  color: #4ade80 !important;
+
+  text-shadow:
+    0 0 10px rgba(34, 197, 94, 0.20);
+}
+
+/* Footer */
+
+.dashboard-page .map-operations-footer {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-top: 11px;
+  padding-top: 10px;
+
+  border-top:
+    1px solid rgba(71, 105, 155, 0.16);
+
+  color: #64748b;
+
+  font-size: 7px;
+  font-weight: 800;
+
+  letter-spacing: 0.7px;
+}
+
+.dashboard-page .map-zone-legend {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
+.dashboard-page .map-zone-legend>span {
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  color: #94a3b8;
+
+  font-size: 7px;
+  font-weight: 750;
+
+  letter-spacing: 0;
+}
+
+.dashboard-page .map-legend-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  display: inline-block;
+}
+
+.dashboard-page .map-legend-dot.high {
+  background: #ef4444;
+
+  box-shadow:
+    0 0 7px rgba(239, 68, 68, 0.5);
+}
+
+.dashboard-page .map-legend-dot.medium {
+  background: #f97316;
+
+  box-shadow:
+    0 0 7px rgba(249, 115, 22, 0.5);
+}
+
+.dashboard-page .map-legend-dot.low {
+  background: #22c55e;
+
+  box-shadow:
+    0 0 7px rgba(34, 197, 94, 0.5);
+}
+
+.dashboard-page .map-sync-status {
+  color: #475569;
+
+  font-size: 7px;
+  letter-spacing: 0;
+}
+
+/* =========================================================
+   MAP OPERATIONS — RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .dashboard-page .map-operations-metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .dashboard-page .map-operations-strip {
+    padding: 13px;
+  }
+
+  .dashboard-page .map-operations-metrics {
+    grid-template-columns: 1fr 1fr;
+
+    gap: 7px;
+  }
+
+  .dashboard-page .map-operation-metric {
+    padding: 8px;
+  }
+
+  .dashboard-page .map-operation-metric strong {
+    font-size: 16px;
+  }
+
+  .dashboard-page .map-operations-footer {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 8px;
+  }
+
+  .dashboard-page .map-zone-legend {
+    flex-wrap: wrap;
+  }
+
+}
+
+@media (max-width: 430px) {
+
+  .dashboard-page .map-operations-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-page .map-operations-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+}
+
+/* =========================================================
+   SCENARIO ANALYSIS — LARGE / READABLE UI
+   ========================================================= */
+
+.dashboard-page .scenario-analysis-panel {
+  margin-top: 24px;
+  padding: 28px;
+  border-radius: 18px;
+}
+
+.dashboard-page .scenario-analysis-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.dashboard-page .scenario-analysis-header h2 {
+  margin: 8px 0 8px;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.dashboard-page .scenario-analysis-header p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.dashboard-page .scenario-analysis-action {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dashboard-page .scenario-analysis-status {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  margin-bottom: 22px;
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+/* INPUT ROW */
+
+.dashboard-page .scenario-input-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.dashboard-page .scenario-input-card {
+  min-height: 96px;
+  padding: 16px;
+  border-radius: 13px;
+}
+
+.dashboard-page .scenario-input-card label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.dashboard-page .scenario-input-card input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* SCENARIO RESULT CARDS */
+
+.dashboard-page .scenario-analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dashboard-page .scenario-card {
+  min-height: 245px;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+.dashboard-page .scenario-card h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.dashboard-page .scenario-card p {
+  margin: 7px 0 18px;
+  min-height: 34px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dashboard-page .scenario-card .scenario-resource-row {
+  min-height: 38px;
+  padding: 7px 0;
+}
+
+.dashboard-page .scenario-card .scenario-resource-row span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.dashboard-page .scenario-card .scenario-resource-row strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   RESOURCE ALLOCATION — LARGE / READABLE UI
+   ========================================================= */
+
+.dashboard-page .resource-allocation-panel {
+  margin-top: 24px;
+  padding: 28px;
+  border-radius: 18px;
+}
+
+.dashboard-page .resource-allocation-panel h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.dashboard-page .resource-allocation-panel p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.dashboard-page .resource-allocation-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.dashboard-page .resource-allocation-card {
+  min-height: 145px;
+  padding: 22px;
+  border-radius: 15px;
+}
+
+.dashboard-page .resource-allocation-card span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.dashboard-page .resource-allocation-card strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+.dashboard-page .resource-allocation-card small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1250px) {
+
+  .dashboard-page .scenario-input-grid,
+  .dashboard-page .scenario-analysis-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-page .resource-allocation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+
+  .dashboard-page .scenario-analysis-panel,
+  .dashboard-page .resource-allocation-panel {
+    padding: 20px;
+  }
+
+  .dashboard-page .scenario-analysis-header {
+    flex-direction: column;
+  }
+
+  .dashboard-page .scenario-input-grid,
+  .dashboard-page .scenario-analysis-grid,
+  .dashboard-page .resource-allocation-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-page .scenario-analysis-header h2,
+  .dashboard-page .resource-allocation-panel h2 {
+    font-size: 24px;
+  }
+}
+
+
+/* =========================================================
+   LIGHT THEME
+   ========================================================= */
+
+body.light-theme .dashboard-page .scenario-analysis-panel,
+body.light-theme .dashboard-page .resource-allocation-panel {
+  background: linear-gradient(145deg, #ffffff, #f8fafc);
+}
+
+body.light-theme .dashboard-page .scenario-analysis-header p,
+body.light-theme .dashboard-page .resource-allocation-panel p {
+  color: #64748b;
+}
+
+body.light-theme .dashboard-page .scenario-input-card,
+body.light-theme .dashboard-page .scenario-card,
+body.light-theme .dashboard-page .resource-allocation-card {
+  background: #ffffff;
+  border-color: #dbe3ef;
+}
+
+body.light-theme .dashboard-page .scenario-input-card input {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-status {
+  background: #f8fafc;
+  border-color: #dbe3ef;
+  color: #475569;
+}
+
+/* =========================================================
+   FINAL DASHBOARD UI OVERRIDE
+   Response Scenario Analysis + Resource Allocation
+   Large typography, emoji icons, dark + light themes
+   ========================================================= */
+
+.dashboard-page .scenario-analysis-panel {
+  margin-top: 24px !important;
+  padding: 28px !important;
+  border-radius: 18px !important;
+}
+
+.dashboard-page .scenario-analysis-header h2 {
+  font-size: 28px !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+}
+
+.dashboard-page .scenario-analysis-header p {
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+}
+
+.dashboard-page .scenario-analysis-action {
+  min-height: 46px !important;
+  padding: 0 20px !important;
+  border-radius: 11px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+}
+
+.dashboard-page .scenario-analysis-status {
+  min-height: 48px !important;
+  padding: 0 16px !important;
+  margin-bottom: 20px !important;
+  font-size: 13px !important;
+}
+
+.dashboard-page .scenario-controls {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin-bottom: 20px !important;
+}
+
+.dashboard-page .scenario-control {
+  min-height: 94px !important;
+  padding: 15px !important;
+  border-radius: 13px !important;
+}
+
+.dashboard-page .scenario-control label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin-bottom: 10px !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+}
+
+.dashboard-page .scenario-input-emoji {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 7px;
+  background: rgba(99, 102, 241, 0.16);
+  font-size: 13px;
+}
+
+.dashboard-page .scenario-control-input input {
+  min-height: 43px !important;
+  padding: 0 12px !important;
+  border-radius: 9px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.dashboard-page .scenario-analysis-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 13px !important;
+}
+
+.dashboard-page .scenario-analysis-card {
+  min-height: 250px !important;
+  padding: 18px !important;
+  border-radius: 15px !important;
+}
+
+.dashboard-page .scenario-card-title {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  min-height: 66px;
+}
+
+.dashboard-page .scenario-card-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  background: rgba(99, 102, 241, 0.16);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.dashboard-page .scenario-card-heading {
+  min-width: 0;
+}
+
+.dashboard-page .scenario-analysis-card h3 {
+  margin: 2px 0 5px !important;
+  font-size: 17px !important;
+  line-height: 1.25 !important;
+  font-weight: 900 !important;
+}
+
+.dashboard-page .scenario-analysis-card p {
+  margin: 0 !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+
+.dashboard-page .scenario-analysis-metrics {
+  margin-top: 10px;
+}
+
+.dashboard-page .scenario-analysis-metric {
+  min-height: 39px !important;
+  padding: 7px 0 !important;
+}
+
+.dashboard-page .scenario-analysis-metric span {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+}
+
+.dashboard-page .scenario-analysis-metric span b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  min-width: 21px;
+  font-size: 15px;
+}
+
+.dashboard-page .scenario-analysis-metric strong {
+  font-size: 15px !important;
+  font-weight: 900 !important;
+}
+
+/* Allocation */
+.dashboard-page .allocation-intelligence-panel {
+  margin-top: 24px !important;
+  padding: 28px !important;
+  border-radius: 18px !important;
+}
+
+.dashboard-page .allocation-intelligence-panel h2 {
+  font-size: 28px !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+}
+
+.dashboard-page .allocation-subtitle {
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+}
+
+.dashboard-page .allocation-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin-top: 22px !important;
+}
+
+.dashboard-page .allocation-metric {
+  min-height: 145px !important;
+  padding: 19px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 15px !important;
+  border-radius: 15px !important;
+}
+
+.dashboard-page .allocation-metric-icon {
+  width: 58px !important;
+  height: 58px !important;
+  min-width: 58px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  font-size: 28px !important;
+}
+
+.dashboard-page .allocation-metric-content {
+  min-width: 0;
+}
+
+.dashboard-page .allocation-metric span {
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: 1px !important;
+}
+
+.dashboard-page .allocation-metric strong {
+  margin-top: 7px !important;
+  font-size: 30px !important;
+  line-height: 1.05 !important;
+  font-weight: 900 !important;
+}
+
+.dashboard-page .allocation-metric small {
+  margin-top: 7px !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+/* Scenario colors */
+.dashboard-page .scenario-analysis-card:nth-child(1) {
+  border-color: rgba(139, 92, 246, 0.45) !important;
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(2) {
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(3) {
+  border-color: rgba(20, 184, 166, 0.45) !important;
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(4) {
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(5) {
+  border-color: rgba(236, 72, 153, 0.45) !important;
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(1) .scenario-card-icon {
+  background: rgba(139, 92, 246, 0.18);
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(2) .scenario-card-icon {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(3) .scenario-card-icon {
+  background: rgba(20, 184, 166, 0.18);
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(4) .scenario-card-icon {
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.dashboard-page .scenario-analysis-card:nth-child(5) .scenario-card-icon {
+  background: rgba(236, 72, 153, 0.18);
+}
+
+/* Allocation colors */
+.dashboard-page .allocation-metric.available {
+  border-color: rgba(34, 197, 94, 0.35) !important;
+}
+
+.dashboard-page .allocation-metric.available .allocation-metric-icon {
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.dashboard-page .allocation-metric.available strong {
+  color: #4ade80 !important;
+}
+
+.dashboard-page .allocation-metric.required {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+.dashboard-page .allocation-metric.required .allocation-metric-icon {
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.dashboard-page .allocation-metric.required strong {
+  color: #fbbf24 !important;
+}
+
+.dashboard-page .allocation-metric.allocated {
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+
+.dashboard-page .allocation-metric.allocated .allocation-metric-icon {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.dashboard-page .allocation-metric.allocated strong {
+  color: #60a5fa !important;
+}
+
+.dashboard-page .allocation-metric.remaining {
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+
+.dashboard-page .allocation-metric.remaining .allocation-metric-icon {
+  background: rgba(168, 85, 247, 0.18);
+}
+
+.dashboard-page .allocation-metric.remaining strong {
+  color: #c084fc !important;
+}
+
+/* Light theme */
+body.light-theme .dashboard-page .scenario-analysis-panel,
+body.light-theme .dashboard-page .allocation-intelligence-panel {
+  background: linear-gradient(145deg, #ffffff, #f8fafc) !important;
+  border-color: #dbe3ef !important;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-header h2,
+body.light-theme .dashboard-page .allocation-intelligence-panel h2,
+body.light-theme .dashboard-page .scenario-analysis-card h3 {
+  color: #0f172a !important;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-header p,
+body.light-theme .dashboard-page .allocation-subtitle,
+body.light-theme .dashboard-page .scenario-analysis-card p {
+  color: #64748b !important;
+}
+
+body.light-theme .dashboard-page .scenario-control {
+  background: #ffffff !important;
+  border-color: #dbe3ef !important;
+}
+
+body.light-theme .dashboard-page .scenario-control label {
+  color: #475569 !important;
+}
+
+body.light-theme .dashboard-page .scenario-control-input input {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-card,
+body.light-theme .dashboard-page .allocation-metric {
+  background: #ffffff !important;
+  border-color: #dbe3ef !important;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-metric {
+  border-color: #e2e8f0 !important;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-metric span,
+body.light-theme .dashboard-page .allocation-metric span {
+  color: #334155 !important;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-metric strong {
+  color: #0f172a !important;
+}
+
+body.light-theme .dashboard-page .allocation-metric small {
+  color: #64748b !important;
+}
+
+body.light-theme .dashboard-page .allocation-metric.available strong {
+  color: #16a34a !important;
+}
+
+body.light-theme .dashboard-page .allocation-metric.required strong {
+  color: #d97706 !important;
+}
+
+body.light-theme .dashboard-page .allocation-metric.allocated strong {
+  color: #2563eb !important;
+}
+
+body.light-theme .dashboard-page .allocation-metric.remaining strong {
+  color: #9333ea !important;
+}
+
+@media (max-width: 1250px) {
+
+  .dashboard-page .scenario-controls,
+  .dashboard-page .scenario-analysis-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-page .allocation-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 800px) {
+
+  .dashboard-page .scenario-analysis-panel,
+  .dashboard-page .allocation-intelligence-panel {
+    padding: 20px !important;
+  }
+
+  .dashboard-page .scenario-analysis-header,
+  .dashboard-page .allocation-intelligence-header {
+    flex-direction: column !important;
+  }
+
+  .dashboard-page .scenario-controls,
+  .dashboard-page .scenario-analysis-grid,
+  .dashboard-page .allocation-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-page .scenario-analysis-header h2,
+  .dashboard-page .allocation-intelligence-panel h2 {
+    font-size: 24px !important;
+  }
+}
+
+@media (max-width: 520px) {
+
+  .dashboard-page .scenario-controls,
+  .dashboard-page .scenario-analysis-grid,
+  .dashboard-page .allocation-metrics {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+
+/* =========================================================
+   SCENARIO ANALYSIS — VALUE OVERFLOW FIX
+   Keep all five cards in one row while keeping every
+   resource value inside its card.
+   ========================================================= */
+.dashboard-page .scenario-analysis-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+.dashboard-page .scenario-analysis-card {
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  padding: 16px !important;
+}
+
+.dashboard-page .scenario-card-title {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.dashboard-page .scenario-card-heading {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.dashboard-page .scenario-analysis-card h3 {
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+.dashboard-page .scenario-analysis-metrics {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.dashboard-page .scenario-analysis-metric {
+  display: grid !important;
+  grid-template-columns: minmax(62px, 0.42fr) minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-page .scenario-analysis-metric span {
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.dashboard-page .scenario-analysis-metric span b {
+  flex: 0 0 21px !important;
+}
+
+.dashboard-page .scenario-analysis-metric strong {
+  display: block !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  font-size: clamp(11px, 0.86vw, 14px) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.25px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* The input controls also stay inside their cards. */
+.dashboard-page .scenario-controls {
+  min-width: 0 !important;
+}
+
+.dashboard-page .scenario-control {
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-page .scenario-control-input {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.dashboard-page .scenario-control-input input {
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Keep the large readable layout at normal desktop widths. */
+@media (min-width: 1201px) {
+  .dashboard-page .scenario-analysis-card {
+    padding: 15px !important;
+  }
+
+  .dashboard-page .scenario-analysis-metric strong {
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 1200px) and (min-width: 951px) {
+  .dashboard-page .scenario-analysis-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-page .scenario-analysis-metric strong {
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 950px) {
+  .dashboard-page .scenario-analysis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-page .scenario-analysis-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-page .scenario-analysis-metric strong {
+    font-size: 14px !important;
+  }
+}
+
+/* Light theme — same sizing and overflow protection. */
+body.light-theme .dashboard-page .scenario-analysis-card {
+  overflow: hidden !important;
+}
+
+body.light-theme .dashboard-page .scenario-analysis-metric strong {
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   TEAM DEPLOYMENT — FINAL CONSOLIDATED VERSION
+   ========================================================= */
+
+/* ---------- Main Team Deployment Card ---------- */
+
+.dashboard-page .team-deployment-modern {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+
+  padding: 18px;
+
+  border: 1px solid #1e3a5f;
+  border-radius: 18px;
+
+  background:
+    radial-gradient(circle at 100% 0%,
+      rgba(37, 99, 235, 0.12),
+      transparent 32%),
+    linear-gradient(145deg,
+      rgba(15, 23, 42, 0.98),
+      rgba(8, 15, 29, 0.98));
+
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* ---------- Left Accent ---------- */
+
+.dashboard-page .team-deployment-modern::before {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+
+  width: 3px;
+
+  background: linear-gradient(180deg,
+      #38bdf8,
+      #6366f1,
+      #8b5cf6);
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.dashboard-page .team-deployment-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 14px;
+
+  margin-bottom: 14px;
+
+  flex-shrink: 0;
+}
+
+.dashboard-page .team-deployment-header h2 {
+  margin: 4px 0;
+
+  color: #f8fafc;
+
+  font-size: 20px;
+  font-weight: 700;
+
+  letter-spacing: -0.2px;
+}
+
+.dashboard-page .team-deployment-header p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 11px;
+}
+
+.dashboard-page .team-deployment-action {
+  flex: 0 0 auto;
+
+  padding: 8px 12px;
+
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 8px;
+
+  color: #60a5fa;
+
+  background: rgba(30, 64, 175, 0.08);
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  white-space: nowrap;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dashboard-page .team-deployment-action:hover {
+  background: rgba(59, 130, 246, 0.14);
+
+  border-color: #3b82f6;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   MAIN OVERVIEW
+   ========================================================= */
+
+.dashboard-page .team-deployment-overview {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1.15fr);
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  height: auto;
+  min-height: 0;
+
+  align-items: start;
+
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   READINESS CARD
+   ========================================================= */
+
+.dashboard-page .team-readiness-card {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  height: auto;
+  min-height: 0;
+
+  padding: 16px;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: 14px;
+
+  background:
+    radial-gradient(circle at 100% 0%,
+      rgba(129, 140, 248, 0.20),
+      transparent 42%),
+    linear-gradient(135deg,
+      #080f1d 0%,
+      #111827 100%);
+
+  color: #f8fafc;
+
+  overflow: hidden;
+}
+
+
+/* ---------- Readiness Top ---------- */
+
+.dashboard-page .team-readiness-top {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.dashboard-page .team-card-label {
+  font-size: 8px;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+}
+
+.dashboard-page .team-readiness-value {
+  font-size: 28px;
+
+  font-weight: 800;
+
+  line-height: 1;
+}
+
+
+/* =========================================================
+   STATUS PANEL
+   ========================================================= */
+
+.dashboard-page .team-status-panel {
+  width: 100%;
+  min-width: 0;
+
+  height: auto;
+  min-height: 0;
+
+  padding: 15px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+
+  background: #0b1220;
+
+  overflow: hidden;
+}
+
+.dashboard-page .team-status-heading {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-bottom: 12px;
+}
+
+.dashboard-page .team-status-heading span {
+  color: #64748b;
+
+  font-size: 8px;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+}
+
+.dashboard-page .team-status-heading strong {
+  color: #e2e8f0;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   STATUS STACK
+   ========================================================= */
+
+.dashboard-page .team-status-stack {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+
+  height: auto;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+
+/* ---------- Status Row ---------- */
+
+.dashboard-page .team-status-row {
+  display: grid;
+
+  grid-template-columns:
+    72px minmax(70px, 1fr) 28px;
+
+  align-items: center;
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: 24px;
+  height: 24px;
+}
+
+
+/* ---------- Status Name ---------- */
+
+.dashboard-page .team-status-name {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.dashboard-page .team-status-name strong {
+  overflow: hidden;
+
+  color: #e2e8f0;
+
+  font-size: 9px;
+
+  font-weight: 700;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ---------- Status Dot ---------- */
+
+.dashboard-page .team-status-dot {
+  width: 7px;
+  height: 7px;
+
+  flex: 0 0 7px;
+
+  border-radius: 50%;
+}
+
+
+/* ---------- Status Bar ---------- */
+
+.dashboard-page .team-status-bar {
+  width: 100%;
+  height: 6px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: #172236;
+}
+
+.dashboard-page .team-status-bar span {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  transition: width 0.5s ease;
+}
+
+
+/* ---------- Status Value ---------- */
+
+.dashboard-page .team-status-value {
+  color: #f8fafc;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  text-align: right;
+
+  white-space: nowrap;
+}
+
+
+/* Hide duplicate percentage column */
+
+.dashboard-page .team-status-percent {
+  display: none !important;
+}
+
+
+/* =========================================================
+   SUMMARY CARDS
+   ========================================================= */
+
+.dashboard-page .team-deployment-summary {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 10px;
+
+  height: auto;
+  min-height: 0;
+
+  align-items: stretch;
+
+  flex-shrink: 0;
+}
+
+.dashboard-page .team-summary-card {
+  min-width: 0;
+
+  padding: 10px 11px;
+
+  min-height: 72px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+
+  background: #0f172a;
+
+  overflow: hidden;
+}
+
+.dashboard-page .team-summary-card span {
+  display: block;
+
+  color: #64748b;
+
+  font-size: 7px;
+
+  letter-spacing: 0.8px;
+
+  text-transform: uppercase;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+.dashboard-page .team-summary-card strong {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #f8fafc;
+
+  font-size: 18px;
+
+  line-height: 1.1;
+}
+
+.dashboard-page .team-summary-card small {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #64748b;
+
+  font-size: 8px;
+}
+
+
+/* =========================================================
+   TEAM DEPLOYMENT — DESKTOP HEIGHT ALIGNMENT
+   IMPORTANT:
+   Resource Utilization and Team Deployment are siblings
+   inside operations-grid.
+
+   The GRID ROW determines their common height.
+   ========================================================= */
+
+@media (min-width: 1101px) {
+
+  .dashboard-page .dashboard-grid.operations-grid {
+    align-items: stretch !important;
+
+    /*
+      Let CSS Grid calculate the row height naturally
+      from the tallest sibling.
+    */
+    grid-auto-rows: auto !important;
+  }
+
+
+  /*
+    Both cards participate in the same grid row.
+  */
+  .dashboard-page .dashboard-grid.operations-grid>.resource-panel,
+
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+
+    align-self: stretch !important;
+
+    justify-self: stretch !important;
+
+    min-width: 0 !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+    IMPORTANT:
+    Do NOT use height: fit-content here.
+    Do NOT use height: 100%.
+    Grid stretching handles the height.
+  */
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+
+    height: auto !important;
+
+    min-height: 0 !important;
+
+    max-height: none !important;
+
+    margin: 0 !important;
+  }
+
+
+  /*
+    Keep Team Deployment content compact internally.
+    The OUTER card stretches, but inner content does not.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview,
+
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-summary {
+
+    flex-shrink: 0 !important;
+  }
+
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+  .dashboard-page .team-deployment-modern {
+    height: auto !important;
+
+    min-height: 0 !important;
+
+    max-height: none !important;
+  }
+
+  .dashboard-page .team-deployment-overview {
+    grid-template-columns: 1fr !important;
+  }
+
+}
+
+
+/* =========================================================
+   TABLET — 900px
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .dashboard-page .operations-grid {
+    align-items: stretch !important;
+  }
+
+  .dashboard-page .operations-grid>.resource-panel,
+
+  .dashboard-page .operations-grid>.team-panel,
+
+  .dashboard-page .operations-grid>.team-deployment-modern {
+
+    height: auto !important;
+
+    min-height: 0 !important;
+  }
+
+  .dashboard-page .team-deployment-overview {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-page .team-deployment-summary {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE — 700px
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .dashboard-page .team-deployment-modern {
+    padding: 14px !important;
+
+    height: auto !important;
+
+    min-height: 0 !important;
+  }
+
+  .dashboard-page .team-deployment-header {
+    flex-direction: column !important;
+
+    gap: 10px !important;
+  }
+
+  .dashboard-page .team-deployment-action {
+    width: fit-content;
+  }
+
+  .dashboard-page .team-deployment-overview {
+    grid-template-columns: 1fr !important;
+
+    gap: 10px !important;
+  }
+
+  .dashboard-page .team-deployment-summary {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+
+    gap: 8px !important;
+  }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE — 560px
+   ========================================================= */
+
+@media (max-width: 560px) {
+
+  .dashboard-page .team-deployment-header {
+    flex-direction: column !important;
+  }
+
+  .dashboard-page .team-status-row {
+    grid-template-columns:
+      68px minmax(60px, 1fr) 25px !important;
+
+    gap: 6px !important;
+  }
+
+  .dashboard-page .team-deployment-summary {
+    grid-template-columns: 1fr !important;
+  }
+
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE — 480px
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+  .dashboard-page .team-deployment-modern {
+    padding: 12px !important;
+  }
+
+  .dashboard-page .team-deployment-summary {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-page .team-status-row {
+    grid-template-columns:
+      68px minmax(60px, 1fr) 25px !important;
+  }
+
+  .dashboard-page .team-summary-card {
+    min-height: 68px;
+  }
+
+}
+
+
+/* =========================================================
+   TEAM DEPLOYMENT — LIGHT THEME
+   ========================================================= */
+
+body.light-theme .dashboard-page .team-deployment-modern {
+  border-color: #dbe3ec !important;
+
+  background:
+    radial-gradient(circle at 100% 0%,
+      rgba(59, 130, 246, 0.08),
+      transparent 38%),
+    linear-gradient(145deg,
+      #ffffff 0%,
+      #f8fafc 100%) !important;
+
+  color: #0f172a !important;
+
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+
+body.light-theme .dashboard-page .team-deployment-header h2 {
+  color: #0f172a !important;
+}
+
+
+body.light-theme .dashboard-page .team-deployment-header p {
+  color: #64748b !important;
+}
+
+
+body.light-theme .dashboard-page .team-deployment-action {
+  border-color: #bfdbfe !important;
+
+  color: #2563eb !important;
+
+  background: #eff6ff !important;
+}
+
+
+body.light-theme .dashboard-page .team-deployment-action:hover {
+  background: #dbeafe !important;
+
+  border-color: #93c5fd !important;
+}
+
+
+/* ---------- Light Readiness Card ---------- */
+
+body.light-theme .dashboard-page .team-readiness-card {
+  border-color: #dbe3ec !important;
+
+  background:
+    radial-gradient(circle at 100% 0%,
+      rgba(99, 102, 241, 0.08),
+      transparent 42%),
+    linear-gradient(135deg,
+      #ffffff 0%,
+      #f8fafc 100%) !important;
+
+  color: #0f172a !important;
+}
+
+
+/* ---------- Light Status Panel ---------- */
+
+body.light-theme .dashboard-page .team-status-panel {
+  border-color: #dbe3ec !important;
+
+  background: #ffffff !important;
+
+  color: #0f172a !important;
+}
+
+
+/* ---------- Light Status Heading ---------- */
+
+body.light-theme .dashboard-page .team-status-heading span {
+  color: #64748b !important;
+}
+
+body.light-theme .dashboard-page .team-status-heading strong {
+  color: #1e293b !important;
+}
+
+
+/* ---------- Light Status Name ---------- */
+
+body.light-theme .dashboard-page .team-status-name strong {
+  color: #1e293b !important;
+}
+
+
+/* ---------- Light Status Bar ---------- */
+
+body.light-theme .dashboard-page .team-status-bar {
+  background: #e2e8f0 !important;
+}
+
+
+/* ---------- Light Status Value ---------- */
+
+body.light-theme .dashboard-page .team-status-value {
+  color: #0f172a !important;
+}
+
+
+/* ---------- Light Summary Cards ---------- */
+
+body.light-theme .dashboard-page .team-summary-card {
+  border-color: #dbe3ec !important;
+
+  background: #f8fafc !important;
+
+  color: #0f172a !important;
+}
+
+
+body.light-theme .dashboard-page .team-summary-card span {
+  color: #64748b !important;
+}
+
+
+body.light-theme .dashboard-page .team-summary-card strong {
+  color: #0f172a !important;
+}
+
+
+body.light-theme .dashboard-page .team-summary-card small {
+  color: #64748b !important;
+}
+
+
+/* =========================================================
+   FINAL SAFETY — REMOVE OLD HEIGHT BEHAVIOR
+   ========================================================= */
+
+/*
+   These selectors intentionally override any older
+   Team Deployment rules that may still exist earlier
+   in the stylesheet.
+*/
+
+.dashboard-page .operations-grid>.team-deployment-modern {
+
+  box-sizing: border-box !important;
+
+  max-height: none !important;
+}
+
+
+/*
+   Desktop only:
+   allow Grid to stretch the outer Team Deployment card.
+*/
+@media (min-width: 1101px) {
+
+  .dashboard-page .operations-grid>.team-deployment-modern {
+
+    align-self: stretch !important;
+
+    height: auto !important;
+
+    min-height: 0 !important;
+
+    max-height: none !important;
+  }
+
+}

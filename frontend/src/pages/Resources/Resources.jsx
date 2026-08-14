@@ -1,238 +1,538 @@
-import { useEffect, useState } from 'react';
-import { getResources, getResourceSummary, getResourceAlerts } from '../../services/api';
-import { Package, AlertTriangle, RefreshCw, Search } from 'lucide-react';
+import { useEffect, useState } from "react";
+import {
+  getResources,
+  createResource,
+} from "../../services/resourceService";
+import "./Resources.css";
 
-const CAT_COLORS = {
-  food:'#10b981', water:'#06b6d4', medical:'#ef4444',
-  shelter:'#8b5cf6', transport:'#f97316', equipment:'#f59e0b'
-};
-
-function UtilBar({ available, total, threshold }) {
-  const pct = total > 0 ? ((available / total) * 100).toFixed(0) : 0;
-  const isCritical = pct < threshold * 100;
-  const color = isCritical ? '#ef4444' : pct < 50 ? '#f59e0b' : '#10b981';
-  return (
-    <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-      <div className="progress-bar" style={{ flex:1 }}>
-        <div className="progress-fill" style={{ width:`${pct}%`, background:color }} />
-      </div>
-      <span style={{ fontSize:11, color, fontWeight:600, minWidth:32 }}>{pct}%</span>
-    </div>
-  );
-}
-
-export default function Resources() {
+function Resources() {
   const [resources, setResources] = useState([]);
-  const [summary,   setSummary]   = useState(null);
-  const [alerts,    setAlerts]    = useState(null);
-  const [loading, setLoading]     = useState(true);
-  const [search, setSearch]       = useState('');
-  const [catFilter, setCatFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const load = () => {
-    setLoading(true);
-    Promise.all([getResources(), getResourceSummary(), getResourceAlerts()])
-      .then(([r, s, a]) => { setResources(r); setSummary(s); setAlerts(a); })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => { load(); }, []);
-
-  const categories = [...new Set(resources.map(r => r.category))];
-
-  const filtered = resources.filter(r => {
-    const matchSearch = r.name.toLowerCase().includes(search.toLowerCase());
-    const matchCat    = catFilter === 'all' || r.category === catFilter;
-    return matchSearch && matchCat;
+  const [formData, setFormData] = useState({
+    name: "",
+    category: "",
+    unit: "",
+    quantity_available: "",
+    quantity_total: "",
+    quantity_deployed: "0",
+    critical_threshold: "0.20",
+    depot_id: "",
   });
 
+  const fetchResources = async () => {
+    try {
+      setError("");
+
+      const data = await getResources();
+
+      const resourceList = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.value)
+          ? data.value
+          : Array.isArray(data?.data)
+            ? data.data
+            : [];
+
+      setResources(
+        [...resourceList].sort(
+          (a, b) => a.id - b.id
+        )
+      );
+    } catch (err) {
+      console.error(
+        "Resources API error:",
+        err
+      );
+
+      setError(
+        "Failed to fetch resources."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchResources();
+  }, []);
+
+  const handleChange = (event) => {
+    setFormData({
+      ...formData,
+      [event.target.name]: event.target.value,
+    });
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    try {
+      setSaving(true);
+      setError("");
+
+      const total = Number(
+        formData.quantity_total
+      );
+
+      const available = Number(
+        formData.quantity_available
+      );
+
+      const deployed = Number(
+        formData.quantity_deployed
+      );
+
+      if (available + deployed > total) {
+        setError(
+          "Available + deployed quantity cannot exceed total quantity."
+        );
+
+        setSaving(false);
+        return;
+      }
+
+      await createResource({
+        name: formData.name.trim(),
+        category: formData.category.trim(),
+        unit: formData.unit.trim(),
+        quantity_available: available,
+        quantity_total: total,
+        quantity_deployed: deployed,
+        critical_threshold: Number(
+          formData.critical_threshold
+        ),
+        depot_id: formData.depot_id
+          ? Number(formData.depot_id)
+          : null,
+      });
+
+      setShowForm(false);
+
+      setFormData({
+        name: "",
+        category: "",
+        unit: "",
+        quantity_available: "",
+        quantity_total: "",
+        quantity_deployed: "0",
+        critical_threshold: "0.20",
+        depot_id: "",
+      });
+
+      await fetchResources();
+    } catch (err) {
+      console.error(
+        "Create resource error:",
+        err
+      );
+
+      setError(
+        "Failed to create resource."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const getResourceStatus = (resource) => {
+    const total = Number(
+      resource.quantity_total || 0
+    );
+
+    const available = Number(
+      resource.quantity_available || 0
+    );
+
+    if (total <= 0) {
+      return "Unavailable";
+    }
+
+    const ratio = available / total;
+
+    const threshold = Number(
+      resource.critical_threshold ?? 0.2
+    );
+
+    if (ratio <= threshold) {
+      return "Critical";
+    }
+
+    if (ratio <= threshold + 0.1) {
+      return "Low";
+    }
+
+    return "Available";
+  };
+
+  const totalResources = resources.length;
+
+  const totalQuantity = resources.reduce(
+    (sum, resource) =>
+      sum +
+      Number(resource.quantity_total || 0),
+    0
+  );
+
+  const availableQuantity = resources.reduce(
+    (sum, resource) =>
+      sum +
+      Number(
+        resource.quantity_available || 0
+      ),
+    0
+  );
+
+  const deployedQuantity = resources.reduce(
+    (sum, resource) =>
+      sum +
+      Number(
+        resource.quantity_deployed || 0
+      ),
+    0
+  );
+
+  const formatNumber = (value) => {
+    return Number(value || 0).toLocaleString(
+      "en-IN"
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="resources-loading">
+        Loading resources...
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <div className="topbar">
-        <div className="topbar-title">
-          <h2>Resource Inventory</h2>
-          <p>{resources.length} items tracked across {summary?.total_categories || 0} categories</p>
+    <div className="resources-page">
+
+      <div className="resources-header">
+
+        <div>
+          <span className="resources-eyebrow">
+            RESOURCE MANAGEMENT
+          </span>
+
+          <h1>Resources</h1>
+
+          <p>
+            Monitor and manage emergency response
+            resources
+          </p>
         </div>
-        <div className="topbar-actions">
-          {alerts?.count > 0 && (
-            <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:12,
-              color:'#ef4444', background:'rgba(239,68,68,0.1)',
-              padding:'6px 12px', borderRadius:20, border:'1px solid rgba(239,68,68,0.3)',
-              animation:'alert-pulse 2s infinite' }}>
-              <AlertTriangle size={13} /> {alerts.count} Critical Alerts
-            </div>
-          )}
-          <button className="btn btn-ghost btn-sm" onClick={load}>
-            <RefreshCw size={13} /> Refresh
+
+        <button
+          className="add-btn"
+          onClick={() =>
+            setShowForm(!showForm)
+          }
+        >
+          {showForm
+            ? "Cancel"
+            : "+ Add Resource"}
+        </button>
+
+      </div>
+
+      {error && (
+        <div className="resource-error">
+          {error}
+        </div>
+      )}
+
+      <div className="resource-summary">
+
+        <div className="resource-summary-card">
+          <span>
+            TOTAL RESOURCES
+          </span>
+
+          <strong>
+            {formatNumber(totalResources)}
+          </strong>
+
+          <small>
+            Resource types tracked
+          </small>
+        </div>
+
+        <div className="resource-summary-card">
+          <span>
+            TOTAL STOCK
+          </span>
+
+          <strong>
+            {formatNumber(totalQuantity)}
+          </strong>
+
+          <small>
+            Combined inventory
+          </small>
+        </div>
+
+        <div className="resource-summary-card">
+          <span>
+            AVAILABLE
+          </span>
+
+          <strong>
+            {formatNumber(availableQuantity)}
+          </strong>
+
+          <small>
+            Ready for deployment
+          </small>
+        </div>
+
+        <div className="resource-summary-card">
+          <span>
+            DEPLOYED
+          </span>
+
+          <strong>
+            {formatNumber(deployedQuantity)}
+          </strong>
+
+          <small>
+            Currently deployed
+          </small>
+        </div>
+
+      </div>
+
+      {showForm && (
+        <form
+          className="resource-form"
+          onSubmit={handleSubmit}
+        >
+
+          <div className="form-title">
+            <span>
+              NEW RESOURCE
+            </span>
+
+            <h2>
+              Add Resource
+            </h2>
+          </div>
+
+          <div className="resource-form-grid">
+
+            <input
+              type="text"
+              name="name"
+              placeholder="Resource Name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
+
+            <input
+              type="text"
+              name="category"
+              placeholder="Category"
+              value={formData.category}
+              onChange={handleChange}
+              required
+            />
+
+            <input
+              type="text"
+              name="unit"
+              placeholder="Unit"
+              value={formData.unit}
+              onChange={handleChange}
+              required
+            />
+
+            <input
+              type="number"
+              name="quantity_total"
+              placeholder="Total Quantity"
+              value={formData.quantity_total}
+              onChange={handleChange}
+              min="0"
+              required
+            />
+
+            <input
+              type="number"
+              name="quantity_available"
+              placeholder="Available Quantity"
+              value={formData.quantity_available}
+              onChange={handleChange}
+              min="0"
+              required
+            />
+
+            <input
+              type="number"
+              name="quantity_deployed"
+              placeholder="Deployed Quantity"
+              value={formData.quantity_deployed}
+              onChange={handleChange}
+              min="0"
+              required
+            />
+
+            <input
+              type="number"
+              name="critical_threshold"
+              placeholder="Critical Threshold"
+              value={formData.critical_threshold}
+              onChange={handleChange}
+              min="0"
+              max="1"
+              step="0.01"
+              required
+            />
+
+            <input
+              type="number"
+              name="depot_id"
+              placeholder="Depot ID (optional)"
+              value={formData.depot_id}
+              onChange={handleChange}
+              min="1"
+            />
+
+          </div>
+
+          <button
+            type="submit"
+            className="save-resource-btn"
+            disabled={saving}
+          >
+            {saving
+              ? "Saving..."
+              : "Save Resource"}
           </button>
-        </div>
-      </div>
 
-      <div className="page-container">
-        {/* Summary Cards by Category */}
-        {summary && (
-          <div className="grid-auto" style={{ marginBottom:20 }}>
-            {(summary.categories || []).map((cat) => {
-              const color = CAT_COLORS[cat.category] || '#3b82f6';
-              const pct = cat.total > 0 ? Math.round(cat.available / cat.total * 100) : 0;
-              return (
-                <div key={cat.category} className="stat-card"
-                  style={{ '--card-accent': color, cursor:'pointer' }}
-                  onClick={() => setCatFilter(catFilter === cat.category ? 'all' : cat.category)}>
-                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
-                    <div>
-                      <div style={{ fontSize:11, color:'#64748b', textTransform:'capitalize',
-                        marginBottom:8, fontWeight:600, letterSpacing:'0.5px' }}>
-                        {cat.category}
-                      </div>
-                      <div style={{ fontSize:26, fontWeight:800, color:'#f1f5f9' }}>
-                        {(cat.available||0).toLocaleString()}
-                        <span style={{ fontSize:12, color:'#64748b', marginLeft:4 }}>{cat.unit || 'units'}</span>
-                      </div>
-                      <div style={{ fontSize:11, color:'#475569', marginTop:2 }}>
-                        of {(cat.total||0).toLocaleString()} total
-                      </div>
-                    </div>
-                    <div style={{ fontSize:22, fontWeight:800, color,
-                      background:`${color}15`, padding:'8px 12px', borderRadius:10 }}>
-                      {pct}%
-                    </div>
-                  </div>
-                  <div className="progress-bar" style={{ marginTop:12 }}>
-                    <div className="progress-fill" style={{ width:`${pct}%`, background:color }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        </form>
+      )}
 
-        {/* Critical Alerts */}
-        {alerts?.count > 0 && (
-          <div className="card" style={{
-            marginBottom:20, borderColor:'rgba(239,68,68,0.3)',
-            background:'rgba(239,68,68,0.05)'
-          }}>
-            <div className="card-header">
-              <span className="card-title" style={{ color:'#ef4444' }}>
-                <AlertTriangle size={14} /> Critical Resources — Low Stock
-              </span>
-            </div>
-            <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
-              {(alerts.resources || []).map(r => (
-                <div key={r.id} style={{
-                  background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.25)',
-                  borderRadius:8, padding:'8px 14px', fontSize:12
-                }}>
-                  <div style={{ color:'#f1f5f9', fontWeight:600 }}>{r.name}</div>
-                  <div style={{ color:'#ef4444', marginTop:2 }}>
-                    {(r.available_pct||0).toFixed(0)}% remaining
-                    ({(r.quantity_available||0).toLocaleString()} {r.unit})
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+      <div className="table-container">
 
-        {/* Search & Filter */}
-        <div style={{ display:'flex', gap:10, marginBottom:16, alignItems:'center' }}>
-          <div style={{ position:'relative', flex:1, maxWidth:340 }}>
-            <Search size={14} style={{ position:'absolute', left:10, top:'50%',
-              transform:'translateY(-50%)', color:'#64748b' }} />
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search resources..."
-              style={{
-                width:'100%', padding:'8px 12px 8px 32px',
-                background:'#1a2235', border:'1px solid rgba(255,255,255,0.07)',
-                borderRadius:8, color:'#f1f5f9', fontSize:13, outline:'none'
-              }} />
-          </div>
-          <select value={catFilter} onChange={e => setCatFilter(e.target.value)}
-            style={{
-              padding:'8px 12px', background:'#1a2235', border:'1px solid rgba(255,255,255,0.07)',
-              borderRadius:8, color:'#94a3b8', fontSize:13, outline:'none'
-            }}>
-            <option value="all">All Categories</option>
-            {categories.map(c => <option key={c} value={c}>{c.charAt(0).toUpperCase()+c.slice(1)}</option>)}
-          </select>
-        </div>
+        <table className="resources-table">
 
-        {/* Table */}
-        {loading ? (
-          <div className="loading-screen"><div className="spinner" /></div>
-        ) : (
-          <div className="card" style={{ padding:0 }}>
-            <div className="table-wrapper" style={{ border:'none' }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Resource Name</th>
-                    <th>Category</th>
-                    <th>Unit</th>
-                    <th>Available</th>
-                    <th>Deployed</th>
-                    <th>Total</th>
-                    <th>Availability</th>
-                    <th>Status</th>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Resource</th>
+              <th>Category</th>
+              <th>Unit</th>
+              <th>Total</th>
+              <th>Available</th>
+              <th>Deployed</th>
+              <th>Threshold</th>
+              <th>Status</th>
+              <th>Depot</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {resources.length === 0 ? (
+
+              <tr>
+                <td colSpan="10">
+                  No resources found.
+                </td>
+              </tr>
+
+            ) : (
+
+              resources.map((resource) => {
+
+                const status =
+                  getResourceStatus(
+                    resource
+                  );
+
+                return (
+                  <tr key={resource.id}>
+
+                    <td>
+                      #{resource.id}
+                    </td>
+
+                    <td>
+                      <strong>
+                        {resource.name}
+                      </strong>
+                    </td>
+
+                    <td>
+                      {resource.category}
+                    </td>
+
+                    <td>
+                      {resource.unit}
+                    </td>
+
+                    <td>
+                      {formatNumber(
+                        resource.quantity_total
+                      )}
+                    </td>
+
+                    <td className="available-value">
+                      {formatNumber(
+                        resource.quantity_available
+                      )}
+                    </td>
+
+                    <td>
+                      {formatNumber(
+                        resource.quantity_deployed
+                      )}
+                    </td>
+
+                    <td>
+                      {Number(
+                        resource.critical_threshold ??
+                        0
+                      ).toFixed(2)}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`resource-status ${status
+                          .toLowerCase()
+                          .replace(
+                            " ",
+                            "-"
+                          )}`}
+                      >
+                        {status}
+                      </span>
+                    </td>
+
+                    <td>
+                      {resource.depot_id ??
+                        "-"}
+                    </td>
+
                   </tr>
-                </thead>
-                <tbody>
-                  {filtered.length === 0 ? (
-                    <tr><td colSpan={8}>
-                      <div className="empty-state"><Package size={24} /><p>No resources found</p></div>
-                    </td></tr>
-                  ) : filtered.map(r => {
-                    const color = CAT_COLORS[r.category] || '#3b82f6';
-                    const pct = r.quantity_total > 0
-                      ? (r.quantity_available / r.quantity_total * 100)
-                      : 0;
-                    const isCrit = pct < (r.critical_threshold || 0.2) * 100;
-                    return (
-                      <tr key={r.id}>
-                        <td>
-                          <div style={{ fontWeight:600, color:'#f1f5f9' }}>{r.name}</div>
-                          {r.depot_id && <div style={{ fontSize:11, color:'#475569' }}>Depot #{r.depot_id}</div>}
-                        </td>
-                        <td>
-                          <span style={{
-                            display:'inline-flex', alignItems:'center',
-                            padding:'2px 8px', borderRadius:4,
-                            background:`${color}15`, color, fontSize:11, fontWeight:600,
-                            textTransform:'capitalize', border:`1px solid ${color}30`
-                          }}>{r.category}</span>
-                        </td>
-                        <td style={{ color:'#64748b' }}>{r.unit}</td>
-                        <td style={{ color:'#f1f5f9', fontWeight:600 }}>
-                          {(r.quantity_available||0).toLocaleString()}
-                        </td>
-                        <td style={{ color:'#94a3b8' }}>
-                          {(r.quantity_deployed||0).toLocaleString()}
-                        </td>
-                        <td style={{ color:'#94a3b8' }}>
-                          {(r.quantity_total||0).toLocaleString()}
-                        </td>
-                        <td style={{ minWidth:160 }}>
-                          <UtilBar available={r.quantity_available}
-                            total={r.quantity_total} threshold={r.critical_threshold||0.2} />
-                        </td>
-                        <td>
-                          {isCrit
-                            ? <span className="badge badge-critical">Critical</span>
-                            : pct < 50
-                              ? <span className="badge badge-medium">Low</span>
-                              : <span className="badge badge-low">OK</span>}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+                );
+              })
+
+            )}
+
+          </tbody>
+
+        </table>
+
       </div>
+
     </div>
   );
 }
+
+export default Resources;

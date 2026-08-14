@@ -1,320 +1,580 @@
-import { useEffect, useState } from 'react';
-import { getZones, optimizeZone, optimizeAll } from '../../services/api';
-import { Zap, AlertTriangle, CheckCircle, Clock, Navigation, Package } from 'lucide-react';
+import { useEffect, useState } from "react";
+import {
+  getDisasters,
+  getResources,
+  allocateResources,
+  getAllocations,
+  deleteAllocation,
+} from "../../services/allocationService";
+import "./Allocation.css";
 
-const SEVERITY_COLORS = {
-  critical: '#ef4444', high: '#f97316', medium: '#f59e0b', low: '#10b981'
-};
+function Allocation() {
+  const [disasters, setDisasters] = useState([]);
+  const [resources, setResources] = useState([]);
+  const [allocations, setAllocations] = useState([]);
 
-function AllocationPlan({ plan, zone }) {
-  if (!plan) return null;
-
-  const isFeasible = plan.feasible !== false;
-
-  return (
-    <div style={{
-      background: isFeasible ? 'rgba(16,185,129,0.05)' : 'rgba(239,68,68,0.05)',
-      border: `1px solid ${isFeasible ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`,
-      borderRadius: 12, padding: 20, marginTop: 16
-    }}>
-      <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:16 }}>
-        {isFeasible
-          ? <CheckCircle size={20} color="#10b981" />
-          : <AlertTriangle size={20} color="#ef4444" />}
-        <div>
-          <div style={{ fontWeight:700, color:'#f1f5f9' }}>
-            {isFeasible ? 'Allocation Plan Ready' : 'Infeasible — No Depots/Resources'}
-          </div>
-          {zone && <div style={{ fontSize:12, color:'#64748b' }}>Zone: {zone.name}</div>}
-        </div>
-      </div>
-
-      {isFeasible && (
-        <>
-          <div className="grid-3" style={{ marginBottom:16 }}>
-            {[
-              { label:'Nearest Depot', value:`#${plan.depot_id}`, icon:<Navigation size={14} /> },
-              { label:'Distance', value:`${plan.distance_km?.toFixed(0)} km`, icon:<Navigation size={14} /> },
-              { label:'ETA', value:`${plan.estimated_hours?.toFixed(1)} hrs`, icon:<Clock size={14} /> },
-            ].map(({ label, value, icon }) => (
-              <div key={label} style={{
-                background:'rgba(255,255,255,0.04)', borderRadius:8, padding:'12px 14px'
-              }}>
-                <div style={{ display:'flex', alignItems:'center', gap:6, color:'#64748b', fontSize:11, marginBottom:6 }}>
-                  {icon}{label}
-                </div>
-                <div style={{ fontWeight:700, color:'#f1f5f9', fontSize:18 }}>{value}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Dispatched Resources */}
-          {(plan.resources || plan.dispatched) && (
-            <div>
-              <div style={{ fontSize:12, color:'#94a3b8', fontWeight:600, marginBottom:10,
-                textTransform:'uppercase', letterSpacing:'0.5px' }}>
-                <Package size={12} style={{ verticalAlign:'middle', marginRight:4 }} />
-                Dispatching Resources
-              </div>
-              <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
-                {/* Handle both list format and dict format */}
-                {(plan.resources || []).map((r, i) => (
-                  <div key={i} style={{
-                    background:'rgba(59,130,246,0.1)', border:'1px solid rgba(59,130,246,0.2)',
-                    borderRadius:8, padding:'8px 14px', fontSize:12
-                  }}>
-                    <div style={{ color:'#64748b', textTransform:'capitalize' }}>{r.category || r.name}</div>
-                    <div style={{ color:'#3b82f6', fontWeight:700, fontSize:16 }}>
-                      {(r.quantity || r.dispatched || 0).toLocaleString()}
-                      <span style={{ fontSize:11, fontWeight:400, marginLeft:3 }}>{r.unit || 'units'}</span>
-                    </div>
-                    {r.fulfillment_pct !== undefined && (
-                      <div style={{ fontSize:10, color:'#64748b', marginTop:2 }}>
-                        {r.fulfillment_pct.toFixed(0)}% fulfilled
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Warnings */}
-          {plan.warnings?.length > 0 && (
-            <div style={{ marginTop:12 }}>
-              {plan.warnings.map((w, i) => (
-                <div key={i} style={{
-                  display:'flex', alignItems:'center', gap:8, fontSize:12,
-                  color:'#f59e0b', padding:'6px 0', borderBottom:'1px solid rgba(255,255,255,0.04)'
-                }}>
-                  <AlertTriangle size={12} />
-                  {w}
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
-export default function Allocation() {
-  const [zones, setZones]       = useState([]);
-  const [selected, setSelected] = useState('');
-  const [plan, setPlan]         = useState(null);
-  const [allPlans, setAllPlans] = useState(null);
-  const [loading, setLoading]   = useState(false);
-  const [loadingAll, setLoadingAll] = useState(false);
-  const [error, setError]       = useState('');
+  const [selectedDisaster, setSelectedDisaster] = useState(null);
+  const [selectedResources, setSelectedResources] = useState([]);
+  const [recommendations, setRecommendations] = useState([]);
+  const [recommendationMap, setRecommendationMap] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [allocating, setAllocating] = useState(false);
 
   useEffect(() => {
-    getZones().then(z => {
-      setZones(z);
-      if (z.length > 0) setSelected(String(z[0].id));
-    }).catch(console.error);
+    loadData();
   }, []);
 
-  const handleOptimize = async () => {
-    if (!selected) return;
-    setLoading(true); setError(''); setPlan(null);
+  const loadData = async () => {
     try {
-      const result = await optimizeZone(Number(selected));
-      setPlan(result.allocation_plan);
-    } catch (e) {
-      setError(e.response?.data?.detail || 'Optimization failed — no depots or resources available');
+      setLoading(true);
+
+      const disasterData = await getDisasters();
+      const resourceData = await getResources();
+      const allocationData = await getAllocations();
+
+      setDisasters(
+        Array.isArray(disasterData)
+          ? disasterData
+          : disasterData?.value || []
+      );
+
+      setResources(
+        Array.isArray(resourceData)
+          ? resourceData
+          : resourceData?.value || []
+      );
+
+      setAllocations(
+        Array.isArray(allocationData)
+          ? allocationData
+          : allocationData?.value || []
+      );
+    } catch (error) {
+      console.error("Allocation data error:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleOptimizeAll = async () => {
-    setLoadingAll(true); setError(''); setAllPlans(null);
+  const handleDisasterChange = (event) => {
+    const disaster = disasters.find(
+      (item) => item.id === Number(event.target.value)
+    );
+
+    setSelectedDisaster(disaster);
+    setSelectedResources([]);
+
+    if (!disaster) {
+      setRecommendations([]);
+      setRecommendationMap({});
+      return;
+    }
+
+    const risk = String(disaster.severity || "").toUpperCase();
+
+    let recommendation;
+
+    if (risk === "LOW") {
+      recommendation = {
+        food: 100,
+        water: 200,
+        medical: 20,
+        ambulance: 2,
+      };
+    } else if (risk === "MEDIUM") {
+      recommendation = {
+        food: 500,
+        water: 1000,
+        medical: 100,
+        ambulance: 5,
+      };
+    } else {
+      recommendation = {
+        food: 1000,
+        water: 2000,
+        medical: 300,
+        ambulance: 10,
+      };
+    }
+
+    setRecommendationMap(recommendation);
+
+    setRecommendations([
+      `Food: ${recommendation.food}`,
+      `Water: ${recommendation.water}`,
+      `Medical: ${recommendation.medical}`,
+      `Ambulance: ${recommendation.ambulance}`,
+    ]);
+  };
+
+  const getRecommendedQuantity = (resource) => {
+    const category = String(resource.category || "").toLowerCase();
+    const type = String(resource.resource_type || "").toLowerCase();
+    const name = String(resource.name || "").toLowerCase();
+
+    if (
+      category === "food" ||
+      type === "food" ||
+      name.includes("food")
+    ) {
+      return recommendationMap.food || 0;
+    }
+
+    if (
+      category === "water" ||
+      type === "water" ||
+      name.includes("water")
+    ) {
+      return recommendationMap.water || 0;
+    }
+
+    if (
+      category === "medical" ||
+      type === "medical" ||
+      name.includes("medical")
+    ) {
+      return recommendationMap.medical || 0;
+    }
+
+    if (
+      category === "ambulance" ||
+      type === "ambulance" ||
+      name.includes("ambulance")
+    ) {
+      return recommendationMap.ambulance || 0;
+    }
+
+    return 0;
+  };
+
+  const toggleResource = (id) => {
+    setSelectedResources((current) =>
+      current.includes(id)
+        ? current.filter((resourceId) => resourceId !== id)
+        : [...current, id]
+    );
+  };
+
+  const handleAllocate = async () => {
+    if (!selectedDisaster) {
+      alert("Select a disaster");
+      return;
+    }
+
+    if (selectedResources.length === 0) {
+      alert("Select at least one resource");
+      return;
+    }
+
     try {
-      const result = await optimizeAll('critical');
-      setAllPlans(result);
-    } catch (e) {
-      setError(e.response?.data?.detail || 'Batch optimization failed');
+      setAllocating(true);
+
+      const allocationResults = [];
+      const shortages = [];
+
+      for (const resourceId of selectedResources) {
+        const resource = resources.find(
+          (item) => item.id === resourceId
+        );
+
+        if (!resource) {
+          continue;
+        }
+
+        const available = Number(
+          resource.quantity_available || 0
+        );
+
+        const recommended = getRecommendedQuantity(resource);
+
+        if (recommended <= 0) {
+          continue;
+        }
+
+        const allocatedQuantity = Math.min(
+          recommended,
+          available
+        );
+
+        if (allocatedQuantity <= 0) {
+          shortages.push(
+            `${resource.name}: 0 available`
+          );
+          continue;
+        }
+
+        await allocateResources({
+          disaster_id: selectedDisaster.id,
+          resource_id: resource.id,
+          allocated_quantity: allocatedQuantity,
+        });
+
+        allocationResults.push(
+          `${resource.name}: ${allocatedQuantity}`
+        );
+
+        if (available < recommended) {
+          shortages.push(
+            `${resource.name}: ${available} available, ${recommended} recommended`
+          );
+        }
+      }
+
+      await loadData();
+      setSelectedResources([]);
+
+      let message = "Resources allocated successfully.\n\n";
+
+      if (allocationResults.length > 0) {
+        message += allocationResults.join("\n");
+      }
+
+      if (shortages.length > 0) {
+        message +=
+          "\n\nResource shortages:\n" +
+          shortages.join("\n");
+      }
+
+      alert(message);
+    } catch (error) {
+      console.error("Allocation error:", error);
+
+      const detail =
+        error?.response?.data?.detail ||
+        error?.message ||
+        "Allocation failed";
+
+      alert(detail);
     } finally {
-      setLoadingAll(false);
+      setAllocating(false);
     }
   };
 
-  const selectedZone = zones.find(z => String(z.id) === selected);
-  const criticalZones = zones.filter(z => z.severity === 'critical');
+  const handleDeleteAllocation = async (id) => {
+    const confirmed = window.confirm(
+      "Delete this allocation?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteAllocation(id);
+
+      alert("Allocation deleted successfully");
+
+      await loadData();
+    } catch (error) {
+      console.error(
+        "Delete allocation error:",
+        error
+      );
+
+      alert("Failed to delete allocation");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="allocation-page">
+        <h1>AI Resource Allocation</h1>
+        <p>Loading allocation data...</p>
+      </div>
+    );
+  }
 
   return (
-    <div>
-      <div className="topbar">
-        <div className="topbar-title">
-          <h2>Resource Allocation Optimizer</h2>
-          <p>AI-powered greedy allocation using Haversine routing</p>
+    <div className="allocation-page">
+      <h1>AI Resource Allocation</h1>
+
+      <div className="allocation-top">
+        <div className="allocation-card">
+          <h2>Disaster Information</h2>
+
+          <select
+            onChange={handleDisasterChange}
+            value={selectedDisaster?.id || ""}
+          >
+            <option value="">
+              Select Disaster
+            </option>
+
+            {disasters.map((disaster) => (
+              <option
+                key={disaster.id}
+                value={disaster.id}
+              >
+                {disaster.disaster_type}
+              </option>
+            ))}
+          </select>
+
+          {selectedDisaster && (
+            <>
+              <p>
+                <strong>Risk:</strong>{" "}
+                {selectedDisaster.severity}
+              </p>
+
+              <p>
+                <strong>
+                  Affected Population:
+                </strong>{" "}
+                {selectedDisaster.affected_population ??
+                  0}
+              </p>
+
+              <p>
+                <strong>Status:</strong>{" "}
+                {selectedDisaster.status}
+              </p>
+            </>
+          )}
         </div>
-        <div className="topbar-actions">
-          <button
-            className="btn btn-danger btn-sm"
-            onClick={handleOptimizeAll}
-            disabled={loadingAll || criticalZones.length === 0}>
-            <Zap size={13} />
-            {loadingAll ? 'Optimizing...' : `Optimize All Critical (${criticalZones.length})`}
-          </button>
+
+        <div className="allocation-card">
+          <h2>AI Recommendation</h2>
+
+          {recommendations.length === 0 ? (
+            <p>Select a disaster</p>
+          ) : (
+            recommendations.map(
+              (item, index) => (
+                <p key={index}>{item}</p>
+              )
+            )
+          )}
         </div>
       </div>
 
-      <div className="page-container">
-        <div className="grid-2" style={{ alignItems:'start' }}>
-          {/* Left — Single Zone Optimizer */}
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title"><Zap size={14} /> Single Zone Optimization</span>
-            </div>
+      <div className="allocation-card">
+        <h2>Available Resources</h2>
 
-            <div style={{ marginBottom:16 }}>
-              <label style={{ fontSize:12, color:'#64748b', display:'block', marginBottom:6 }}>
-                Select Disaster Zone
-              </label>
-              <select value={selected} onChange={e => { setSelected(e.target.value); setPlan(null); }}
-                style={{
-                  width:'100%', padding:'10px 12px',
-                  background:'#1a2235', border:'1px solid rgba(255,255,255,0.1)',
-                  borderRadius:8, color:'#f1f5f9', fontSize:13, outline:'none'
-                }}>
-                {zones.map(z => (
-                  <option key={z.id} value={String(z.id)}>
-                    [{z.severity?.toUpperCase()}] {z.name} — {z.state}
-                  </option>
-                ))}
-              </select>
-            </div>
+        <table className="allocation-table">
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Unit</th>
+              <th>Available</th>
+              <th>Total</th>
+              <th>Deployed</th>
+              <th>AI Recommended</th>
+              <th>Will Allocate</th>
+            </tr>
+          </thead>
 
-            {/* Selected Zone Info */}
-            {selectedZone && (
-              <div style={{
-                background:'rgba(255,255,255,0.03)', borderRadius:8, padding:14,
-                marginBottom:16, border:'1px solid var(--border)'
-              }}>
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                  <div>
-                    <div style={{ fontWeight:600, color:'#f1f5f9' }}>{selectedZone.name}</div>
-                    <div style={{ fontSize:12, color:'#64748b', marginTop:2 }}>
-                      {selectedZone.disaster_type} • {selectedZone.state}
-                    </div>
-                  </div>
-                  <div style={{ textAlign:'right' }}>
-                    <span className={`badge badge-${selectedZone.severity}`}>{selectedZone.severity}</span>
-                    <div style={{ fontSize:11, color:'#64748b', marginTop:4 }}>
-                      👥 {(selectedZone.population_affected||0).toLocaleString()} affected
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <button className="btn btn-primary" style={{ width:'100%' }}
-              onClick={handleOptimize} disabled={loading || !selected}>
-              <Zap size={14} />
-              {loading ? 'Running Optimizer...' : 'Optimize Resource Allocation'}
-            </button>
-
-            {error && (
-              <div style={{
-                marginTop:12, padding:'10px 14px', background:'rgba(239,68,68,0.1)',
-                border:'1px solid rgba(239,68,68,0.3)', borderRadius:8,
-                fontSize:12, color:'#ef4444', display:'flex', gap:8, alignItems:'center'
-              }}>
-                <AlertTriangle size={13} />{error}
-              </div>
-            )}
-
-            {plan && <AllocationPlan plan={plan} zone={selectedZone} />}
-          </div>
-
-          {/* Right — All Critical Batch */}
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title"><AlertTriangle size={14} /> Batch — Critical Zones</span>
-              <span className="badge badge-critical">{criticalZones.length} zones</span>
-            </div>
-
-            {!allPlans ? (
-              <div style={{ textAlign:'center', padding:'40px 0', color:'#475569' }}>
-                <Zap size={40} style={{ marginBottom:12, opacity:0.3 }} />
-                <p style={{ fontSize:13 }}>Click "Optimize All Critical" to generate batch allocation plans</p>
-                <p style={{ fontSize:11, marginTop:8 }}>
-                  Processes all critical zones in priority order
-                </p>
-              </div>
+          <tbody>
+            {resources.length === 0 ? (
+              <tr>
+                <td colSpan="9">
+                  No resources available.
+                </td>
+              </tr>
             ) : (
-              <div>
-                <div style={{ fontSize:12, color:'#64748b', marginBottom:16 }}>
-                  {allPlans.total_zones} zones processed
-                  • {allPlans.plans?.filter(p => p.feasible !== false).length} feasible
-                </div>
-                <div style={{ display:'flex', flexDirection:'column', gap:10, maxHeight:500, overflowY:'auto' }}>
-                  {(allPlans.plans || []).map((p, i) => (
-                    <div key={i} style={{
-                      padding:'12px 14px',
-                      background: p.feasible !== false ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)',
-                      border: `1px solid ${p.feasible !== false ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}`,
-                      borderRadius:8
-                    }}>
-                      <div style={{ display:'flex', justifyContent:'space-between', marginBottom:6 }}>
-                        <div style={{ fontWeight:600, color:'#f1f5f9', fontSize:13 }}>
-                          Zone #{p.zone_id}
-                        </div>
-                        <div style={{ display:'flex', gap:8, fontSize:12 }}>
-                          {p.feasible !== false ? (
-                            <>
-                              <span style={{ color:'#06b6d4' }}>
-                                <Navigation size={11} style={{ verticalAlign:'middle', marginRight:3 }} />
-                                {p.distance_km?.toFixed(0)} km
-                              </span>
-                              <span style={{ color:'#f59e0b' }}>
-                                <Clock size={11} style={{ verticalAlign:'middle', marginRight:3 }} />
-                                {p.estimated_hours?.toFixed(1)}h
-                              </span>
-                            </>
-                          ) : (
-                            <span style={{ color:'#ef4444', fontSize:11 }}>Infeasible</span>
-                          )}
-                        </div>
-                      </div>
-                      {p.warnings?.length > 0 && (
-                        <div style={{ fontSize:11, color:'#f59e0b' }}>
-                          ⚠ {p.warnings[0]}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+              resources.map((resource) => {
+                const available = Number(
+                  resource.quantity_available || 0
+                );
 
-        {/* Algorithm Info */}
-        <div className="card" style={{ marginTop:20 }}>
-          <div className="card-header">
-            <span className="card-title">About the Optimizer</span>
-          </div>
-          <div className="grid-3">
-            {[
-              { title:'Algorithm', desc:'Greedy heuristic — selects nearest depot first, allocates available resources to meet predicted demand', icon:'⚙️' },
-              { title:'Routing', desc:'Haversine formula for great-circle distance calculation between zone and depot coordinates', icon:'📐' },
-              { title:'Priority', desc:'Critical zones processed first, then High → Medium → Low. ETA = distance ÷ 60 km/h', icon:'🎯' },
-            ].map(({ title, desc, icon }) => (
-              <div key={title} style={{
-                padding:'14px 16px', background:'rgba(255,255,255,0.03)',
-                borderRadius:8, border:'1px solid var(--border)'
-              }}>
-                <div style={{ fontSize:20, marginBottom:8 }}>{icon}</div>
-                <div style={{ fontWeight:600, color:'#f1f5f9', marginBottom:4 }}>{title}</div>
-                <div style={{ fontSize:12, color:'#64748b', lineHeight:1.6 }}>{desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+                const recommended =
+                  getRecommendedQuantity(resource);
+
+                const willAllocate = Math.min(
+                  recommended,
+                  available
+                );
+
+                return (
+                  <tr key={resource.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={selectedResources.includes(
+                          resource.id
+                        )}
+                        onChange={() =>
+                          toggleResource(
+                            resource.id
+                          )
+                        }
+                        disabled={
+                          available <= 0 ||
+                          !selectedDisaster
+                        }
+                      />
+                    </td>
+
+                    <td>{resource.name}</td>
+
+                    <td>
+                      {resource.category}
+                    </td>
+
+                    <td>{resource.unit}</td>
+
+                    <td>
+                      {resource.quantity_available}
+                    </td>
+
+                    <td>
+                      {resource.quantity_total}
+                    </td>
+
+                    <td>
+                      {resource.quantity_deployed}
+                    </td>
+
+                    <td>
+                      {selectedDisaster
+                        ? recommended
+                        : "-"}
+                    </td>
+
+                    <td>
+                      {selectedDisaster
+                        ? willAllocate
+                        : "-"}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+
+        <button
+          className="allocate-btn"
+          onClick={handleAllocate}
+          disabled={
+            selectedResources.length === 0 ||
+            !selectedDisaster ||
+            allocating
+          }
+        >
+          {allocating
+            ? "Allocating..."
+            : "Allocate Resources"}
+        </button>
+      </div>
+
+      <div className="allocation-card allocation-history">
+        <h2>Allocation History</h2>
+
+        <table className="allocation-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Disaster</th>
+              <th>Resource</th>
+              <th>Quantity</th>
+              <th>Status</th>
+              <th>Allocated At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {allocations.length === 0 ? (
+              <tr>
+                <td colSpan="7">
+                  No allocations found.
+                </td>
+              </tr>
+            ) : (
+              allocations
+                .slice()
+                .sort((a, b) => a.id - b.id)
+                .map((allocation) => {
+                  const disaster =
+                    disasters.find(
+                      (item) =>
+                        item.id ===
+                        allocation.disaster_id
+                    );
+
+                  const resource =
+                    resources.find(
+                      (item) =>
+                        item.id ===
+                        allocation.resource_id
+                    );
+
+                  return (
+                    <tr key={allocation.id}>
+                      <td>
+                        {allocation.id}
+                      </td>
+
+                      <td>
+                        <strong>
+                          {disaster?.disaster_type ||
+                            `Disaster #${allocation.disaster_id}`}
+                        </strong>
+                        <br />
+                        <small>
+                          ID:{" "}
+                          {allocation.disaster_id}
+                        </small>
+                      </td>
+
+                      <td>
+                        <strong>
+                          {resource?.name ||
+                            `Resource #${allocation.resource_id}`}
+                        </strong>
+                        <br />
+                        <small>
+                          ID:{" "}
+                          {allocation.resource_id}
+                        </small>
+                      </td>
+
+                      <td>
+                        {allocation.allocated_quantity}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`allocation-status ${String(
+                            allocation.status || ""
+                          ).toLowerCase()}`}
+                        >
+                          {allocation.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        {allocation.allocated_at
+                          ? new Date(
+                            allocation.allocated_at
+                          ).toLocaleString()
+                          : "-"}
+                      </td>
+
+                      <td>
+                        <button
+                          className="delete-allocation-btn"
+                          onClick={() =>
+                            handleDeleteAllocation(
+                              allocation.id
+                            )
+                          }
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );
 }
+
+export default Allocation;

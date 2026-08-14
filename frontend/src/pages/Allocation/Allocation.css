@@ -1,0 +1,515 @@
+/* =========================================================
+   AI RESOURCE ALLOCATION PAGE
+   LIGHT + DARK THEME
+========================================================= */
+
+.allocation-page {
+  padding: 30px;
+  background: #f4f7fc;
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: auto;
+  box-sizing: border-box;
+  color: #0f172a;
+}
+
+/* =========================================================
+   PAGE TITLE
+========================================================= */
+
+.allocation-page h1 {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 25px;
+}
+
+/* =========================================================
+   TOP SECTION
+========================================================= */
+
+.allocation-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+/* =========================================================
+   CARDS
+========================================================= */
+
+.allocation-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+  box-sizing: border-box;
+}
+
+.allocation-card h2 {
+  color: #2563eb;
+  margin-bottom: 18px;
+  font-size: 22px;
+}
+
+.allocation-card p {
+  margin: 10px 0;
+  color: #374151;
+  font-size: 15px;
+}
+
+.allocation-card strong {
+  color: #111827;
+}
+
+/* =========================================================
+   SELECT
+========================================================= */
+
+.allocation-card select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
+  margin-bottom: 20px;
+  outline: none;
+  background: #ffffff;
+  color: #111827;
+  box-sizing: border-box;
+}
+
+.allocation-card select:focus {
+  border-color: #2563eb;
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.allocation-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.allocation-table th {
+  background: #2563eb;
+  color: #ffffff;
+  padding: 15px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.allocation-table td {
+  padding: 15px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.allocation-table tbody tr:nth-child(even) td {
+  background: #f9fafb;
+}
+
+.allocation-table tbody tr:hover td {
+  background: #eef4ff;
+}
+
+.allocation-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================================================
+   CHECKBOX
+========================================================= */
+
+.allocation-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* =========================================================
+   ALLOCATE BUTTON
+========================================================= */
+
+.allocate-btn {
+  display: block;
+  width: 260px;
+  margin: 30px auto 0;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.allocate-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.allocate-btn:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   ALLOCATION HISTORY
+========================================================= */
+
+.allocation-history {
+  margin-top: 30px;
+}
+
+/* =========================================================
+   DELETE BUTTON
+========================================================= */
+
+.delete-allocation-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 7px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.delete-allocation-btn:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+
+.delete-allocation-btn:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   SMALL TEXT
+========================================================= */
+
+.allocation-table small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.allocation-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.allocation-status.allocated {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.allocation-status.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.allocation-status.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =========================================================
+   DARK THEME — PAGE
+========================================================= */
+
+body.dark .allocation-page,
+.dark .allocation-page,
+body.dark-mode .allocation-page,
+.dark-mode .allocation-page,
+html.dark .allocation-page,
+html.dark-mode .allocation-page,
+html[data-theme="dark"] .allocation-page,
+body[data-theme="dark"] .allocation-page {
+  background: #070b14 !important;
+  color: #e5e7eb !important;
+}
+
+/* =========================================================
+   DARK THEME — TITLE
+========================================================= */
+
+body.dark .allocation-page h1,
+.dark .allocation-page h1,
+body.dark-mode .allocation-page h1,
+.dark-mode .allocation-page h1,
+html.dark .allocation-page h1,
+html.dark-mode .allocation-page h1,
+html[data-theme="dark"] .allocation-page h1,
+body[data-theme="dark"] .allocation-page h1 {
+  color: #f8fafc !important;
+}
+
+/* =========================================================
+   DARK THEME — CARDS
+========================================================= */
+
+body.dark .allocation-card,
+.dark .allocation-card,
+body.dark-mode .allocation-card,
+.dark-mode .allocation-card,
+html.dark .allocation-card,
+html.dark-mode .allocation-card,
+html[data-theme="dark"] .allocation-card,
+body[data-theme="dark"] .allocation-card {
+  background: #111827 !important;
+  border-color: #263244 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* =========================================================
+   DARK THEME — CARD HEADINGS
+========================================================= */
+
+body.dark .allocation-card h2,
+.dark .allocation-card h2,
+body.dark-mode .allocation-card h2,
+.dark-mode .allocation-card h2,
+html.dark .allocation-card h2,
+html.dark-mode .allocation-card h2,
+html[data-theme="dark"] .allocation-card h2,
+body[data-theme="dark"] .allocation-card h2 {
+  color: #60a5fa !important;
+}
+
+/* =========================================================
+   DARK THEME — CARD TEXT
+========================================================= */
+
+body.dark .allocation-card p,
+.dark .allocation-card p,
+body.dark-mode .allocation-card p,
+.dark-mode .allocation-card p,
+html.dark .allocation-card p,
+html.dark-mode .allocation-card p,
+html[data-theme="dark"] .allocation-card p,
+body[data-theme="dark"] .allocation-card p {
+  color: #cbd5e1 !important;
+}
+
+body.dark .allocation-card strong,
+.dark .allocation-card strong,
+body.dark-mode .allocation-card strong,
+.dark-mode .allocation-card strong,
+html.dark .allocation-card strong,
+html.dark-mode .allocation-card strong,
+html[data-theme="dark"] .allocation-card strong,
+body[data-theme="dark"] .allocation-card strong {
+  color: #f8fafc !important;
+}
+
+/* =========================================================
+   DARK THEME — SELECT
+========================================================= */
+
+body.dark .allocation-card select,
+.dark .allocation-card select,
+body.dark-mode .allocation-card select,
+.dark-mode .allocation-card select,
+html.dark .allocation-card select,
+html.dark-mode .allocation-card select,
+html[data-theme="dark"] .allocation-card select,
+body[data-theme="dark"] .allocation-card select {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+body.dark .allocation-card select:focus,
+.dark .allocation-card select:focus,
+body.dark-mode .allocation-card select:focus,
+.dark-mode .allocation-card select:focus,
+html.dark .allocation-card select:focus,
+html.dark-mode .allocation-card select:focus,
+html[data-theme="dark"] .allocation-card select:focus,
+body[data-theme="dark"] .allocation-card select:focus {
+  border-color: #3b82f6 !important;
+}
+
+/* =========================================================
+   DARK THEME — TABLE
+========================================================= */
+
+body.dark .allocation-table,
+.dark .allocation-table,
+body.dark-mode .allocation-table,
+.dark-mode .allocation-table,
+html.dark .allocation-table,
+html.dark-mode .allocation-table,
+html[data-theme="dark"] .allocation-table,
+body[data-theme="dark"] .allocation-table {
+  background: #111827 !important;
+}
+
+body.dark .allocation-table th,
+.dark .allocation-table th,
+body.dark-mode .allocation-table th,
+.dark-mode .allocation-table th,
+html.dark .allocation-table th,
+html.dark-mode .allocation-table th,
+html[data-theme="dark"] .allocation-table th,
+body[data-theme="dark"] .allocation-table th {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   DARK THEME — TABLE CELLS
+========================================================= */
+
+body.dark .allocation-table td,
+.dark .allocation-table td,
+body.dark-mode .allocation-table td,
+.dark-mode .allocation-table td,
+html.dark .allocation-table td,
+html.dark-mode .allocation-table td,
+html[data-theme="dark"] .allocation-table td,
+body[data-theme="dark"] .allocation-table td {
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+  border-bottom-color: #263244 !important;
+}
+
+/* =========================================================
+   DARK THEME — EVEN ROWS
+========================================================= */
+
+body.dark .allocation-table tbody tr:nth-child(even) td,
+.dark .allocation-table tbody tr:nth-child(even) td,
+body.dark-mode .allocation-table tbody tr:nth-child(even) td,
+.dark-mode .allocation-table tbody tr:nth-child(even) td,
+html.dark .allocation-table tbody tr:nth-child(even) td,
+html.dark-mode .allocation-table tbody tr:nth-child(even) td,
+html[data-theme="dark"] .allocation-table tbody tr:nth-child(even) td,
+body[data-theme="dark"] .allocation-table tbody tr:nth-child(even) td {
+  background: #0f172a !important;
+}
+
+/* =========================================================
+   DARK THEME — HOVER
+========================================================= */
+
+body.dark .allocation-table tbody tr:hover td,
+.dark .allocation-table tbody tr:hover td,
+body.dark-mode .allocation-table tbody tr:hover td,
+.dark-mode .allocation-table tbody tr:hover td,
+html.dark .allocation-table tbody tr:hover td,
+html.dark-mode .allocation-table tbody tr:hover td,
+html[data-theme="dark"] .allocation-table tbody tr:hover td,
+body[data-theme="dark"] .allocation-table tbody tr:hover td {
+  background: #172554 !important;
+}
+
+/* =========================================================
+   DARK THEME — SMALL TEXT
+========================================================= */
+
+body.dark .allocation-table small,
+.dark .allocation-table small,
+body.dark-mode .allocation-table small,
+.dark-mode .allocation-table small,
+html.dark .allocation-table small,
+html.dark-mode .allocation-table small,
+html[data-theme="dark"] .allocation-table small,
+body[data-theme="dark"] .allocation-table small {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DARK THEME — STATUS
+========================================================= */
+
+body.dark .allocation-status.allocated,
+.dark .allocation-status.allocated,
+body.dark-mode .allocation-status.allocated,
+.dark-mode .allocation-status.allocated,
+html.dark .allocation-status.allocated,
+html.dark-mode .allocation-status.allocated,
+html[data-theme="dark"] .allocation-status.allocated,
+body[data-theme="dark"] .allocation-status.allocated {
+  background: #052e16 !important;
+  color: #86efac !important;
+}
+
+body.dark .allocation-status.pending,
+.dark .allocation-status.pending,
+body.dark-mode .allocation-status.pending,
+.dark-mode .allocation-status.pending,
+html.dark .allocation-status.pending,
+html.dark-mode .allocation-status.pending,
+html[data-theme="dark"] .allocation-status.pending,
+body[data-theme="dark"] .allocation-status.pending {
+  background: #422006 !important;
+  color: #fcd34d !important;
+}
+
+body.dark .allocation-status.cancelled,
+.dark .allocation-status.cancelled,
+body.dark-mode .allocation-status.cancelled,
+.dark-mode .allocation-status.cancelled,
+html.dark .allocation-status.cancelled,
+html.dark-mode .allocation-status.cancelled,
+html[data-theme="dark"] .allocation-status.cancelled,
+body[data-theme="dark"] .allocation-status.cancelled {
+  background: #450a0a !important;
+  color: #fca5a5 !important;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+  .allocation-page {
+    padding: 15px;
+  }
+
+  .allocation-top {
+    grid-template-columns: 1fr;
+  }
+
+  .allocation-table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .allocate-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .allocation-page h1 {
+    font-size: 30px;
+  }
+
+  .allocation-card {
+    padding: 20px;
+  }
+}
