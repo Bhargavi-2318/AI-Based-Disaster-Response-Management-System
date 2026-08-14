@@ -1,141 +1,264 @@
-# 📂 DATASETS — Integration Plan
+📂 DATASETS — Integration Plan
+📁 Available Datasets
+File	Size	Type	Status
+district_wise_details.csv	0.6 KB	Kerala Floods 2018 — District statistics	✅ Ready
+46d6c279-ae09-43a8-8691-7a5386f69e3a.kml	5.25 MB	Chennai Floods 2015 — Road/location geospatial data	✅ Ready
+ind_pd_2020_1km.tif	17.24 MB	India Population Density Raster, 2020	✅ Ready
+ind_pd_2020_1km_ASCII_XYZ/	~225 MB	Population data in CSV format — X=longitude, Y=latitude, Z=population	✅ Ready
+🎯 Task 1: ML Engine — Dataset Integration
+1. ml_engine/scripts/train_demand_model.py — NEW
 
-## 📁 Available Datasets
+This script will:
 
-| File | Size | Type | Status |
-|------|------|------|--------|
-| `district_wise_details.csv` | 0.6 KB | Kerala Floods 2018 — district stats | ✅ Ready |
-| `46d6c279-ae09-43a8-8691-7a5386f69e3a.kml` | 5.25 MB | Chennai Floods 2015 — road/location geospatial | ✅ Ready |
-| `ind_pd_2020_1km.tif` | 17.24 MB | India Population Density Raster (2020, 1km grid) | ✅ Ready |
-| `ind_pd_2020_1km_ASCII_XYZ/` | ~225 MB | Same as TIF but CSV format (X=lon, Y=lat, Z=population) | ✅ Ready |
+Load district_wise_details.csv
+Perform feature engineering
+Create these features:
+rainfall_excess
+landslide_risk
+camp_ratio
+Calculate the target variables:
+food_packets_needed
+water_liters_needed
+medical_kits_needed
+Train a RandomForestRegressor model using Scikit-learn
+Save the trained model as:
+ml_engine/models/saved/demand_model.pkl
+Target calculation
 
----
+Food:
 
-## 🎯 Task 1: ML Engine — Dataset Integration
+food_packets_needed = camps × 3 meals × 3 days
 
-### What will be done:
-1. **`ml_engine/scripts/train_demand_model.py`** — NEW file
-   - `district_wise_details.csv` load చేస్తుంది
-   - Feature engineering: rainfall_excess, landslide_risk, camp_ratio columns create చేస్తుంది
-   - **Target variables** calculate చేస్తుంది:
-     - `food_packets_needed` (camps x 3 meals x 3 days)
-     - `water_liters_needed` (affected people x 5L/day x 3 days)
-     - `medical_kits_needed` (fatalities ratio based)
-   - **Scikit-learn RandomForestRegressor** తో train చేస్తుంది
-   - Model `ml_engine/models/saved/demand_model.pkl` లో save చేస్తుంది
+Water:
 
-2. **`ml_engine/data/processed/kerala_processed.csv`** — AUTO-GENERATED
-   - Raw CSV లో feature engineering apply చేసిన processed data
+water_liters_needed = affected_people × 5 liters/day × 3 days
 
-3. **`ml_engine/scripts/population_loader.py`** — NEW file
-   - `ind_pd_2020_1km_ASCII_XYZ.csv` నుండి
-   - ఒక zone (lat, lon, radius) కి population density lookup చేస్తుంది
-   - Backend API call చేసినప్పుడు zone population automatically fill అవుతుంది
+Medical kits:
 
-4. **`ml_engine/scripts/geospatial_loader.py`** — NEW file
-   - `46d6c279-....kml` (Chennai 2015) parse చేస్తుంది
-   - Flooded road segments extract చేస్తుంది
-   - DisasterZone seed data గా DB లో load చేస్తుంది
+Calculated based on the fatalities/affected population ratio.
 
----
+2. ml_engine/data/processed/kerala_processed.csv — AUTO-GENERATED
 
-## 🎯 Task 2: Backend API — Dataset Connect
+The training script will take the raw Kerala dataset and apply feature engineering.
 
-### What will be done:
-1. **`backend/app/services/demand_predictor.py`** — NEW file
-   - Trained ML model (`demand_model.pkl`) load చేస్తుంది
-   - Zone data (rainfall, population, landslides) input గా తీసుకుని
-   - **Predicted demand** (food, water, medical kits) return చేస్తుంది
+The processed dataset will automatically be saved here:
 
-2. **`backend/app/api/routes/zones.py`** — MODIFY existing file
-   - `GET /api/zones/{id}/demand` — NEW endpoint add చేస్తుంది
-   - Zone details తీసుకుని ML predictor call చేసి demand estimates return చేస్తుంది
+ml_engine/data/processed/kerala_processed.csv
+3. ml_engine/scripts/population_loader.py — NEW
 
-3. **`backend/app/services/zone_classifier.py`** — MODIFY existing file
-   - Population density lookup (TIF data) integrate చేసి `population_total` auto-fill అవుతుంది
+This script will work with the population dataset:
 
-4. **`database/seeds/seed_disaster_zones.py`** — NEW file
-   - Kerala 2018 + Chennai 2015 data ని DB లో seed చేస్తుంది
-   - Demo/testing కోసం realistic zones with coordinates
+ind_pd_2020_1km_ASCII_XYZ/
 
----
+It will:
 
-## 📊 Data Flow (After Integration)
+Read longitude
+Read latitude
+Read population density
+Find population around a given zone
+Accept zone coordinates such as:
+latitude
+longitude
+radius
 
-```
-DATASETS/district_wise_details.csv
-        |
-        v
-ml_engine/scripts/train_demand_model.py  <--- Feature Engineering
-        |
-        v
-ml_engine/models/saved/demand_model.pkl  <--- Trained Model (RandomForest)
-        |
-        v
-backend/app/services/demand_predictor.py <--- Load & Predict
-        |
-        v
-GET /api/zones/{id}/demand               <--- New API Endpoint
-        |
-        v
-Frontend Dashboard                       <--- Show resource recommendations
+This allows the system to automatically obtain population information for a disaster zone.
 
+4. ml_engine/scripts/geospatial_loader.py — NEW
 
-DATASETS/ind_pd_2020_1km_ASCII_XYZ.csv
-        |
-        v
-ml_engine/scripts/population_loader.py  <--- Zone population lookup
-        |
-        v
-backend/app/services/zone_classifier.py <--- Auto-fill population_total
+This script will process:
 
+46d6c279-ae09-43a8-8691-7a5386f69e3a.kml
 
-DATASETS/46d6c279-....kml (Chennai 2015)
-        |
-        v
-ml_engine/scripts/geospatial_loader.py  <--- Parse flood zones
-        |
-        v
-database/seeds/seed_disaster_zones.py   <--- Seed DB with real zones
-        |
-        v
-GET /api/zones/                         <--- Available for frontend map
-```
+It will:
 
----
+Read the Chennai Floods 2015 KML file
+Parse the geographical information
+Extract flooded road segments/locations
+Convert the information into usable disaster-zone data
+Prepare seed data for the database
+🎯 Task 2: Backend API — Dataset Connection
+1. backend/app/services/demand_predictor.py — NEW
 
-## 📋 Files To Be Created/Modified
+This service will:
 
-### NEW Files:
-| File | Purpose |
-|------|---------|
-| `ml_engine/scripts/train_demand_model.py` | Kerala CSV load + RF model train |
-| `ml_engine/scripts/population_loader.py` | TIF/CSV population lookup |
-| `ml_engine/scripts/geospatial_loader.py` | KML parse + zone extract |
-| `ml_engine/data/processed/kerala_processed.csv` | Auto-generated processed data |
-| `ml_engine/models/saved/demand_model.pkl` | Auto-generated trained model |
-| `backend/app/services/demand_predictor.py` | ML model inference service |
-| `database/seeds/seed_disaster_zones.py` | Real zone seeder |
+Load the trained demand_model.pkl
+Receive zone information such as:
+rainfall
+population
+landslide risk
+other required features
+Send those values to the ML model
+Return predicted resource demand:
+Food
+Water
+Medical Kits
+2. backend/app/api/routes/zones.py — MODIFY
 
-### MODIFIED Files:
-| File | Change |
-|------|--------|
-| `backend/app/api/routes/zones.py` | Add `GET /api/zones/{id}/demand` endpoint |
-| `backend/app/services/zone_classifier.py` | Add population density auto-fill |
+The existing zones router will be updated with:
 
----
+GET /api/zones/{id}/demand
 
-## ✅ Execution Order
+This endpoint will:
 
-```
-Step 1 → train_demand_model.py      (Kerala CSV load, feature eng, RF train, save .pkl)
-Step 2 → geospatial_loader.py       (Chennai KML parse, flood zones extract)
-Step 3 → seed_disaster_zones.py     (Seed DB with Kerala + Chennai zones)
-Step 4 → demand_predictor.py        (Backend service: load .pkl, predict)
-Step 5 → zones.py (modify)          (Add /api/zones/{id}/demand endpoint)
-Step 6 → Test API                   (curl /api/zones/1/demand → food/water/medical)
-```
+Get the zone details.
+Send the data to demand_predictor.py.
+Run the trained ML model.
+Return the predicted resource requirements.
 
----
+Example response:
 
-*Created: 2026-07-30 | Project: AI Disaster Response Management System*
+Food packets: 1200
+Water: 4500 liters
+Medical kits: 85
+3. backend/app/services/zone_classifier.py — MODIFY
+
+The zone classifier will be connected to the population dataset.
+
+Instead of manually entering population, the system can automatically calculate/fill:
+
+population_total
+
+using the population density data.
+
+4. database/seeds/seed_disaster_zones.py — NEW
+
+This script will insert realistic disaster zones into the database.
+
+It will use data from:
+
+Kerala Floods 2018
+Chennai Floods 2015
+
+The seeded zones will contain information such as:
+
+Zone
+Location
+Latitude
+Longitude
+Disaster type
+Risk level
+Population
+Affected area
+
+This will provide realistic data for development, testing, and frontend demonstration.
+
+📊 Complete Data Flow
+ML Demand Prediction
+district_wise_details.csv
+        ↓
+train_demand_model.py
+        ↓
+Feature Engineering
+        ↓
+RandomForestRegressor
+        ↓
+demand_model.pkl
+        ↓
+demand_predictor.py
+        ↓
+GET /api/zones/{id}/demand
+        ↓
+Frontend Dashboard
+        ↓
+Resource Recommendations
+Population Integration
+ind_pd_2020_1km_ASCII_XYZ
+        ↓
+population_loader.py
+        ↓
+Population Density Lookup
+        ↓
+zone_classifier.py
+        ↓
+population_total
+        ↓
+Disaster Zone
+Geospatial Integration
+Chennai Floods 2015 KML
+        ↓
+geospatial_loader.py
+        ↓
+Flooded Roads / Locations
+        ↓
+seed_disaster_zones.py
+        ↓
+Database
+        ↓
+GET /api/zones/
+        ↓
+Frontend Live Disaster Map
+📋 Files To Be Created
+File	Purpose
+ml_engine/scripts/train_demand_model.py	Train Random Forest demand model
+ml_engine/scripts/population_loader.py	Population density lookup
+ml_engine/scripts/geospatial_loader.py	Parse Chennai KML data
+ml_engine/data/processed/kerala_processed.csv	Processed Kerala dataset
+ml_engine/models/saved/demand_model.pkl	Trained ML model
+backend/app/services/demand_predictor.py	ML prediction service
+database/seeds/seed_disaster_zones.py	Seed disaster zones
+📋 Existing Files To Modify
+File	Change
+backend/app/api/routes/zones.py	Add /api/zones/{id}/demand
+backend/app/services/zone_classifier.py	Integrate population lookup
+✅ Execution Order
+Step 1
+
+Create and run:
+
+train_demand_model.py
+
+→ Load Kerala dataset
+→ Feature engineering
+→ Train Random Forest
+→ Save demand_model.pkl
+
+Step 2
+
+Create:
+
+geospatial_loader.py
+
+→ Read Chennai KML
+→ Extract flood-related geographical data
+
+Step 3
+
+Create:
+
+seed_disaster_zones.py
+
+→ Insert Kerala + Chennai zones into the database
+
+Step 4
+
+Create:
+
+demand_predictor.py
+
+→ Load trained ML model
+→ Generate resource-demand predictions
+
+Step 5
+
+Modify:
+
+zones.py
+
+→ Add:
+
+GET /api/zones/{id}/demand
+Step 6
+
+Test the API.
+
+For example:
+
+GET /api/zones/1/demand
+
+Expected output:
+
+Food packets
+Water liters
+Medical kits
+
+This integration will connect the real datasets → ML model → backend APIs → frontend dashboard, instead of keeping the dashboard data completely static.
