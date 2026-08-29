@@ -49,4 +49,13 @@ class ZoneResponse(ZoneBase):
     created_at: datetime
     updated_at: datetime
 
+    # Derived response-risk information.
+    # These fields are calculated at runtime and are NOT
+    # stored back into the disaster_zones table.
+    effective_severity: Optional[str] = None
+    effective_risk_score: Optional[int] = None
+    fulfillment_percent: Optional[int] = None
+    unmet_demand: Optional[dict] = None
+    response_recalculated: bool = False
+
     model_config = ConfigDict(from_attributes=True)

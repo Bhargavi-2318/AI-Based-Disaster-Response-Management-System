@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models import DisasterZone
 from app.services.population_service import estimate_population
+from app.services.demand_predictor import predict_demand
 
 
 geolocator = Nominatim(
@@ -12,18 +13,33 @@ geolocator = Nominatim(
 )
 
 
-def move_coordinate(latitude, longitude, north_km, east_km):
-    new_lat = latitude + (north_km / 111.0)
+def move_coordinate(
+    latitude,
+    longitude,
+    north_km,
+    east_km,
+):
+    new_lat = latitude + (
+        north_km / 111.0
+    )
 
     new_lon = longitude + (
-        east_km /
-        (111.0 * math.cos(math.radians(latitude)))
+        east_km
+        / (
+            111.0
+            * math.cos(
+                math.radians(latitude)
+            )
+        )
     )
 
     return new_lat, new_lon
 
 
-def get_location_details(latitude: float, longitude: float):
+def get_location_details(
+    latitude: float,
+    longitude: float,
+):
     try:
         location = geolocator.reverse(
             (latitude, longitude),
@@ -32,9 +48,15 @@ def get_location_details(latitude: float, longitude: float):
         )
 
         if location and location.raw:
-            address = location.raw.get("address", {})
+            address = location.raw.get(
+                "address",
+                {},
+            )
 
-            state = address.get("state", "Unknown")
+            state = address.get(
+                "state",
+                "Unknown",
+            )
 
             district = (
                 address.get("state_district")
@@ -47,12 +69,18 @@ def get_location_details(latitude: float, longitude: float):
             return state, district
 
     except Exception as e:
-        print("Geocoding Error:", e)
+        print(
+            "Geocoding Error:",
+            e,
+        )
 
     return "Unknown", "Unknown"
 
 
-def create_zone(db: Session, zone_data):
+def create_zone(
+    db: Session,
+    zone_data,
+):
     zone = DisasterZone(
         name=zone_data.name,
         state=zone_data.state,
@@ -63,11 +91,19 @@ def create_zone(db: Session, zone_data):
         disaster_type=zone_data.disaster_type,
         severity=zone_data.severity,
         severity_score=zone_data.severity_score,
-        population_affected=zone_data.population_affected,
-        population_total=zone_data.population_total,
-        vulnerability_index=zone_data.vulnerability_index,
+        population_affected=(
+            zone_data.population_affected
+        ),
+        population_total=(
+            zone_data.population_total
+        ),
+        vulnerability_index=(
+            zone_data.vulnerability_index
+        ),
         source=zone_data.source,
-        source_event_id=zone_data.source_event_id,
+        source_event_id=(
+            zone_data.source_event_id
+        ),
         description=zone_data.description,
         is_active=zone_data.is_active,
         event_start=zone_data.event_start,
@@ -80,10 +116,15 @@ def create_zone(db: Session, zone_data):
     return zone
 
 
-def get_zone(db: Session, zone_id: int):
+def get_zone(
+    db: Session,
+    zone_id: int,
+):
     return (
         db.query(DisasterZone)
-        .filter(DisasterZone.id == zone_id)
+        .filter(
+            DisasterZone.id == zone_id
+        )
         .first()
     )
 
@@ -96,22 +137,36 @@ def get_all_zones(
 
     if severity:
         query = query.filter(
-            DisasterZone.severity == severity
+            DisasterZone.severity
+            == severity
         )
 
     return query.all()
 
 
-def update_zone(db: Session, zone_id: int, zone_data):
-    zone = get_zone(db, zone_id)
+def update_zone(
+    db: Session,
+    zone_id: int,
+    zone_data,
+):
+    zone = get_zone(
+        db,
+        zone_id,
+    )
 
     if not zone:
         return None
 
-    data = zone_data.model_dump(exclude_unset=True)
+    data = zone_data.model_dump(
+        exclude_unset=True
+    )
 
     for key, value in data.items():
-        setattr(zone, key, value)
+        setattr(
+            zone,
+            key,
+            value,
+        )
 
     db.commit()
     db.refresh(zone)
@@ -119,8 +174,14 @@ def update_zone(db: Session, zone_id: int, zone_data):
     return zone
 
 
-def deactivate_zone(db: Session, zone_id: int):
-    zone = get_zone(db, zone_id)
+def deactivate_zone(
+    db: Session,
+    zone_id: int,
+):
+    zone = get_zone(
+        db,
+        zone_id,
+    )
 
     if not zone:
         return None
@@ -133,8 +194,13 @@ def deactivate_zone(db: Session, zone_id: int):
     return zone
 
 
-def get_zones_summary(db: Session):
-    zones = db.query(DisasterZone).all()
+def get_zones_summary(
+    db: Session,
+):
+    zones = (
+        db.query(DisasterZone)
+        .all()
+    )
 
     severity_breakdown = {
         "critical": 0,
@@ -146,60 +212,151 @@ def get_zones_summary(db: Session):
     total_affected = 0
 
     for zone in zones:
-        severity = str(zone.severity).lower()
+        severity = str(
+            zone.severity
+        ).lower()
 
         if severity in severity_breakdown:
-            severity_breakdown[severity] += 1
+            severity_breakdown[
+                severity
+            ] += 1
 
-        total_affected += zone.population_affected or 0
+        total_affected += (
+            zone.population_affected
+            or 0
+        )
 
     return {
         "total_zones": len(zones),
-        "severity_breakdown": severity_breakdown,
-        "total_affected": total_affected,
+        "severity_breakdown": (
+            severity_breakdown
+        ),
+        "total_affected": (
+            total_affected
+        ),
     }
 
 
 def predict_zone_demand(zone):
-    affected = zone.population_affected or 0
+    """
+    Generate AI-based resource demand
+    for a disaster zone.
 
-    food_packets = max(
-        1,
-        int(affected * 3),
-    )
+    The complete output from the existing
+    AI prediction system is preserved.
 
-    water_liters = max(
-        1,
-        int(affected * 5),
-    )
+    This includes:
 
-    medical_kits = max(
-        1,
-        int(affected * 0.10),
-    )
+    - food_packets
+    - water_liters
+    - medical_kits
+    - shelter_capacity
+    - rescue_vehicles
+    - personnel_needed
+    - confidence
+    - prediction_range_95
+    - method
+    - model_version
+    """
 
-    shelter_capacity = max(
-        1,
-        int(affected * 0.80),
-    )
-
-    rescue_vehicles = max(
-        1,
-        math.ceil(affected / 1000),
-    )
-
-    personnel_needed = max(
-        1,
-        math.ceil(affected / 100),
-    )
+    demand = predict_demand(zone)
 
     return {
-        "food_packets": food_packets,
-        "water_liters": water_liters,
-        "medical_kits": medical_kits,
-        "shelter_capacity": shelter_capacity,
-        "rescue_vehicles": rescue_vehicles,
-        "personnel_needed": personnel_needed,
+        # ----------------------------------------------------
+        # Core resource demand
+        # ----------------------------------------------------
+
+        "food_packets": int(
+            demand.get(
+                "food_packets",
+                0,
+            )
+        ),
+
+        "water_liters": int(
+            demand.get(
+                "water_liters",
+                0,
+            )
+        ),
+
+        "medical_kits": int(
+            demand.get(
+                "medical_kits",
+                0,
+            )
+        ),
+
+        "shelter_capacity": int(
+            demand.get(
+                "shelter_capacity",
+                0,
+            )
+        ),
+
+        "rescue_vehicles": int(
+            demand.get(
+                "rescue_vehicles",
+                0,
+            )
+        ),
+
+        "personnel_needed": int(
+            demand.get(
+                "personnel_needed",
+                0,
+            )
+        ),
+
+        # ----------------------------------------------------
+        # ML confidence
+        # ----------------------------------------------------
+
+        "confidence": float(
+            demand.get(
+                "confidence",
+                0.0,
+            )
+        ),
+
+        # ----------------------------------------------------
+        # Dynamic 95% prediction range
+        # ----------------------------------------------------
+
+        "prediction_range_95": (
+            demand.get(
+                "prediction_range_95",
+                {},
+            )
+        ),
+
+        # ----------------------------------------------------
+        # ML metadata
+        # ----------------------------------------------------
+
+        "method": demand.get(
+            "method",
+            "unknown",
+        ),
+
+        "model_version": demand.get(
+            "model_version",
+            "1.0",
+        ),
+
+        # ----------------------------------------------------
+        # Preserve input features and warnings
+        # ----------------------------------------------------
+
+        "input_features": demand.get(
+            "input_features",
+            {},
+        ),
+
+        "warnings": demand.get(
+            "warnings",
+            [],
+        ),
     }
 
 
@@ -212,7 +369,8 @@ def generate_zones(
     existing = (
         db.query(DisasterZone)
         .filter(
-            DisasterZone.source_event_id == str(disaster_id)
+            DisasterZone.source_event_id
+            == str(disaster_id)
         )
         .all()
     )
@@ -223,20 +381,70 @@ def generate_zones(
     spacing = 5.0
 
     zone_layout = [
-        ("Zone 1", "High", spacing, -spacing),
-        ("Zone 2", "High", spacing, 0),
-        ("Zone 3", "Medium", spacing, spacing),
-        ("Zone 4", "Medium", 0, -spacing),
-        ("Zone 5", "High", 0, 0),
-        ("Zone 6", "Medium", 0, spacing),
-        ("Zone 7", "Low", -spacing, -spacing),
-        ("Zone 8", "Low", -spacing, 0),
-        ("Zone 9", "Low", -spacing, spacing),
+        (
+            "Zone 1",
+            "High",
+            spacing,
+            -spacing,
+        ),
+        (
+            "Zone 2",
+            "High",
+            spacing,
+            0,
+        ),
+        (
+            "Zone 3",
+            "Medium",
+            spacing,
+            spacing,
+        ),
+        (
+            "Zone 4",
+            "Medium",
+            0,
+            -spacing,
+        ),
+        (
+            "Zone 5",
+            "High",
+            0,
+            0,
+        ),
+        (
+            "Zone 6",
+            "Medium",
+            0,
+            spacing,
+        ),
+        (
+            "Zone 7",
+            "Low",
+            -spacing,
+            -spacing,
+        ),
+        (
+            "Zone 8",
+            "Low",
+            -spacing,
+            0,
+        ),
+        (
+            "Zone 9",
+            "Low",
+            -spacing,
+            spacing,
+        ),
     ]
 
     zones = []
 
-    for name, severity, north, east in zone_layout:
+    for (
+        name,
+        severity,
+        north,
+        east,
+    ) in zone_layout:
 
         lat, lon = move_coordinate(
             latitude,
@@ -272,12 +480,15 @@ def generate_zones(
         )
 
         affected_population = int(
-            total_population * affected_ratio
+            total_population
+            * affected_ratio
         )
 
-        state, district = get_location_details(
-            lat,
-            lon,
+        state, district = (
+            get_location_details(
+                lat,
+                lon,
+            )
         )
 
         zone = DisasterZone(
@@ -290,12 +501,21 @@ def generate_zones(
             disaster_type="flood",
             severity=severity.lower(),
             severity_score=severity_score,
-            population_total=total_population,
-            population_affected=affected_population,
+            population_total=(
+                total_population
+            ),
+            population_affected=(
+                affected_population
+            ),
             vulnerability_index=0.5,
             source="manual",
-            source_event_id=str(disaster_id),
-            description=f"Generated zone for disaster {disaster_id}",
+            source_event_id=str(
+                disaster_id
+            ),
+            description=(
+                f"Generated zone for "
+                f"disaster {disaster_id}"
+            ),
             is_active=1,
         )
 

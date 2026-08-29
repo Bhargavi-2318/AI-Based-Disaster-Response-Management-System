@@ -1,7 +1,42 @@
+import { useNavigate } from "react-router-dom";
+
 import Sidebar from "../components/Dashboard/Sidebar";
 import Navbar from "../components/Layout/Navbar";
 
+
 function MainLayout({ children }) {
+  const navigate = useNavigate();
+
+
+  /* =========================================================
+     LOGOUT
+     ========================================================= */
+
+  const handleLogout = () => {
+
+    /* Clear local authentication */
+    localStorage.removeItem("disasterAI_loggedIn");
+    localStorage.removeItem("disasterAI_user");
+
+    /* Clear session authentication */
+    sessionStorage.removeItem("disasterAI_loggedIn");
+    sessionStorage.removeItem("disasterAI_user");
+    sessionStorage.removeItem("disasterAI_loginSession");
+    sessionStorage.removeItem("disasterAI_remember");
+
+    /* Show intro after logout */
+    sessionStorage.setItem(
+      "disasterAI_show_intro",
+      "true"
+    );
+
+    /* Go to login */
+    navigate("/login", {
+      replace: true,
+    });
+  };
+
+
   return (
     <div
       style={{
@@ -10,6 +45,7 @@ function MainLayout({ children }) {
         background: "#080d18",
       }}
     >
+
       <Sidebar />
 
       <div
@@ -21,7 +57,8 @@ function MainLayout({ children }) {
           background: "#080d18",
         }}
       >
-        <Navbar />
+
+        <Navbar onLogout={handleLogout} />
 
         <main
           style={{
@@ -33,7 +70,9 @@ function MainLayout({ children }) {
         >
           {children}
         </main>
+
       </div>
+
     </div>
   );
 }

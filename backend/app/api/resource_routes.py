@@ -35,10 +35,16 @@ def create(
     resource: ResourceCreate,
     db: Session = Depends(get_db),
 ):
-    return create_resource(
-        db,
-        resource,
-    )
+    try:
+        return create_resource(
+            db,
+            resource,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
 
 
 @router.get(
@@ -86,7 +92,10 @@ def resource_summary(
 @router.get(
     "/alerts",
     summary="Get resource alerts",
-    description="Get resources whose available quantity is below the critical threshold.",
+    description=(
+        "Get resources whose available quantity "
+        "is below the critical threshold."
+    ),
 )
 def resource_alerts(
     db: Session = Depends(get_db),
@@ -110,9 +119,15 @@ def resource_alerts(
                     "id": resource.id,
                     "name": resource.name,
                     "category": resource.category,
-                    "quantity_available": resource.quantity_available,
-                    "quantity_total": resource.quantity_total,
-                    "critical_threshold": resource.critical_threshold,
+                    "quantity_available": (
+                        resource.quantity_available
+                    ),
+                    "quantity_total": (
+                        resource.quantity_total
+                    ),
+                    "critical_threshold": (
+                        resource.critical_threshold
+                    ),
                 }
             )
 
@@ -157,11 +172,17 @@ def update(
     resource: ResourceUpdate,
     db: Session = Depends(get_db),
 ):
-    updated = update_resource(
-        db,
-        resource_id,
-        resource,
-    )
+    try:
+        updated = update_resource(
+            db,
+            resource_id,
+            resource,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
 
     if updated is None:
         raise HTTPException(

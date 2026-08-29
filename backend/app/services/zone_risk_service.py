@@ -5,7 +5,11 @@ def calculate_zone_risk(zone: DisasterZone):
 
     population = zone.population_affected
 
-    if zone.severity == "High":
+    severity = str(
+        zone.severity or ""
+    ).strip().lower()
+
+    if severity == "high":
 
         if population >= 7000000:
             risk_level = "Critical"
@@ -19,7 +23,7 @@ def calculate_zone_risk(zone: DisasterZone):
             risk_level = "Medium"
             risk_score = 70
 
-    elif zone.severity == "Medium":
+    elif severity == "medium":
 
         if population >= 4000000:
             risk_level = "High"
@@ -28,6 +32,11 @@ def calculate_zone_risk(zone: DisasterZone):
         else:
             risk_level = "Medium"
             risk_score = 60
+
+    elif severity == "critical":
+
+        risk_level = "Critical"
+        risk_score = 95
 
     else:
 
@@ -44,5 +53,5 @@ def calculate_zone_risk(zone: DisasterZone):
         "severity": zone.severity,
         "population": population,
         "risk_level": risk_level,
-        "risk_score": risk_score
+        "risk_score": risk_score,
     }

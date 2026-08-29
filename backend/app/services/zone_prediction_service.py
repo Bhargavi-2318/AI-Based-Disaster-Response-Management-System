@@ -4,6 +4,7 @@ import joblib
 
 from app.database import SessionLocal
 from app.models.zone import DisasterZone
+from app.models.resource_demand import ResourceDemand
 from app.services.population_service import get_population_at_point
 from app.services.vulnerability_service import apply_vulnerability_adjustment
 from app.ai.risk import calculate_risk_score, classify_risk
@@ -122,6 +123,36 @@ def predict_zone_resources(zone_id: int):
             return {
                 "error": "Zone not found"
             }
+
+        # Reuse the existing Milestone 2 demand record for
+        # operational resources that are not produced by the
+        # four-output ML model: personnel and rescue vehicles.
+        resource_demand = (
+            db.query(ResourceDemand)
+            .filter(
+                ResourceDemand.zone_id == zone_id
+            )
+            .order_by(
+                ResourceDemand.created_at.desc()
+            )
+            .first()
+        )
+
+        stored_personnel_needed = int(
+            getattr(
+                resource_demand,
+                "personnel_needed",
+                0,
+            ) or 0
+        )
+
+        stored_rescue_vehicles = int(
+            getattr(
+                resource_demand,
+                "rescue_vehicles",
+                0,
+            ) or 0
+        )
 
         disaster_type = str(
             zone.disaster_type
@@ -309,6 +340,11 @@ def predict_zone_resources(zone_id: int):
                     ],
                 )
             ),
+
+            # Existing ResourceDemand values are preserved and
+            # passed into the optimizer without modification.
+            "transport_needed": stored_rescue_vehicles,
+            "personnel_needed": stored_personnel_needed,
         }
 
         base_total = (
@@ -406,6 +442,14 @@ def predict_zone_resources(zone_id: int):
             ],
             "shelter": adjusted_demand[
                 "shelter_needed"
+            ],
+
+            "rescue_vehicles": adjusted_demand[
+                "transport_needed"
+            ],
+
+            "personnel_needed": adjusted_demand[
+                "personnel_needed"
             ],
 
             "confidence_level": 0.95,

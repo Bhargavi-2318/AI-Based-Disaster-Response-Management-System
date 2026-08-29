@@ -2265,28 +2265,6 @@ body.light-theme .recent-alert-content>span:last-child {
 }
 
 /* =========================================================
-   IMPORTANT — STOP GRID HEIGHT STRETCH
-   ========================================================= */
-
-.dashboard-grid.operations-grid>.team-deployment-modern,
-.dashboard-grid.operations-grid>.resource-panel {
-  align-self: start !important;
-}
-
-.dashboard-grid.operations-grid>.team-deployment-modern {
-  height: fit-content !important;
-  min-height: 0 !important;
-  max-height: fit-content !important;
-
-  grid-row: auto !important;
-}
-
-.team-deployment-modern>* {
-  height: auto !important;
-  min-height: 0 !important;
-}
-
-/* =========================================================
    DESKTOP
    ========================================================= */
 
@@ -5821,77 +5799,6 @@ body.light-theme .dashboard-page .scenario-analysis-metric strong {
 
 
 /* =========================================================
-   TEAM DEPLOYMENT — DESKTOP HEIGHT ALIGNMENT
-   IMPORTANT:
-   Resource Utilization and Team Deployment are siblings
-   inside operations-grid.
-
-   The GRID ROW determines their common height.
-   ========================================================= */
-
-@media (min-width: 1101px) {
-
-  .dashboard-page .dashboard-grid.operations-grid {
-    align-items: stretch !important;
-
-    /*
-      Let CSS Grid calculate the row height naturally
-      from the tallest sibling.
-    */
-    grid-auto-rows: auto !important;
-  }
-
-
-  /*
-    Both cards participate in the same grid row.
-  */
-  .dashboard-page .dashboard-grid.operations-grid>.resource-panel,
-
-  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
-
-    align-self: stretch !important;
-
-    justify-self: stretch !important;
-
-    min-width: 0 !important;
-
-    box-sizing: border-box !important;
-  }
-
-
-  /*
-    IMPORTANT:
-    Do NOT use height: fit-content here.
-    Do NOT use height: 100%.
-    Grid stretching handles the height.
-  */
-  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
-
-    height: auto !important;
-
-    min-height: 0 !important;
-
-    max-height: none !important;
-
-    margin: 0 !important;
-  }
-
-
-  /*
-    Keep Team Deployment content compact internally.
-    The OUTER card stretches, but inner content does not.
-  */
-  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview,
-
-  .dashboard-page .team-panel.team-deployment-modern .team-deployment-summary {
-
-    flex-shrink: 0 !important;
-  }
-
-}
-
-
-/* =========================================================
    TABLET
    ========================================================= */
 
@@ -6205,4 +6112,1412 @@ body.light-theme .dashboard-page .team-summary-card small {
     max-height: none !important;
   }
 
+}
+
+/* =========================================================
+   INDIA RISK OVERVIEW — FINAL 3-CARD ROW FIX
+   UI ONLY — no data/functionality changes
+   ========================================================= */
+
+.dashboard-page .ai-panel .risk-summary {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+
+.dashboard-page .ai-panel .risk-summary .risk-item {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+/* IMPORTANT:
+   The old rule forced the Low Risk card into a new row.
+   Keep all three cards in the same row on desktop. */
+.dashboard-page .ai-panel .risk-summary .risk-item:last-child {
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+@media (max-width: 700px) {
+  .dashboard-page .ai-panel .risk-summary {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* =========================================================
+   FINAL — AI PANEL FULL-HEIGHT + READABLE DESKTOP UI
+   UI ONLY — no data/functionality changes.
+   ========================================================= */
+@media (min-width: 901px) {
+  .dashboard-page .dashboard-map-grid {
+    align-items: stretch !important;
+    grid-auto-rows: auto !important;
+  }
+
+  .dashboard-page .dashboard-map-grid>.map-preview,
+  .dashboard-page .dashboard-map-grid>.ai-panel {
+    align-self: stretch !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-page .dashboard-map-grid>.ai-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-self: stretch !important;
+  }
+
+  .dashboard-page .ai-panel .panel-header {
+    margin-bottom: 12px !important;
+  }
+
+  .dashboard-page .ai-panel .panel-header .panel-label {
+    font-size: 11px !important;
+    letter-spacing: 1.15px !important;
+  }
+
+  .dashboard-page .ai-panel .panel-header h2 {
+    font-size: 24px !important;
+    line-height: 1.08 !important;
+    font-weight: 900 !important;
+  }
+
+  .dashboard-page .ai-panel .risk-summary {
+    gap: 9px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .dashboard-page .ai-panel .risk-item {
+    min-height: 58px !important;
+    padding: 10px 12px !important;
+  }
+
+  .dashboard-page .ai-panel .risk-item strong {
+    font-size: 17px !important;
+    line-height: 1 !important;
+  }
+
+  .dashboard-page .ai-panel .risk-item>div>span {
+    margin-top: 5px !important;
+    font-size: 9px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-risk-intelligence {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 14px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-risk-intelligence-header h3 {
+    font-size: 17px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-section-kicker {
+    font-size: 10px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-operational-impact {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-operational-impact-header span,
+  .dashboard-page .ai-panel .ai-response-priority-row>span {
+    font-size: 10px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-operational-impact-header strong {
+    font-size: 17px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-operational-impact-card {
+    min-height: 78px !important;
+    padding: 14px 16px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-operational-impact-card span {
+    font-size: 10px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-operational-impact-card strong {
+    font-size: 24px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-operational-impact-grid {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-response-priority-row {
+    margin-top: auto !important;
+    padding-top: 12px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-response-priority-row>div b {
+    font-size: 11px !important;
+    padding: 10px 13px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-recommendation {
+    flex: 0 0 auto !important;
+    margin-top: 12px !important;
+    padding: 14px 16px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-recommendation span {
+    font-size: 10px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-recommendation p {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard-page .dashboard-map-grid {
+    align-items: stretch !important;
+  }
+
+  .dashboard-page .dashboard-map-grid>.ai-panel {
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+  }
+}
+
+/* =========================================================
+   KEY IMPACT AREAS — EMPTY SPACE FILL
+   UI ONLY — no data/functionality changes.
+   ========================================================= */
+
+.dashboard-page .ai-panel .ai-key-impact-areas {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-title {
+  display: block !important;
+  flex: 0 0 auto !important;
+  color: #7c3aed !important;
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 7px !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-item {
+  min-height: 52px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 7px 10px !important;
+  box-sizing: border-box !important;
+  border: 1px solid rgba(148, 163, 184, 0.20) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.70) !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-icon {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 8px !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-content {
+  min-width: 0 !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-content strong {
+  display: block !important;
+  margin: 0 !important;
+  color: #1e293b !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  font-weight: 850 !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-content p {
+  margin: 3px 0 0 !important;
+  color: #64748b !important;
+  font-size: 9px !important;
+  line-height: 1.3 !important;
+}
+
+/* Population */
+.dashboard-page .ai-panel .ai-key-impact-item.population {
+  border-color: rgba(239, 68, 68, 0.16) !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-item.population .ai-key-impact-icon {
+  color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.10) !important;
+}
+
+/* Resources */
+.dashboard-page .ai-panel .ai-key-impact-item.resources {
+  border-color: rgba(249, 115, 22, 0.16) !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-item.resources .ai-key-impact-icon {
+  color: #f97316 !important;
+  background: rgba(249, 115, 22, 0.10) !important;
+}
+
+/* Infrastructure */
+.dashboard-page .ai-panel .ai-key-impact-item.infrastructure {
+  border-color: rgba(34, 197, 94, 0.16) !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-item.infrastructure .ai-key-impact-icon {
+  color: #22c55e !important;
+  background: rgba(34, 197, 94, 0.10) !important;
+}
+
+/* Use the available space for Key Impact Areas instead of
+   pushing RESPONSE FOCUS to the bottom with an empty flex gap. */
+@media (min-width: 901px) {
+  .dashboard-page .ai-panel .ai-key-impact-areas {
+    flex: 1 1 auto !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-list {
+    flex: 1 1 auto !important;
+  }
+
+  .dashboard-page .ai-panel .ai-response-priority-row {
+    margin-top: 0 !important;
+    padding-top: 10px !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+/* =========================================================
+   KEY IMPACT AREAS — DARK THEME
+   ========================================================= */
+
+body:not(.light-theme) .dashboard-page .ai-panel .ai-key-impact-item {
+  border-color: rgba(71, 85, 105, 0.34) !important;
+  background: rgba(15, 23, 42, 0.48) !important;
+}
+
+body:not(.light-theme) .dashboard-page .ai-panel .ai-key-impact-content strong {
+  color: #f8fafc !important;
+}
+
+body:not(.light-theme) .dashboard-page .ai-panel .ai-key-impact-content p {
+  color: #94a3b8 !important;
+}
+
+body:not(.light-theme) .dashboard-page .ai-panel .ai-key-impact-title {
+  color: #a78bfa !important;
+}
+
+/* =========================================================
+   KEY IMPACT AREAS — LIGHT THEME
+   ========================================================= */
+
+body.light-theme .dashboard-page .ai-panel .ai-key-impact-item {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.light-theme .dashboard-page .ai-panel .ai-key-impact-content strong {
+  color: #1e293b !important;
+}
+
+body.light-theme .dashboard-page .ai-panel .ai-key-impact-content p {
+  color: #64748b !important;
+}
+
+body.light-theme .dashboard-page .ai-panel .ai-key-impact-title {
+  color: #7c3aed !important;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .dashboard-page .ai-panel .ai-key-impact-areas {
+    flex: 0 0 auto !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-list {
+    flex: 0 0 auto !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-item {
+    min-height: 54px !important;
+  }
+}
+
+/* =========================================================
+   KEY IMPACT AREAS — FINAL REQUESTED UI UPDATE
+   ========================================================= */
+
+.dashboard-page .ai-panel .ai-key-impact-title {
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  font-weight: 900 !important;
+  letter-spacing: 1.15px !important;
+}
+
+.dashboard-page .ai-panel .ai-key-impact-item.population .ai-key-impact-content strong,
+.dashboard-page .ai-panel .ai-key-impact-item.infrastructure .ai-key-impact-content strong {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  font-weight: 850 !important;
+}
+
+/* =========================================================
+   LIVE COVERAGE — FINAL REQUESTED UI UPDATE
+   Increase readability and use the available vertical space.
+   No data/functionality changes.
+   ========================================================= */
+
+@media (min-width: 901px) {
+  .dashboard-page .map-live-zone-status {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .dashboard-page .map-live-zone-monitoring-summary {
+    flex: 1 1 auto !important;
+    min-height: 150px !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-heading {
+    flex: 0 0 auto !important;
+    margin-bottom: 12px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-heading span {
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.1px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-heading small {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    font-weight: 750 !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stats {
+    flex: 1 1 auto !important;
+    min-height: 92px !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat {
+    min-height: 92px !important;
+    padding: 14px 13px !important;
+    gap: 7px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat strong {
+    font-size: 27px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat span {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    font-weight: 900 !important;
+    letter-spacing: .7px !important;
+  }
+}
+
+/* Preserve the larger readable sizing on smaller screens without
+   forcing the desktop vertical layout. */
+@media (max-width: 900px) {
+  .dashboard-page .map-live-zone-summary-heading span {
+    font-size: 13px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-heading small {
+    font-size: 10.5px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat {
+    min-height: 76px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat strong {
+    font-size: 23px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat span {
+    font-size: 10px !important;
+  }
+}
+
+
+/* =========================================================
+   BOTTOM DASHBOARD SECTION — SPACE UTILIZATION
+   Only expands the existing Top Priority Zones / Recent Alerts
+   content to use the unused vertical space.
+   No data, API, navigation, or JSX changes.
+   ========================================================= */
+
+@media (min-width: 901px) {
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel,
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel {
+    min-height: 448px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Top Priority Zones — use the empty lower area. */
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-list {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-row {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  /* Recent Alerts — use the empty lower area. */
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-list {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-row {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Keep the existing compact responsive layout below desktop. */
+@media (max-width: 900px) {
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel,
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel {
+    min-height: 0 !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-list,
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-list {
+    justify-content: flex-start !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-row,
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-row {
+    flex: 0 0 auto !important;
+  }
+}
+
+
+/* =========================================================
+   FINAL FIX — REMOVE UNUSED VERTICAL SPACE
+   Force the existing rows to share the full card height.
+   ========================================================= */
+
+@media (min-width: 901px) {
+
+  /* Top Priority Zones: 3 rows share the available height. */
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-list {
+    display: grid !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-row {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  /* Recent Alerts: 4 existing rows share the available height. */
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-list {
+    display: grid !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-row {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    align-items: center !important;
+  }
+}
+
+/* =========================================================
+   FINAL DASHBOARD SPACE + WIDTH FIX
+   UI ONLY — preserves all existing data/functionality.
+   ========================================================= */
+
+@media (min-width: 901px) {
+
+  /* Top Priority Zones — rows must always use the full panel width. */
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 448px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-row {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  /* Recent Alerts — same full-width and space-filling treatment. */
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 448px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-row {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Live Coverage — larger readable typography and balanced cards. */
+  .dashboard-page .map-live-zone-summary-heading span {
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+    font-weight: 900 !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-heading small {
+    font-size: 12px !important;
+    font-weight: 800 !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat {
+    min-height: 98px !important;
+    padding: 15px 14px !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat strong {
+    font-size: 29px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+  }
+
+  .dashboard-page .map-live-zone-summary-stat span {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    font-weight: 900 !important;
+    letter-spacing: .75px !important;
+  }
+
+  /* Key Impact Areas — remove descriptions and enlarge requested labels. */
+  .dashboard-page .ai-panel .ai-key-impact-content p {
+    display: none !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-title {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.2px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-item.population .ai-key-impact-content strong,
+  .dashboard-page .ai-panel .ai-key-impact-item.infrastructure .ai-key-impact-content strong {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    font-weight: 850 !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-item {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Mobile/tablet — keep the layout responsive and full width. */
+@media (max-width: 900px) {
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-list,
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-list {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard-page .dashboard-grid.bottom-grid>.priority-panel .priority-row,
+  .dashboard-page .dashboard-grid.bottom-grid>.recent-alerts-panel .recent-alert-row {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-content p {
+    display: none !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-title {
+    font-size: 12px !important;
+  }
+
+  .dashboard-page .ai-panel .ai-key-impact-item.population .ai-key-impact-content strong,
+  .dashboard-page .ai-panel .ai-key-impact-item.infrastructure .ai-key-impact-content strong {
+    font-size: 13px !important;
+  }
+}
+
+/* =========================================================
+   FINAL TEAM DEPLOYMENT HEIGHT FIX
+   UI ONLY — keeps Team Deployment content-height based.
+   Prevents the outer card from stretching to Resource Utilization.
+   ========================================================= */
+
+@media (min-width: 1101px) {
+  .dashboard-page .dashboard-grid.operations-grid {
+    align-items: start !important;
+    grid-auto-rows: auto !important;
+  }
+
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+    align-self: start !important;
+    justify-self: stretch !important;
+
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: fit-content !important;
+
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview,
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-summary {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+/* Keep responsive layouts independent from desktop height behavior. */
+@media (max-width: 1100px) {
+  .dashboard-page .dashboard-grid.operations-grid {
+    align-items: start !important;
+  }
+
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+    align-self: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+}
+
+/* =========================================================
+   FINAL TEAM DEPLOYMENT — REMOVE BOTTOM EMPTY SPACE
+   UI ONLY
+   ========================================================= */
+
+@media (min-width: 1101px) {
+
+  /* Keep the operations section as two independent columns */
+  .dashboard-page .dashboard-grid.operations-grid {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 18px !important;
+  }
+
+  /* Resource Utilization column */
+  .dashboard-page .dashboard-grid.operations-grid>.resource-panel {
+    flex: 1.65 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    align-self: flex-start !important;
+  }
+
+  /* Team Deployment column */
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    align-self: flex-start !important;
+    justify-self: auto !important;
+
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Remove artificial height from Team Deployment internals */
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview,
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-summary,
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-card,
+  .dashboard-page .team-panel.team-deployment-modern .team-status-panel {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  /* Do not stretch inner Team Deployment content */
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview {
+    align-items: start !important;
+  }
+
+  /* Remove bottom spacing that creates the visual empty area */
+  .dashboard-page .team-panel.team-deployment-modern {
+    padding-bottom: 18px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-summary {
+    margin-bottom: 0 !important;
+  }
+}
+
+
+/* =========================================================
+   TABLET / MOBILE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+  .dashboard-page .dashboard-grid.operations-grid {
+    display: grid !important;
+    align-items: start !important;
+  }
+
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+}
+
+/* =========================================================
+   FINAL — TEAM DEPLOYMENT READABILITY + EMPTY-SPACE FILL
+   UI ONLY — preserves all existing data/functionality.
+   Applies to Dark + Light themes.
+   ========================================================= */
+
+/* Keep the Team Deployment panel readable instead of overly compact. */
+.dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+  box-sizing: border-box !important;
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 22px !important;
+}
+
+/* Header */
+.dashboard-page .team-panel.team-deployment-modern .team-deployment-header {
+  gap: 18px !important;
+  margin-bottom: 18px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-deployment-header h2 {
+  font-size: 23px !important;
+  line-height: 1.15 !important;
+  font-weight: 750 !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .section-kicker,
+.dashboard-page .team-panel.team-deployment-modern .team-deployment-header .section-kicker {
+  font-size: 11px !important;
+  letter-spacing: 1.35px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-deployment-header p {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-deployment-action,
+.dashboard-page .team-panel.team-deployment-modern .team-manage-link {
+  font-size: 12px !important;
+  padding: 10px 14px !important;
+}
+
+/* Main overview */
+.dashboard-page .team-panel.team-deployment-modern .team-deployment-overview {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+/* Readiness card */
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-card {
+  padding: 20px !important;
+  border-radius: 15px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-card-label {
+  font-size: 10px !important;
+  letter-spacing: 1.15px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-force-number {
+  margin-top: 7px !important;
+  gap: 7px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-force-number strong {
+  font-size: 42px !important;
+  line-height: 1 !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-force-number span {
+  font-size: 12px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-top p {
+  margin-top: 7px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-ring {
+  width: 84px !important;
+  height: 84px !important;
+  flex-basis: 84px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-ring>div {
+  width: 64px !important;
+  height: 64px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-ring strong {
+  font-size: 18px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-ring span {
+  font-size: 8px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-status {
+  margin-top: 18px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-status span:first-child {
+  font-size: 9px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-status strong {
+  font-size: 14px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-operational-count {
+  font-size: 10px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-readiness-track {
+  height: 8px !important;
+  margin-top: 9px !important;
+}
+
+/* Status panel */
+.dashboard-page .team-panel.team-deployment-modern .team-status-panel {
+  padding: 19px !important;
+  border-radius: 15px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-heading {
+  margin-bottom: 15px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-heading span {
+  font-size: 10px !important;
+  letter-spacing: 1px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-heading strong {
+  font-size: 11px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-stack {
+  gap: 13px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-row {
+  grid-template-columns: 88px minmax(70px, 1fr) 34px !important;
+  gap: 10px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-name {
+  gap: 7px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-name strong {
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-dot {
+  width: 8px !important;
+  height: 8px !important;
+  flex-basis: 8px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-bar {
+  height: 8px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-status-value {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+/* Summary cards — 2 x 2 gives the labels room to be readable. */
+.dashboard-page .team-panel.team-deployment-modern .team-deployment-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-summary-card {
+  min-height: 92px !important;
+  padding: 13px 14px !important;
+  border-radius: 11px !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-summary-card span {
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.9px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-summary-card strong {
+  margin-top: 6px !important;
+  font-size: 24px !important;
+  line-height: 1.05 !important;
+}
+
+.dashboard-page .team-panel.team-deployment-modern .team-summary-card small {
+  margin-top: 5px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+
+/* Light theme keeps the same readable sizing; only colors come from the
+   existing light-theme rules above. */
+body.light-theme .dashboard-page .team-panel.team-deployment-modern .team-summary-card span,
+body.light-theme .dashboard-page .team-panel.team-deployment-modern .team-summary-card small {
+  color: #64748b !important;
+}
+
+body.light-theme .dashboard-page .team-panel.team-deployment-modern .team-summary-card strong {
+  color: #0f172a !important;
+}
+
+/* Responsive safeguards */
+@media (max-width: 1100px) {
+  .dashboard-page .team-panel.team-deployment-modern {
+    align-self: start !important;
+    padding: 20px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-page .team-panel.team-deployment-modern {
+    padding: 16px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-header h2 {
+    font-size: 21px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-force-number strong {
+    font-size: 36px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-status-row {
+    grid-template-columns: 80px minmax(60px, 1fr) 30px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-summary {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-status-row {
+    grid-template-columns: 68px minmax(55px, 1fr) 28px !important;
+    gap: 7px !important;
+  }
+}
+
+
+
+/* =========================================================
+   FINAL — TEAM DEPLOYMENT — RING VISIBILITY + NO EMPTY SPACE
+   UI ONLY — preserves all existing data/functionality.
+   Applies to Dark + Light themes.
+   ========================================================= */
+
+/*
+   1. Do NOT stretch the Team Deployment outer card to the
+      Resource Utilization column height.
+   2. Give the left readiness area enough width so the
+      80% readiness ring is fully visible.
+   3. Keep the existing content readable.
+*/
+
+@media (min-width: 1101px) {
+
+  .dashboard-page .dashboard-grid.operations-grid {
+    align-items: flex-start !important;
+    grid-auto-rows: auto !important;
+  }
+
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+    align-self: flex-start !important;
+    justify-self: auto !important;
+
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: fit-content !important;
+
+    flex: 1 1 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /*
+     Wider readiness column.
+     This prevents the 80% ring from being clipped by
+     the narrow left column.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr) !important;
+    gap: 16px !important;
+    align-items: start !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  /*
+     Keep the force content and readiness ring on one clean row.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top {
+    width: 100% !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-ring {
+    width: 80px !important;
+    height: 80px !important;
+    flex: 0 0 80px !important;
+    margin-right: 0 !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-ring>div {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-ring strong {
+    font-size: 19px !important;
+    line-height: 1 !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-ring span {
+    font-size: 8px !important;
+  }
+
+  /*
+     Make the percentage unmistakable.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-value {
+    font-size: 30px !important;
+    line-height: 1 !important;
+  }
+
+  /*
+     Keep the right status panel content-height based as well.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-status-panel {
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  /*
+     Summary cards remain the bottom of the Team Deployment
+     content, with no artificial bottom stretch.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-summary {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern {
+    padding-bottom: 18px !important;
+  }
+}
+
+/* Tablet/mobile: preserve the existing responsive behavior. */
+@media (max-width: 1100px) {
+
+  .dashboard-page .dashboard-grid.operations-grid>.team-panel.team-deployment-modern {
+    align-self: flex-start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-deployment-overview {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-card {
+    overflow: hidden !important;
+  }
+}
+
+/* Light theme — sizing stays identical; existing light-theme
+   colors remain untouched. */
+body.light-theme .dashboard-page .team-panel.team-deployment-modern .team-readiness-ring strong,
+body.light-theme .dashboard-page .team-panel.team-deployment-modern .team-readiness-value {
+  color: #0f172a !important;
+}
+
+
+/* =========================================================
+   FINAL FIX — 80% RING / ZERO TEXT OVERLAP
+   Team Deployment section only.
+   Existing data/functionality untouched.
+   Dark + Light themes.
+   ========================================================= */
+
+/*
+   The ring was repeatedly overlapping "10 active teams"
+   because .team-readiness-top was forcing the force content
+   and the ring into the same horizontal row.
+
+   Put the force content and ring into a vertical flow.
+   This gives every element its own space and keeps the ring
+   completely inside the Response Force card.
+*/
+
+@media (min-width: 1101px) {
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-card {
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /*
+     Force information gets the full card width.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top>*:first-child {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /*
+     Ring gets its own dedicated row.
+     No absolute positioning, no transform, no overlap.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top .team-readiness-ring {
+    position: static !important;
+    align-self: center !important;
+    flex: 0 0 80px !important;
+    width: 80px !important;
+    height: 80px !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    z-index: 1 !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top .team-readiness-ring>div {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top .team-readiness-ring strong {
+    font-size: 19px !important;
+    line-height: 1 !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top .team-readiness-ring span {
+    font-size: 8px !important;
+    line-height: 1 !important;
+  }
+
+  /*
+     Readiness status starts after the ring, never beside it.
+  */
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-status {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-top: 4px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Smaller screens: same no-overlap vertical behavior. */
+@media (max-width: 1100px) {
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .dashboard-page .team-panel.team-deployment-modern .team-readiness-top .team-readiness-ring {
+    position: static !important;
+    align-self: center !important;
+    margin: 0 auto !important;
+    transform: none !important;
+  }
+}
+
+/* Light theme: keep existing colors; only layout is changed. */
+body.light-theme .dashboard-page .team-panel.team-deployment-modern .team-readiness-top .team-readiness-ring {
+  position: static !important;
 }

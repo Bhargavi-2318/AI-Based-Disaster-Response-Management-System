@@ -1697,6 +1697,145 @@
 
 
 /* =========================================================
+   LIGHT — ZONE INTELLIGENCE PANEL
+========================================================= */
+
+.map-page .zone-intelligence-panel {
+  background: #ffffff !important;
+  border-left-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.map-page .zone-intelligence-panel::-webkit-scrollbar-track {
+  background: #f8fafc !important;
+}
+
+.map-page .zone-intelligence-panel::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+}
+
+/* Intelligence header */
+.map-page .intelligence-eyebrow {
+  color: #2563eb !important;
+}
+
+.map-page .intelligence-header h2 {
+  color: #0f172a !important;
+}
+
+.map-page .intelligence-header p {
+  color: #64748b !important;
+}
+
+.map-page .intelligence-close-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+.map-page .intelligence-close-btn:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* Severity */
+.map-page .intelligence-small-label {
+  color: #64748b !important;
+}
+
+.map-page .severity-score-box span {
+  color: #64748b !important;
+}
+
+.map-page .severity-score-box strong {
+  color: #0f172a !important;
+}
+
+/* Incident information cards */
+.map-page .intelligence-item {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .intelligence-item span {
+  color: #64748b !important;
+}
+
+.map-page .intelligence-item strong {
+  color: #0f172a !important;
+}
+
+/* Population */
+.map-page .population-main>div,
+.map-page .impact-bar-container {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .population-main span {
+  color: #64748b !important;
+}
+
+.map-page .population-main strong {
+  color: #0f172a !important;
+}
+
+.map-page .impact-bar-header span {
+  color: #64748b !important;
+}
+
+.map-page .impact-bar-header strong {
+  color: #0f172a !important;
+}
+
+.map-page .impact-bar {
+  background: #e2e8f0 !important;
+}
+
+/* AI Response Priority */
+.map-page .response-priority {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .priority-indicator {
+  background: #e2e8f0 !important;
+}
+
+.map-page .response-priority p {
+  color: #64748b !important;
+}
+
+/* Coordinates */
+.map-page .coordinates-box>div {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.map-page .coordinates-box span {
+  color: #64748b !important;
+}
+
+.map-page .coordinates-box strong {
+  color: #334155 !important;
+}
+
+/* Close panel button */
+.map-page .close-intelligence-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+.map-page .close-intelligence-btn:hover {
+  background: #eff6ff !important;
+  border-color: #60a5fa !important;
+  color: #1d4ed8 !important;
+}
+
+
+/* =========================================================
    DARK THEME
 ========================================================= */
 

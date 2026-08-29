@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import "./Navbar.css";
 import { getZones } from "../../services/zoneService";
 
 function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isDashboardPage = location.pathname === "/dashboard" || location.pathname === "/";
 
   const [zones, setZones] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -30,11 +32,22 @@ function Navbar() {
     },
   ]);
 
-  const [username, setUsername] = useState(
+  const storedUsername =
     localStorage.getItem("disasterAI_user") ||
-    sessionStorage.getItem("disasterAI_user") ||
-    "Admin"
+    sessionStorage.getItem("disasterAI_user");
+
+  const [username, setUsername] = useState(
+    storedUsername && /^Admin\s*[1-3]$/i.test(storedUsername.trim())
+      ? storedUsername.trim()
+      : "Admin 1"
   );
+
+  useEffect(() => {
+    if (!storedUsername || !/^Admin\s*[1-3]$/i.test(storedUsername.trim())) {
+      localStorage.setItem("disasterAI_user", "Admin 1");
+      sessionStorage.setItem("disasterAI_user", "Admin 1");
+    }
+  }, [storedUsername]);
 
   const [theme, setTheme] = useState(
     localStorage.getItem("adminTheme") || "dark"
@@ -109,26 +122,59 @@ function Navbar() {
     loadZones();
   }, []);
 
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
 
-    document.body.classList.toggle(
+    const resolvedTheme =
+      theme === "system"
+        ? window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark"
+        : theme;
+
+    const themeClasses = [
+      "light",
       "light-theme",
-      theme === "light"
-    );
+      "theme-light",
+      "dark",
+      "dark-theme",
+      "theme-dark",
+    ];
 
-    if (theme === "system") {
-      const prefersLight = window.matchMedia(
-        "(prefers-color-scheme: light)"
-      ).matches;
+    themeClasses.forEach((className) => {
+      html.classList.remove(className);
+      body.classList.remove(className);
+    });
 
-      document.body.classList.toggle(
-        "light-theme",
-        prefersLight
-      );
+    if (resolvedTheme === "light") {
+      html.classList.add("light", "light-theme", "theme-light");
+      body.classList.add("light", "light-theme", "theme-light");
+    } else {
+      html.classList.add("dark", "dark-theme", "theme-dark");
+      body.classList.add("dark", "dark-theme", "theme-dark");
     }
 
+    html.setAttribute("data-theme", resolvedTheme);
+    body.setAttribute("data-theme", resolvedTheme);
+
+    html.style.colorScheme = resolvedTheme;
+
     localStorage.setItem("adminTheme", theme);
+
+    return () => {
+      const currentHtml = document.documentElement;
+      const currentBody = document.body;
+
+      themeClasses.forEach((className) => {
+        currentHtml.classList.remove(className);
+        currentBody.classList.remove(className);
+      });
+
+      currentHtml.removeAttribute("data-theme");
+      currentBody.removeAttribute("data-theme");
+      currentHtml.style.removeProperty("color-scheme");
+    };
   }, [theme]);
 
   useEffect(() => {
@@ -291,400 +337,402 @@ function Navbar() {
 
   return (
     <>
-      <header className="navbar">
-        <div className="navbar-title">
-          <h2>Command Dashboard</h2>
-          <p>
-            Real-time Disaster Response Management
-          </p>
-        </div>
+      {isDashboardPage && (
+        <header className="navbar">
+          <div className="navbar-title">
+            <h2>Command Dashboard</h2>
+            <p>
+              Real-time Disaster Response Management
+            </p>
+          </div>
 
-        <div className="navbar-actions">
+          <div className="navbar-actions">
 
-          {/* SEARCH */}
-          <div className="navbar-search-wrapper">
-            <div className="navbar-search">
-              <span>⌕</span>
+            {/* SEARCH */}
+            <div className="navbar-search-wrapper">
+              <div className="navbar-search">
+                <span>⌕</span>
 
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search disasters, zones..."
-                aria-label="Search disasters and zones"
-              />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search disasters, zones..."
+                  aria-label="Search disasters and zones"
+                />
 
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="search-clear"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                >
-                  ×
-                </button>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="search-clear"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {searchQuery.trim() && (
+                <div className="search-results">
+                  <div className="search-results-header">
+                    <span>Search Results</span>
+                    <small>{filteredZones.length} found</small>
+                  </div>
+
+                  {filteredZones.length === 0 ? (
+                    <div className="search-no-results">
+                      <strong>No results found</strong>
+                      <span>
+                        Try a zone, state, disaster type or risk level.
+                      </span>
+                    </div>
+                  ) : (
+                    filteredZones.map((zone) => (
+                      <button
+                        type="button"
+                        className="search-result-item"
+                        key={zone.id}
+                        onClick={() => {
+                          setSearchQuery(zone.name);
+                        }}
+                      >
+                        <div className="search-result-main">
+                          <strong>{zone.name}</strong>
+                          <span>
+                            {zone.district}, {zone.state}
+                          </span>
+                        </div>
+
+                        <div className="search-result-meta">
+                          <span className={`search-risk ${zone.severity}`}>
+                            {zone.severity.toUpperCase()}
+                          </span>
+                          <span className="search-disaster">
+                            {zone.disaster_type}
+                          </span>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
               )}
             </div>
 
-            {searchQuery.trim() && (
-              <div className="search-results">
-                <div className="search-results-header">
-                  <span>Search Results</span>
-                  <small>{filteredZones.length} found</small>
-                </div>
+            {/* NOTIFICATIONS */}
+            <div
+              className="notification-wrapper"
+              ref={notificationRef}
+            >
+              <button
+                className="notification-btn"
+                onClick={() => {
+                  setShowNotifications(
+                    !showNotifications
+                  );
 
-                {filteredZones.length === 0 ? (
-                  <div className="search-no-results">
-                    <strong>No results found</strong>
+                  setShowProfile(false);
+                }}
+                aria-label="Notifications"
+              >
+                🔔
+
+                {notifications.length > 0 && (
+                  <span className="notification-badge">
+                    {notifications.length}
+                  </span>
+                )}
+              </button>
+
+              {showNotifications && (
+                <div className="notification-panel">
+
+                  <div className="notification-header">
+                    <div>
+                      <h3>Notifications</h3>
+
+                      <p>
+                        Recent system activity
+                      </p>
+                    </div>
+
                     <span>
-                      Try a zone, state, disaster type or risk level.
+                      {notifications.length} New
                     </span>
                   </div>
-                ) : (
-                  filteredZones.map((zone) => (
-                    <button
-                      type="button"
-                      className="search-result-item"
-                      key={zone.id}
-                      onClick={() => {
-                        setSearchQuery(zone.name);
-                      }}
-                    >
-                      <div className="search-result-main">
-                        <strong>{zone.name}</strong>
-                        <span>
-                          {zone.district}, {zone.state}
-                        </span>
-                      </div>
 
-                      <div className="search-result-meta">
-                        <span className={`search-risk ${zone.severity}`}>
-                          {zone.severity.toUpperCase()}
-                        </span>
-                        <span className="search-disaster">
-                          {zone.disaster_type}
-                        </span>
-                      </div>
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* NOTIFICATIONS */}
-          <div
-            className="notification-wrapper"
-            ref={notificationRef}
-          >
-            <button
-              className="notification-btn"
-              onClick={() => {
-                setShowNotifications(
-                  !showNotifications
-                );
-
-                setShowProfile(false);
-              }}
-              aria-label="Notifications"
-            >
-              🔔
-
-              {notifications.length > 0 && (
-                <span className="notification-badge">
-                  {notifications.length}
-                </span>
-              )}
-            </button>
-
-            {showNotifications && (
-              <div className="notification-panel">
-
-                <div className="notification-header">
-                  <div>
-                    <h3>Notifications</h3>
-
-                    <p>
-                      Recent system activity
-                    </p>
-                  </div>
-
-                  <span>
-                    {notifications.length} New
-                  </span>
-                </div>
-
-                {notifications.length === 0 ? (
-                  <div className="no-notifications">
-                    <span>✓</span>
-                    <p>No new notifications</p>
-                  </div>
-                ) : (
-                  notifications.map(
-                    (notification) => (
-                      <div
-                        className="notification-item"
-                        key={notification.id}
-                      >
-                        <span
-                          className={`notification-dot ${notification.type}`}
-                        ></span>
-
-                        <div className="notification-content">
-                          <strong>
-                            {notification.title}
-                          </strong>
-
-                          <p>
-                            {notification.message}
-                          </p>
-                        </div>
-
-                        <button
-                          className="notification-delete"
-                          onClick={() =>
-                            deleteNotification(
-                              notification.id
-                            )
-                          }
-                          title="Delete notification"
+                  {notifications.length === 0 ? (
+                    <div className="no-notifications">
+                      <span>✓</span>
+                      <p>No new notifications</p>
+                    </div>
+                  ) : (
+                    notifications.map(
+                      (notification) => (
+                        <div
+                          className="notification-item"
+                          key={notification.id}
                         >
-                          ×
-                        </button>
-                      </div>
+                          <span
+                            className={`notification-dot ${notification.type}`}
+                          ></span>
+
+                          <div className="notification-content">
+                            <strong>
+                              {notification.title}
+                            </strong>
+
+                            <p>
+                              {notification.message}
+                            </p>
+                          </div>
+
+                          <button
+                            className="notification-delete"
+                            onClick={() =>
+                              deleteNotification(
+                                notification.id
+                              )
+                            }
+                            title="Delete notification"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      )
                     )
-                  )
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* PROFILE */}
-          <div
-            className="profile-wrapper"
-            ref={profileRef}
-          >
-            <button
-              className="profile-btn"
-              onClick={() => {
-                setShowProfile(!showProfile);
-
-                setShowNotifications(false);
-              }}
-            >
-              <span className="profile-avatar">
-                {username.charAt(0).toUpperCase()}
-              </span>
-
-              <span className="profile-info">
-                <strong>{username}</strong>
-
-                <small>
-                  Administrator
-                </small>
-              </span>
-
-              <span className="profile-arrow">
-                {showProfile ? "⌃" : "⌄"}
-              </span>
-            </button>
-
-            {showProfile && (
-              <div className="profile-dropdown">
-
-                {/* PROFILE HEADER */}
-                <div className="profile-dropdown-header">
-                  <div className="profile-avatar large">
-                    {username.charAt(0).toUpperCase()}
-                  </div>
-
-                  <div>
-                    <strong>
-                      {username}
-                    </strong>
-
-                    <p>
-                      System Administrator
-                    </p>
-                  </div>
+                  )}
                 </div>
+              )}
+            </div>
 
-                <div className="profile-divider"></div>
+            {/* PROFILE */}
+            <div
+              className="profile-wrapper"
+              ref={profileRef}
+            >
+              <button
+                className="profile-btn"
+                onClick={() => {
+                  setShowProfile(!showProfile);
 
-                {/* PROFILE */}
-                <button
-                  className="profile-menu-item"
-                  onClick={() =>
-                    openModal("profile")
-                  }
-                >
-                  <span>👤</span>
+                  setShowNotifications(false);
+                }}
+              >
+                <span className="profile-avatar">
+                  {username.charAt(0).toUpperCase()}
+                </span>
 
-                  <div>
-                    <strong>Profile</strong>
+                <span className="profile-info">
+                  <strong>{username}</strong>
 
-                    <small>
-                      View account details
-                    </small>
+                  <small>
+                    Administrator
+                  </small>
+                </span>
+
+                <span className="profile-arrow">
+                  {showProfile ? "⌃" : "⌄"}
+                </span>
+              </button>
+
+              {showProfile && (
+                <div className="profile-dropdown">
+
+                  {/* PROFILE HEADER */}
+                  <div className="profile-dropdown-header">
+                    <div className="profile-avatar large">
+                      {username.charAt(0).toUpperCase()}
+                    </div>
+
+                    <div>
+                      <strong>
+                        {username}
+                      </strong>
+
+                      <p>
+                        System Administrator
+                      </p>
+                    </div>
                   </div>
-                </button>
 
-                {/* USERNAME */}
-                <button
-                  className="profile-menu-item"
-                  onClick={() =>
-                    openModal("username")
-                  }
-                >
-                  <span>✏️</span>
+                  <div className="profile-divider"></div>
 
-                  <div>
-                    <strong>
-                      Change Username
-                    </strong>
+                  {/* PROFILE */}
+                  <button
+                    className="profile-menu-item"
+                    onClick={() =>
+                      openModal("profile")
+                    }
+                  >
+                    <span>👤</span>
 
-                    <small>
-                      Update your username
-                    </small>
-                  </div>
-                </button>
+                    <div>
+                      <strong>Profile</strong>
 
-                {/* PASSWORD */}
-                <button
-                  className="profile-menu-item"
-                  onClick={() =>
-                    openModal("password")
-                  }
-                >
-                  <span>🔑</span>
+                      <small>
+                        View account details
+                      </small>
+                    </div>
+                  </button>
 
-                  <div>
-                    <strong>
-                      Change Password
-                    </strong>
+                  {/* USERNAME */}
+                  <button
+                    className="profile-menu-item"
+                    onClick={() =>
+                      openModal("username")
+                    }
+                  >
+                    <span>✏️</span>
 
-                    <small>
-                      Update account password
-                    </small>
-                  </div>
-                </button>
+                    <div>
+                      <strong>
+                        Change Username
+                      </strong>
 
-                {/* APPEARANCE */}
-                <button
-                  className="profile-menu-item"
-                  onClick={() =>
-                    openModal("appearance")
-                  }
-                >
-                  <span>🎨</span>
+                      <small>
+                        Update your username
+                      </small>
+                    </div>
+                  </button>
 
-                  <div>
-                    <strong>
-                      Appearance
-                    </strong>
+                  {/* PASSWORD */}
+                  <button
+                    className="profile-menu-item"
+                    onClick={() =>
+                      openModal("password")
+                    }
+                  >
+                    <span>🔑</span>
 
-                    <small>
-                      Dark, light or system theme
-                    </small>
-                  </div>
-                </button>
+                    <div>
+                      <strong>
+                        Change Password
+                      </strong>
 
-                {/* NOTIFICATION SETTINGS */}
-                <button
-                  className="profile-menu-item"
-                  onClick={() =>
-                    openModal("notifications")
-                  }
-                >
-                  <span>🔔</span>
+                      <small>
+                        Update account password
+                      </small>
+                    </div>
+                  </button>
 
-                  <div>
-                    <strong>
-                      Notification Preferences
-                    </strong>
+                  {/* APPEARANCE */}
+                  <button
+                    className="profile-menu-item"
+                    onClick={() =>
+                      openModal("appearance")
+                    }
+                  >
+                    <span>🎨</span>
 
-                    <small>
-                      Manage alert preferences
-                    </small>
-                  </div>
-                </button>
+                    <div>
+                      <strong>
+                        Appearance
+                      </strong>
 
-                {/* SECURITY */}
-                <button
-                  className="profile-menu-item"
-                  onClick={() =>
-                    openModal("security")
-                  }
-                >
-                  <span>🛡️</span>
+                      <small>
+                        Dark, light or system theme
+                      </small>
+                    </div>
+                  </button>
 
-                  <div>
-                    <strong>
-                      Security
-                    </strong>
+                  {/* NOTIFICATION SETTINGS */}
+                  <button
+                    className="profile-menu-item"
+                    onClick={() =>
+                      openModal("notifications")
+                    }
+                  >
+                    <span>🔔</span>
 
-                    <small>
-                      Account security settings
-                    </small>
-                  </div>
-                </button>
+                    <div>
+                      <strong>
+                        Notification Preferences
+                      </strong>
 
-                {/* SYSTEM */}
-                <button
-                  className="profile-menu-item"
-                  onClick={() =>
-                    openModal("system")
-                  }
-                >
-                  <span>⚙️</span>
+                      <small>
+                        Manage alert preferences
+                      </small>
+                    </div>
+                  </button>
 
-                  <div>
-                    <strong>
-                      System Settings
-                    </strong>
+                  {/* SECURITY */}
+                  <button
+                    className="profile-menu-item"
+                    onClick={() =>
+                      openModal("security")
+                    }
+                  >
+                    <span>🛡️</span>
 
-                    <small>
-                      Dashboard preferences
-                    </small>
-                  </div>
-                </button>
+                    <div>
+                      <strong>
+                        Security
+                      </strong>
 
-                <div className="profile-divider"></div>
+                      <small>
+                        Account security settings
+                      </small>
+                    </div>
+                  </button>
 
-                {/* LOGOUT */}
-                <button
-                  className="profile-menu-item logout"
-                  onClick={() =>
-                    openModal("logout")
-                  }
-                >
-                  <span>↪</span>
+                  {/* SYSTEM */}
+                  <button
+                    className="profile-menu-item"
+                    onClick={() =>
+                      openModal("system")
+                    }
+                  >
+                    <span>⚙️</span>
 
-                  <div>
-                    <strong>
-                      Logout
-                    </strong>
+                    <div>
+                      <strong>
+                        System Settings
+                      </strong>
 
-                    <small>
-                      Sign out of admin account
-                    </small>
-                  </div>
-                </button>
-              </div>
-            )}
+                      <small>
+                        Dashboard preferences
+                      </small>
+                    </div>
+                  </button>
+
+                  <div className="profile-divider"></div>
+
+                  {/* LOGOUT */}
+                  <button
+                    className="profile-menu-item logout"
+                    onClick={() =>
+                      openModal("logout")
+                    }
+                  >
+                    <span>↪</span>
+
+                    <div>
+                      <strong>
+                        Logout
+                      </strong>
+
+                      <small>
+                        Sign out of admin account
+                      </small>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* LIVE STATUS */}
+            <div className="navbar-status">
+              <span className="live-dot"></span>
+              <span>Live</span>
+            </div>
+
           </div>
-
-          {/* LIVE STATUS */}
-          <div className="navbar-status">
-            <span className="live-dot"></span>
-            <span>Live</span>
-          </div>
-
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* SETTINGS MODALS */}
-      {activeModal && (
+      {isDashboardPage && activeModal && (
         <div
           className="settings-overlay"
           onMouseDown={(event) => {

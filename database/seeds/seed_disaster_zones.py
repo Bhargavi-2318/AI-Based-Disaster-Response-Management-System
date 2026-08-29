@@ -22,7 +22,7 @@ sys.path.insert(0, _backend)
 import pandas as pd
 from pathlib import Path
 
-from app.db.database import SessionLocal, engine, Base
+from app.database import SessionLocal, engine, Base
 from app.models.zone import DisasterZone
 
 # -- Paths -------------------------------------------------------------------

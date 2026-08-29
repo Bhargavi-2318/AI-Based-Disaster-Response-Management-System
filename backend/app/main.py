@@ -14,17 +14,20 @@ from app.routers.raster import router as raster_router
 from app.routers.zone import router as zone_router
 from app.routers.zone_resource import router as zone_resource_router
 from app.routers.zone_risk import router as zone_risk_router
-from app.routers.resource_allocation import (
-    router as resource_allocation_router,
-)
 from app.routers.depot_router import router as depot_router
-from app.routers.allocation_router import router as allocation_router
+
 from app.routers.allocation_optimizer_router import (
     router as allocation_optimizer_router,
 )
+
+from app.routers.road_accessibility_router import (
+    router as road_accessibility_router,
+)
+
 from app.routers.analytics_router import router as analytics_router
 from app.routers.prediction_router import router as prediction_router
 from app.routers.scenario_router import router as scenario_router
+
 from app.routers.zone_prediction_router import (
     router as zone_prediction_router,
 )
@@ -36,6 +39,8 @@ from app.api.ai_routes import router as ai_router
 
 from app.api.routes.teams import router as teams_router
 from app.api.routes.feeds import router as feeds_router
+from app.api.routes.missions import router as missions_router
+from app.api.routes.allocation import get_route
 
 
 API_TAGS = [
@@ -86,11 +91,15 @@ API_TAGS = [
     },
     {
         "name": "Zone Resource Prediction",
-        "description": "AI-based resource demand prediction for zones.",
+        "description": (
+            "AI-based resource demand prediction for zones."
+        ),
     },
     {
         "name": "Resources",
-        "description": "Disaster response resource inventory management.",
+        "description": (
+            "Disaster response resource inventory management."
+        ),
     },
     {
         "name": "Depots",
@@ -104,20 +113,42 @@ API_TAGS = [
         ),
     },
     {
-        "name": "Resource Allocation",
-        "description": "Resource allocation management.",
+        "name": "Allocation Optimizer",
+        "description": (
+            "AI-powered resource allocation optimization."
+        ),
     },
     {
-        "name": "Allocation Optimizer",
-        "description": "AI-powered resource allocation optimization.",
+        "name": "Allocation Routing",
+        "description": (
+            "Depot-to-zone route calculation and road routing."
+        ),
+    },
+    {
+        "name": "Road Accessibility",
+        "description": (
+            "Road accessibility validation, damage simulation "
+            "and blocked-road alternative routing."
+        ),
+    },
+    {
+        "name": "Missions",
+        "description": (
+            "Mission planning, field dispatch, allocation "
+            "and vehicle assignment."
+        ),
     },
     {
         "name": "AI",
-        "description": "AI risk classification and resource recommendations.",
+        "description": (
+            "AI risk classification and resource recommendations."
+        ),
     },
     {
         "name": "Resource Demand Prediction",
-        "description": "AI-based resource demand prediction.",
+        "description": (
+            "AI-based resource demand prediction."
+        ),
     },
     {
         "name": "Scenario Simulation",
@@ -127,7 +158,9 @@ API_TAGS = [
     },
     {
         "name": "Analytics",
-        "description": "Disaster response analytics and dashboard data.",
+        "description": (
+            "Disaster response analytics and dashboard data."
+        ),
     },
 ]
 
@@ -145,6 +178,10 @@ app = FastAPI(
 )
 
 
+# ============================================================
+# CORS
+# ============================================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -158,7 +195,7 @@ app.add_middleware(
 
 
 # ============================================================
-# Geospatial and Raster
+# GEOSPATIAL AND RASTER
 # ============================================================
 
 app.include_router(geospatial_router)
@@ -166,7 +203,7 @@ app.include_router(raster_router)
 
 
 # ============================================================
-# Zone Management
+# ZONE MANAGEMENT
 # ============================================================
 
 app.include_router(zone_router)
@@ -176,16 +213,15 @@ app.include_router(zone_prediction_router)
 
 
 # ============================================================
-# Resource Management
+# RESOURCE MANAGEMENT
 # ============================================================
 
 app.include_router(resource_router)
-app.include_router(resource_allocation_router)
 app.include_router(depot_router)
 
 
 # ============================================================
-# Field Teams
+# FIELD TEAMS
 # ============================================================
 
 app.include_router(
@@ -196,31 +232,112 @@ app.include_router(
 
 
 # ============================================================
-# Resource Allocation
+# AI RESOURCE ALLOCATION OPTIMIZER
 # ============================================================
 
-app.include_router(allocation_router)
-app.include_router(allocation_optimizer_router)
+# IMPORTANT:
+#
+# allocation_optimizer_router is now the SINGLE owner
+# of the allocation endpoints.
+#
+# It handles:
+#
+# GET    /api/allocation/status
+# POST   /api/allocation/optimize
+# POST   /api/allocation/optimize-all
+# GET    /api/allocation/history
+# DELETE /api/allocation/history/{allocation_id}
+# GET    /api/allocation/nearest-depot
+#
+# Do NOT register the old resource_allocation router.
+# This prevents duplicate/conflicting allocation endpoints.
+
+app.include_router(
+    allocation_optimizer_router
+)
 
 
 # ============================================================
-# Analytics
+# ALLOCATION ROUTING
 # ============================================================
 
-app.include_router(analytics_router)
-
-
-# ============================================================
-# AI and Prediction
-# ============================================================
-
-app.include_router(ai_router)
-app.include_router(prediction_router)
-app.include_router(scenario_router)
+app.add_api_route(
+    "/api/allocation/routes",
+    get_route,
+    methods=["GET"],
+    tags=["Allocation Routing"],
+)
 
 
 # ============================================================
-# Live Disaster Feeds
+# ROAD ACCESSIBILITY
+# ============================================================
+
+# Module 2:
+# Validates road accessibility before dispatch.
+#
+# Handles:
+#
+# GET  /api/road-accessibility/status
+# POST /api/road-accessibility/check
+#
+# This module does NOT modify Module 1 allocation records.
+
+app.include_router(
+    road_accessibility_router
+)
+
+
+# ============================================================
+# MISSIONS / FIELD DISPATCH
+# ============================================================
+
+# Module 3:
+# Mission planning and field dispatch.
+#
+# Handles:
+#
+# GET  /api/missions/
+# GET  /api/missions/{mission_id}
+# POST /api/missions/
+# PUT  /api/missions/{mission_id}/status
+# PUT  /api/missions/{mission_id}/priority-override
+# POST /api/missions/{mission_id}/allocations
+# POST /api/missions/{mission_id}/vehicles
+
+app.include_router(
+    missions_router
+)
+
+
+# ============================================================
+# ANALYTICS
+# ============================================================
+
+app.include_router(
+    analytics_router
+)
+
+
+# ============================================================
+# AI, PREDICTION AND SCENARIO SIMULATION
+# ============================================================
+
+app.include_router(
+    ai_router
+)
+
+app.include_router(
+    prediction_router
+)
+
+app.include_router(
+    scenario_router
+)
+
+
+# ============================================================
+# LIVE DISASTER FEEDS
 # ============================================================
 
 app.include_router(
@@ -231,21 +348,25 @@ app.include_router(
 
 
 # ============================================================
-# OpenStreetMap
+# OPENSTREETMAP
 # ============================================================
 
-app.include_router(osm_router)
-
-
-# ============================================================
-# Disaster Management
-# ============================================================
-
-app.include_router(disaster_router)
+app.include_router(
+    osm_router
+)
 
 
 # ============================================================
-# System
+# DISASTER MANAGEMENT
+# ============================================================
+
+app.include_router(
+    disaster_router
+)
+
+
+# ============================================================
+# SYSTEM
 # ============================================================
 
 @app.get(
@@ -254,10 +375,15 @@ app.include_router(disaster_router)
     summary="System health information",
 )
 def home():
+
     return {
         "status": "online",
-        "message": "AI-Based Disaster Response Management System",
+        "message": (
+            "AI-Based Disaster Response "
+            "Management System"
+        ),
         "version": "1.0.0",
+
         "modules": {
             "disasters": True,
             "zones": True,
@@ -271,6 +397,8 @@ def home():
             "scenario_simulation": True,
             "geospatial": True,
             "live_feeds": True,
+            "road_accessibility": True,
+            "missions": True,
         },
     }
 
@@ -281,13 +409,20 @@ def home():
     summary="Test database connection",
 )
 def test_database():
+
     with engine.connect() as connection:
-        connection.execute(text("SELECT 1"))
+        connection.execute(
+            text("SELECT 1")
+        )
 
     return {
         "message": "Database connected successfully!"
     }
 
+
+# ============================================================
+# EXTERNAL DISASTER DATA
+# ============================================================
 
 @app.get(
     "/gdacs",
@@ -295,6 +430,7 @@ def test_database():
     summary="Fetch GDACS disaster data",
 )
 def get_gdacs():
+
     return fetch_gdacs_data()
 
 
@@ -304,6 +440,7 @@ def get_gdacs():
     summary="Fetch USGS earthquake data",
 )
 def get_usgs():
+
     return fetch_usgs_data()
 
 
@@ -313,6 +450,7 @@ def get_usgs():
     summary="Fetch satellite data",
 )
 def get_satellite():
+
     return fetch_satellite_data()
 
 
@@ -322,4 +460,5 @@ def get_satellite():
     summary="Check NDMA service",
 )
 def get_ndma():
+
     return fetch_ndma_data()

@@ -59,6 +59,15 @@ class DemandEstimate:
     input_features:     Dict[str, Any] = field(default_factory=dict)
     warnings:           list  = field(default_factory=list)
 
+    # Dynamic 95% prediction interval for ML-predicted resources.
+    prediction_range_95: Dict[str, Dict[str, int]] = field(
+        default_factory=lambda: {
+            "food_packets": {"lower": 0, "upper": 0},
+            "water_liters": {"lower": 0, "upper": 0},
+            "medical_kits": {"lower": 0, "upper": 0},
+        }
+    )
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "food_packets":      self.food_packets,
@@ -72,6 +81,7 @@ class DemandEstimate:
             "model_version":     self.model_version,
             "input_features":    self.input_features,
             "warnings":          self.warnings,
+            "prediction_range_95": self.prediction_range_95,
         }
 
 
@@ -162,14 +172,155 @@ class DemandPredictor:
 
     # -- ML prediction -------------------------------------------------------
     def _ml_predict(self, features: Dict[str, float]) -> tuple:
-        """Run model inference. Returns (food, water, medical) raw floats."""
+        """Run model inference. Returns (food, water, medical) raw values."""
         import pandas as pd
-        row = pd.DataFrame([{k: features.get(k, 0.0) for k in self._features}])
+
+        row = pd.DataFrame([
+            {k: features.get(k, 0.0) for k in self._features}
+        ])
+
         pred = self._pipeline.predict(row)[0]
-        food    = max(0, int(pred[self._targets.index("food_packets_needed")]))
-        water   = max(0, int(pred[self._targets.index("water_liters_needed")]))
-        medical = max(0, int(pred[self._targets.index("medical_kits_needed")]))
+
+        food = max(
+            0,
+            int(pred[self._targets.index("food_packets_needed")])
+        )
+
+        water = max(
+            0,
+            int(pred[self._targets.index("water_liters_needed")])
+        )
+
+        medical = max(
+            0,
+            int(pred[self._targets.index("medical_kits_needed")])
+        )
+
         return food, water, medical
+
+    def _ml_prediction_range_95(
+        self,
+        features: Dict[str, float],
+    ) -> Dict[str, Dict[str, int]]:
+        """
+        Calculate a 95% prediction range from the individual estimators
+        inside the trained RandomForest model.
+
+        The range is calculated dynamically from model predictions:
+        lower = 2.5th percentile
+        upper = 97.5th percentile
+
+        Returns ranges for the three ML-predicted resources.
+        """
+
+        import numpy as np
+        import pandas as pd
+
+        empty_result = {
+            "food_packets": {
+                "lower": 0,
+                "upper": 0,
+            },
+            "water_liters": {
+                "lower": 0,
+                "upper": 0,
+            },
+            "medical_kits": {
+                "lower": 0,
+                "upper": 0,
+            },
+        }
+
+        try:
+            row = pd.DataFrame([
+                {k: features.get(k, 0.0) for k in self._features}
+            ])
+
+            pipeline = self._pipeline
+
+            if not hasattr(pipeline, "steps") or len(pipeline.steps) < 2:
+                return empty_result
+
+            transformer = pipeline[:-1]
+            estimator = pipeline.steps[-1][1]
+
+            transformed_row = transformer.transform(row)
+
+            target_indexes = {
+                "food_packets": self._targets.index(
+                    "food_packets_needed"
+                ),
+                "water_liters": self._targets.index(
+                    "water_liters_needed"
+                ),
+                "medical_kits": self._targets.index(
+                    "medical_kits_needed"
+                ),
+            }
+
+            tree_predictions = []
+
+            # Normal RandomForestRegressor with multi-output targets.
+            if hasattr(estimator, "estimators_"):
+                estimators = estimator.estimators_
+
+                # MultiOutputRegressor stores one estimator per target.
+                if (
+                    len(estimators) == len(self._targets)
+                    and len(estimators) > 1
+                    and hasattr(estimators[0], "estimators_")
+                ):
+                    target_predictions = []
+
+                    for target_estimator in estimators:
+                        predictions = np.array([
+                            float(tree.predict(transformed_row)[0])
+                            for tree in target_estimator.estimators_
+                        ])
+                        target_predictions.append(predictions)
+
+                    tree_predictions = np.column_stack(target_predictions)
+
+                else:
+                    tree_predictions = np.array([
+                        np.asarray(tree.predict(transformed_row)[0])
+                        for tree in estimators
+                    ])
+
+            if len(tree_predictions) == 0:
+                return empty_result
+
+            result = {}
+
+            for resource_name, target_index in target_indexes.items():
+                values = np.asarray(
+                    tree_predictions[:, target_index],
+                    dtype=float,
+                )
+
+                lower = max(
+                    0,
+                    int(round(np.percentile(values, 2.5))),
+                )
+
+                upper = max(
+                    lower,
+                    int(round(np.percentile(values, 97.5))),
+                )
+
+                result[resource_name] = {
+                    "lower": lower,
+                    "upper": upper,
+                }
+
+            return result
+
+        except Exception as e:
+            print(
+                "[DemandPredictor] WARNING: "
+                f"Could not calculate 95% prediction range: {e}"
+            )
+            return empty_result
 
     # -- Heuristic fallback --------------------------------------------------
     def _heuristic_predict(self, zone) -> tuple:
@@ -253,10 +404,58 @@ class DemandPredictor:
         vuln = zone.vulnerability_index or 0.0
         medical = int(medical * (1.0 + vuln * 0.5))
 
-        shelter, vehicles, personnel = self._derive_extra(zone, food, water)
+        shelter, vehicles, personnel = self._derive_extra(
+            zone,
+            food,
+            water,
+        )
+
         confidence = self._confidence(zone)
 
-        return DemandEstimate(
+        prediction_range_95 = {
+            "food_packets": {
+                "lower": food,
+                "upper": food,
+            },
+            "water_liters": {
+                "lower": water,
+                "upper": water,
+            },
+            "medical_kits": {
+                "lower": medical,
+                "upper": medical,
+            },
+        }
+
+        # Calculate the dynamic 95% range only when the trained ML model
+        # is being used. The range comes from the model's individual
+        # estimators and is never hardcoded.
+        if method == "ml_model":
+            prediction_range_95 = self._ml_prediction_range_95(
+                features
+            )
+
+            # Apply the same vulnerability adjustment to the medical
+            # prediction interval.
+            medical_lower = int(
+                prediction_range_95["medical_kits"]["lower"]
+                * (1.0 + vuln * 0.5)
+            )
+
+            medical_upper = int(
+                prediction_range_95["medical_kits"]["upper"]
+                * (1.0 + vuln * 0.5)
+            )
+
+            prediction_range_95["medical_kits"] = {
+                "lower": medical_lower,
+                "upper": max(
+                    medical_lower,
+                    medical_upper,
+                ),
+            }
+
+        result = DemandEstimate(
             food_packets      = food,
             water_liters      = water,
             medical_kits      = medical,
@@ -269,6 +468,12 @@ class DemandPredictor:
             input_features    = features,
             warnings          = warns,
         )
+
+        # Keep the existing DemandEstimate dataclass compatible while
+        # exposing the dynamic 95% prediction range through to_dict().
+        result.prediction_range_95 = prediction_range_95
+
+        return result
 
     def predict_raw(self, features: Dict[str, float]) -> DemandEstimate:
         """

@@ -6,7 +6,7 @@ _here    = os.path.dirname(os.path.abspath(__file__))
 _backend = os.path.join(_here, "..", "..", "backend")
 sys.path.insert(0, os.path.abspath(_backend))
 
-from app.db.database import SessionLocal, engine, Base
+from app.database import SessionLocal, engine, Base
 from app.models.zone     import DisasterZone
 from app.models.resource import Resource
 from app.models.depot    import Depot

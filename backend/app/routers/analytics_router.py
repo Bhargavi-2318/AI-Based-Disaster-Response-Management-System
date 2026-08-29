@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import DisasterZone, Resource, Depot
 from app.models.event import FieldTeam, DisasterEvent
+from app.models.mission import Mission
 
 
 router = APIRouter(
@@ -20,7 +21,6 @@ router = APIRouter(
 def dashboard(
     db: Session = Depends(get_db),
 ):
-    # Command Center zones only
     active_zones = (
         db.query(DisasterZone)
         .filter(
@@ -54,19 +54,23 @@ def dashboard(
     teams_summary = {
         "total": len(all_teams),
         "deployed": sum(
-            1 for team in all_teams
+            1
+            for team in all_teams
             if team.status == "deployed"
         ),
         "transit": sum(
-            1 for team in all_teams
+            1
+            for team in all_teams
             if team.status == "transit"
         ),
         "standby": sum(
-            1 for team in all_teams
+            1
+            for team in all_teams
             if team.status == "standby"
         ),
         "offline": sum(
-            1 for team in all_teams
+            1
+            for team in all_teams
             if team.status == "offline"
         ),
         "total_members": sum(
@@ -188,7 +192,9 @@ def resource_utilization(
     category_data = {}
 
     for resource in resources:
-        category = resource.category.lower()
+        category = str(
+            resource.category or "unknown"
+        ).lower()
 
         if category not in category_data:
             category_data[category] = {
@@ -227,12 +233,12 @@ def resource_utilization(
                 2,
             )
         else:
-            utilization_pct = 0
-            availability_pct = 0
+            utilization_pct = 0.0
+            availability_pct = 0.0
 
-        if availability_pct <= 20:
+        if availability_pct < 20:
             resource_status = "critical"
-        elif availability_pct <= 40:
+        elif availability_pct < 40:
             resource_status = "warning"
         else:
             resource_status = "healthy"
@@ -284,5 +290,119 @@ def teams_overview(
             1
             for team in teams
             if team.status == "deployed"
+        ),
+    }
+
+
+@router.get(
+    "/delivery-performance",
+    summary="Get delivery performance analytics",
+    description="Get dynamically calculated mission delivery performance.",
+)
+def delivery_performance(
+    db: Session = Depends(get_db),
+):
+    missions = db.query(Mission).all()
+
+    status_counts = {
+        "planned": 0,
+        "dispatched": 0,
+        "in_transit": 0,
+        "delivered": 0,
+        "completed": 0,
+        "delayed": 0,
+        "failed": 0,
+    }
+
+    delivery_times = []
+    delayed_count = 0
+
+    for mission in missions:
+        status = str(
+            mission.status or ""
+        ).strip().lower()
+
+        if status == "cancelled":
+            status_counts["failed"] += 1
+
+        elif status in status_counts:
+            status_counts[status] += 1
+
+        if (
+            mission.started_at is not None
+            and mission.completed_at is not None
+        ):
+            duration_minutes = (
+                mission.completed_at
+                - mission.started_at
+            ).total_seconds() / 60.0
+
+            if duration_minutes >= 0:
+                delivery_times.append(
+                    duration_minutes
+                )
+
+                route_duration = getattr(
+                    mission,
+                    "route_duration_minutes",
+                    None,
+                )
+
+                if (
+                    route_duration is not None
+                    and duration_minutes
+                    > float(route_duration)
+                ):
+                    delayed_count += 1
+
+    delivered_count = (
+        status_counts["delivered"]
+        + status_counts["completed"]
+    )
+
+    average_delivery_time = (
+        round(
+            sum(delivery_times)
+            / len(delivery_times),
+            2,
+        )
+        if delivery_times
+        else 0.0
+    )
+
+    delayed_count = min(
+        delayed_count,
+        delivered_count,
+    )
+
+    on_time_rate = (
+        round(
+            (
+                delivered_count
+                - delayed_count
+            )
+            / delivered_count
+            * 100,
+            2,
+        )
+        if delivered_count > 0
+        else 0.0
+    )
+
+    return {
+        "total_missions": len(missions),
+        "planned": status_counts["planned"],
+        "dispatched": status_counts["dispatched"],
+        "in_transit": status_counts["in_transit"],
+        "delivered": status_counts["delivered"],
+        "completed": status_counts["completed"],
+        "delayed": delayed_count,
+        "failed": status_counts["failed"],
+        "average_delivery_time_minutes": (
+            average_delivery_time
+        ),
+        "on_time_rate_pct": on_time_rate,
+        "measured_delivery_count": len(
+            delivery_times
         ),
     }

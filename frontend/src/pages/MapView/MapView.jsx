@@ -1,4 +1,3 @@
-import AIResourceRecommendation from "../../components/Map/AIResourceRecommendation";
 import { useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
@@ -520,6 +519,187 @@ function MapView() {
   return (
     <div className="map-page">
 
+      <style>{`
+        /* =========================================================
+           SEVERITY FILTER READABILITY — BOTH THEMES
+           ========================================================= */
+        .map-page .severity-filters .severity-filter {
+          min-width: 56px;
+          min-height: 42px;
+          padding: 0 14px;
+          font-size: 15px !important;
+          font-weight: 800 !important;
+          line-height: 1.2;
+        }
+
+        .map-page .severity-filters .severity-filter.active {
+          font-weight: 900 !important;
+        }
+
+        /* LIGHT THEME — ACTIVE ALL BUTTON TEXT */
+        .map-page .severity-filters .severity-filter.all-filter-active-light {
+          color: #0f172a !important;
+        }
+
+        /* DARK THEME — ACTIVE ALL BUTTON TEXT */
+        .map-page .severity-filters .severity-filter.all-filter-active-dark {
+          color: #ffffff !important;
+        }
+
+        @media (max-width: 700px) {
+          .map-page .severity-filters .severity-filter {
+            min-height: 40px;
+            padding: 0 12px;
+            font-size: 14px !important;
+          }
+        }
+
+        /* =========================================================
+           ZONE INTELLIGENCE — LARGER, CLEARER TYPOGRAPHY
+           Applies to dark + light themes. UI-only.
+           ========================================================= */
+        .map-page .zone-intelligence-panel .intelligence-header h2 {
+          font-size: 26px !important;
+          line-height: 1.2;
+        }
+
+        .map-page .zone-intelligence-panel .intelligence-header p {
+          font-size: 15px !important;
+        }
+
+        .map-page .zone-intelligence-panel .intelligence-small-label,
+        .map-page .zone-intelligence-panel .intelligence-section-title {
+          font-size: 12px !important;
+          letter-spacing: 0.12em;
+        }
+
+        .map-page .zone-intelligence-panel .intelligence-severity strong,
+        .map-page .zone-intelligence-panel .severity-score-box strong {
+          font-size: 20px !important;
+        }
+
+        .map-page .zone-intelligence-panel .intelligence-item span,
+        .map-page .zone-intelligence-panel .population-main span,
+        .map-page .zone-intelligence-panel .impact-bar-header span,
+        .map-page .zone-intelligence-panel .coordinates-box span {
+          font-size: 13px !important;
+        }
+
+        .map-page .zone-intelligence-panel .intelligence-item strong,
+        .map-page .zone-intelligence-panel .population-main strong,
+        .map-page .zone-intelligence-panel .impact-bar-header strong,
+        .map-page .zone-intelligence-panel .coordinates-box strong {
+          font-size: 16px !important;
+        }
+
+        .map-page .zone-intelligence-panel .response-priority strong {
+          font-size: 20px !important;
+        }
+
+        .map-page .zone-intelligence-panel .response-priority p {
+          font-size: 14px !important;
+          line-height: 1.45;
+        }
+
+        /* AI RESOURCE INTELLIGENCE */
+        .map-page .zone-intelligence-panel .ai-resource-panel {
+          font-size: 15px;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel h3 {
+          font-size: 24px !important;
+          line-height: 1.25;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel > .ai-resource-header p {
+          font-size: 15px !important;
+          line-height: 1.45;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .allocation-priority-card strong,
+        .map-page .zone-intelligence-panel .ai-resource-panel .resource-recommendation-card strong {
+          font-size: 16px !important;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .resource-recommendation-card span,
+        .map-page .zone-intelligence-panel .ai-resource-panel .allocation-priority-card span {
+          font-size: 13px !important;
+        }
+
+        /* RESPONSE TEAMS */
+        .map-page .zone-intelligence-panel .ai-resource-panel .emergency-team-section {
+          font-size: 15px !important;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .emergency-team-section .section-heading > div > span {
+          font-size: 12px !important;
+          letter-spacing: 0.12em;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .emergency-team-section h4 {
+          font-size: 20px !important;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .emergency-team-section .section-heading > strong {
+          font-size: 18px !important;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .team-row strong,
+        .map-page .zone-intelligence-panel .ai-resource-panel .team-row .team-status {
+          font-size: 15px !important;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .team-row span {
+          font-size: 13px !important;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .ai-recommendation-message span {
+          font-size: 12px !important;
+        }
+
+        .map-page .zone-intelligence-panel .ai-resource-panel .ai-recommendation-message p {
+          font-size: 14px !important;
+          line-height: 1.45;
+        }
+
+        @media (max-width: 700px) {
+          .map-page .zone-intelligence-panel .intelligence-header h2 {
+            font-size: 23px !important;
+          }
+
+          .map-page .zone-intelligence-panel .ai-resource-panel h3 {
+            font-size: 21px !important;
+          }
+        }
+
+        .map-page .map-header .map-header-actions .map-refresh-btn.map-refresh-btn-light {
+          background: #0f172a !important;
+          background-color: #0f172a !important;
+          border: 1px solid #0f172a !important;
+          color: #ffffff !important;
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16) !important;
+        }
+
+        .map-page .map-header .map-header-actions .map-refresh-btn.map-refresh-btn-light:hover {
+          background: #1e293b !important;
+          background-color: #1e293b !important;
+          border-color: #1e293b !important;
+        }
+
+        .map-page .map-header .map-header-actions .map-refresh-btn.map-refresh-btn-dark {
+          background: #2563eb !important;
+          background-color: #2563eb !important;
+          border: 1px solid #2563eb !important;
+          color: #ffffff !important;
+        }
+
+        .map-page .map-header .map-header-actions .map-refresh-btn.map-refresh-btn-dark:hover {
+          background: #1d4ed8 !important;
+          background-color: #1d4ed8 !important;
+          border-color: #1d4ed8 !important;
+        }
+      `}</style>
+
       {/* =================================================
           HEADER
       ================================================= */}
@@ -535,17 +715,16 @@ function MapView() {
             Live Disaster Map
           </h1>
 
-          <p>
-            Real-time geographical intelligence
-            for disaster-affected zones across India
-            and worldwide
-          </p>
         </div>
 
         <div className="map-header-actions">
 
           <button
-            className="map-refresh-btn"
+            className={
+              isDarkTheme
+                ? "map-refresh-btn map-refresh-btn-dark"
+                : "map-refresh-btn map-refresh-btn-light"
+            }
             onClick={loadZones}
           >
             Refresh Map
@@ -569,74 +748,6 @@ function MapView() {
           STATISTICS
       ================================================= */}
 
-      <div className="map-stats">
-
-        <div className="map-stat-card">
-
-          <span className="map-stat-label">
-            MAPPED ZONES
-          </span>
-
-          <span className="map-stat-value">
-            {validZones.length}
-          </span>
-
-          <span className="map-stat-subtitle">
-            Active command-center zones
-          </span>
-
-        </div>
-
-        <div className="map-stat-card">
-
-          <span className="map-stat-label">
-            POPULATION AFFECTED
-          </span>
-
-          <span className="map-stat-value">
-            {affectedPopulation.toLocaleString()}
-          </span>
-
-          <span className="map-stat-subtitle">
-            Currently affected population
-          </span>
-
-        </div>
-
-        <div className="map-stat-card">
-
-          <span className="map-stat-label">
-            HIGH RISK
-          </span>
-
-          <span className="map-stat-value high-risk-value">
-            {highRiskCount}
-          </span>
-
-          <span className="map-stat-subtitle">
-            Critical + high severity
-          </span>
-
-        </div>
-
-        <div className="map-stat-card">
-
-          <span className="map-stat-label">
-            LOW RISK
-          </span>
-
-          <span className="map-stat-value low-risk-value">
-            {lowCount}
-          </span>
-
-          <span className="map-stat-subtitle">
-            Low severity zones
-          </span>
-
-        </div>
-
-      </div>
-
       {/* =================================================
           SEARCH + FILTER
       ================================================= */}
@@ -659,33 +770,21 @@ function MapView() {
 
         </div>
 
-        <div className="severity-filters">
-
-          <button
-            className={
-              severityFilter === "all"
-                ? "severity-filter active"
-                : "severity-filter"
-            }
-            onClick={() =>
-              setSeverityFilter("all")
-            }
-          >
-            All
-          </button>
-
-          <button
-            className={
-              severityFilter === "critical"
-                ? "severity-filter critical active"
-                : "severity-filter critical"
-            }
-            onClick={() =>
-              setSeverityFilter("critical")
-            }
-          >
-            Critical
-          </button>
+        <div className="severity-filters">            <button
+          className={
+            severityFilter === "all"
+              ? `severity-filter active ${isDarkTheme
+                ? "all-filter-active-dark"
+                : "all-filter-active-light"
+              }`
+              : "severity-filter"
+          }
+          onClick={() =>
+            setSeverityFilter("all")
+          }
+        >
+          All
+        </button>
 
           <button
             className={
@@ -759,11 +858,6 @@ function MapView() {
             <h2>
               Global Disaster Zone Locations
             </h2>
-
-            <p>
-              Drag freely, zoom worldwide, or switch
-              between street and satellite imagery
-            </p>
 
           </div>
 
@@ -1258,16 +1352,6 @@ function MapView() {
 
               </div>
 
-              {/* AI RESOURCE RECOMMENDATION */}
-
-              <div className="intelligence-section ai-resource-section">
-
-                <AIResourceRecommendation
-                  zone={selectedZone}
-                />
-
-              </div>
-
               {/* Coordinates */}
 
               <div className="intelligence-section">
@@ -1402,41 +1486,13 @@ function MapView() {
       <div className="map-summary-panel">
 
         <div>
-
-          <span className="panel-label">
-            POPULATION INTELLIGENCE
-          </span>
-
           <h2>
             Zone Coverage Summary
           </h2>
 
-          <p>
-            Total population represented by
-            the current command-center zones:
-            {" "}
-
-            <strong>
-              {totalPopulation.toLocaleString()}
-            </strong>
-
-          </p>
-
         </div>
 
         <div className="summary-risk-grid">
-
-          <div className="summary-risk-card critical-summary">
-
-            <strong>
-              {criticalCount}
-            </strong>
-
-            <span>
-              Critical
-            </span>
-
-          </div>
 
           <div className="summary-risk-card high-summary">
 

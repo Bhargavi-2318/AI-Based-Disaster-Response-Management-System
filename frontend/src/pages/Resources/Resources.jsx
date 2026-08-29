@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   getResources,
   createResource,
@@ -11,6 +11,52 @@ function Resources() {
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [expandedResource, setExpandedResource] = useState(null);
+
+  const detectDarkTheme = () => {
+    const html = document.documentElement;
+    const body = document.body;
+
+    const htmlClass = html.className || "";
+    const bodyClass = body?.className || "";
+
+    return (
+      htmlClass.includes("dark") ||
+      bodyClass.includes("dark") ||
+      html.getAttribute("data-theme") === "dark" ||
+      body?.getAttribute("data-theme") === "dark" ||
+      html.getAttribute("data-mode") === "dark" ||
+      body?.getAttribute("data-mode") === "dark"
+    );
+  };
+
+  const [isDarkTheme, setIsDarkTheme] = useState(
+    detectDarkTheme()
+  );
+
+  useEffect(() => {
+    const updateTheme = () => {
+      setIsDarkTheme(detectDarkTheme());
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme", "data-mode"],
+    });
+
+    if (document.body) {
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-mode"],
+      });
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -39,18 +85,12 @@ function Resources() {
 
       setResources(
         [...resourceList].sort(
-          (a, b) => a.id - b.id
+          (a, b) => Number(a.id || 0) - Number(b.id || 0)
         )
       );
     } catch (err) {
-      console.error(
-        "Resources API error:",
-        err
-      );
-
-      setError(
-        "Failed to fetch resources."
-      );
+      console.error("Resources API error:", err);
+      setError("Failed to fetch resources.");
     } finally {
       setLoading(false);
     }
@@ -74,23 +114,14 @@ function Resources() {
       setSaving(true);
       setError("");
 
-      const total = Number(
-        formData.quantity_total
-      );
-
-      const available = Number(
-        formData.quantity_available
-      );
-
-      const deployed = Number(
-        formData.quantity_deployed
-      );
+      const total = Number(formData.quantity_total);
+      const available = Number(formData.quantity_available);
+      const deployed = Number(formData.quantity_deployed);
 
       if (available + deployed > total) {
         setError(
           "Available + deployed quantity cannot exceed total quantity."
         );
-
         setSaving(false);
         return;
       }
@@ -125,26 +156,27 @@ function Resources() {
 
       await fetchResources();
     } catch (err) {
-      console.error(
-        "Create resource error:",
-        err
-      );
-
-      setError(
-        "Failed to create resource."
-      );
+      console.error("Create resource error:", err);
+      setError("Failed to create resource.");
     } finally {
       setSaving(false);
     }
   };
 
-  const getResourceStatus = (resource) => {
+  const getResourceStatus = (
+    resource,
+    useAggregatedValues = false
+  ) => {
     const total = Number(
-      resource.quantity_total || 0
+      useAggregatedValues
+        ? resource.total
+        : resource.quantity_total || 0
     );
 
     const available = Number(
-      resource.quantity_available || 0
+      useAggregatedValues
+        ? resource.available
+        : resource.quantity_available || 0
     );
 
     if (total <= 0) {
@@ -154,7 +186,9 @@ function Resources() {
     const ratio = available / total;
 
     const threshold = Number(
-      resource.critical_threshold ?? 0.2
+      useAggregatedValues
+        ? resource.threshold ?? 0.2
+        : resource.critical_threshold ?? 0.2
     );
 
     if (ratio <= threshold) {
@@ -168,37 +202,106 @@ function Resources() {
     return "Available";
   };
 
-  const totalResources = resources.length;
-
-  const totalQuantity = resources.reduce(
-    (sum, resource) =>
-      sum +
-      Number(resource.quantity_total || 0),
-    0
-  );
-
-  const availableQuantity = resources.reduce(
-    (sum, resource) =>
-      sum +
-      Number(
-        resource.quantity_available || 0
-      ),
-    0
-  );
-
-  const deployedQuantity = resources.reduce(
-    (sum, resource) =>
-      sum +
-      Number(
-        resource.quantity_deployed || 0
-      ),
-    0
-  );
-
   const formatNumber = (value) => {
-    return Number(value || 0).toLocaleString(
-      "en-IN"
+    return Number(value || 0).toLocaleString("en-IN");
+  };
+
+  /*
+   * GROUP RESOURCES
+   *
+   * Example:
+   *
+   * Depot 1 -> Food Packets
+   * Depot 2 -> Food Packets
+   * Depot 3 -> Food Packets
+   *
+   * becomes:
+   *
+   * Food Packets -> one main row
+   *
+   * Depot information is still preserved inside `items`.
+   */
+  const groupedResources = useMemo(() => {
+    const groups = {};
+
+    resources.forEach((resource) => {
+      const name = String(
+        resource.name || "Unnamed Resource"
+      ).trim();
+
+      const category = String(
+        resource.category || "-"
+      ).trim();
+
+      const unit = String(
+        resource.unit || "-"
+      ).trim();
+
+      const key = `${name.toLowerCase()}__${category.toLowerCase()}__${unit.toLowerCase()}`;
+
+      if (!groups[key]) {
+        groups[key] = {
+          key,
+          name,
+          category,
+          unit,
+          total: 0,
+          available: 0,
+          deployed: 0,
+          threshold: Number(
+            resource.critical_threshold ?? 0.2
+          ),
+          items: [],
+        };
+      }
+
+      groups[key].total += Number(
+        resource.quantity_total || 0
+      );
+
+      groups[key].available += Number(
+        resource.quantity_available || 0
+      );
+
+      groups[key].deployed += Number(
+        resource.quantity_deployed || 0
+      );
+
+      groups[key].items.push(resource);
+    });
+
+    return Object.values(groups).sort((a, b) =>
+      a.name.localeCompare(b.name)
     );
+  }, [resources]);
+
+  const totalResources = groupedResources.length;
+
+  const totalQuantity = groupedResources.reduce(
+    (sum, resource) => sum + resource.total,
+    0
+  );
+
+  const availableQuantity = groupedResources.reduce(
+    (sum, resource) => sum + resource.available,
+    0
+  );
+
+  const deployedQuantity = groupedResources.reduce(
+    (sum, resource) => sum + resource.deployed,
+    0
+  );
+
+  const toggleExpanded = (key) => {
+    setExpandedResource((current) =>
+      current === key ? null : key
+    );
+  };
+
+  const getStatusClass = (status) => {
+    return `resource-status ${status
+      .toLowerCase()
+      .replace(" ", "-")}`;
   };
 
   if (loading) {
@@ -212,8 +315,8 @@ function Resources() {
   return (
     <div className="resources-page">
 
+      {/* HEADER */}
       <div className="resources-header">
-
         <div>
           <span className="resources-eyebrow">
             RESOURCE MANAGEMENT
@@ -229,43 +332,51 @@ function Resources() {
 
         <button
           className="add-btn"
-          onClick={() =>
-            setShowForm(!showForm)
-          }
+          onClick={() => setShowForm(!showForm)}
+          style={{
+            background: isDarkTheme
+              ? "#2563eb"
+              : "#0f172a",
+            border: `1px solid ${isDarkTheme
+              ? "#2563eb"
+              : "#0f172a"
+              }`,
+            color: "#ffffff",
+            boxShadow: isDarkTheme
+              ? "0 8px 20px rgba(37, 99, 235, 0.25)"
+              : "0 8px 20px rgba(15, 23, 42, 0.14)",
+          }}
         >
           {showForm
             ? "Cancel"
             : "+ Add Resource"}
         </button>
-
       </div>
 
+      {/* ERROR */}
       {error && (
         <div className="resource-error">
           {error}
         </div>
       )}
 
+      {/* SUMMARY */}
       <div className="resource-summary">
 
         <div className="resource-summary-card">
-          <span>
-            TOTAL RESOURCES
-          </span>
+          <span>TOTAL RESOURCE TYPES</span>
 
           <strong>
             {formatNumber(totalResources)}
           </strong>
 
           <small>
-            Resource types tracked
+            Unique resource types tracked
           </small>
         </div>
 
         <div className="resource-summary-card">
-          <span>
-            TOTAL STOCK
-          </span>
+          <span>TOTAL STOCK</span>
 
           <strong>
             {formatNumber(totalQuantity)}
@@ -277,9 +388,7 @@ function Resources() {
         </div>
 
         <div className="resource-summary-card">
-          <span>
-            AVAILABLE
-          </span>
+          <span>AVAILABLE</span>
 
           <strong>
             {formatNumber(availableQuantity)}
@@ -291,9 +400,7 @@ function Resources() {
         </div>
 
         <div className="resource-summary-card">
-          <span>
-            DEPLOYED
-          </span>
+          <span>DEPLOYED</span>
 
           <strong>
             {formatNumber(deployedQuantity)}
@@ -306,6 +413,7 @@ function Resources() {
 
       </div>
 
+      {/* ADD RESOURCE FORM */}
       {showForm && (
         <form
           className="resource-form"
@@ -313,13 +421,9 @@ function Resources() {
         >
 
           <div className="form-title">
-            <span>
-              NEW RESOURCE
-            </span>
+            <span>NEW RESOURCE</span>
 
-            <h2>
-              Add Resource
-            </h2>
+            <h2>Add Resource</h2>
           </div>
 
           <div className="resource-form-grid">
@@ -417,109 +521,403 @@ function Resources() {
         </form>
       )}
 
+      {/* RESOURCE TABLE */}
       <div className="table-container">
 
         <table className="resources-table">
 
           <thead>
             <tr>
-              <th>ID</th>
+              <th style={{ width: "40px" }}></th>
               <th>Resource</th>
               <th>Category</th>
               <th>Unit</th>
               <th>Total</th>
               <th>Available</th>
               <th>Deployed</th>
-              <th>Threshold</th>
               <th>Status</th>
-              <th>Depot</th>
             </tr>
           </thead>
 
           <tbody>
 
-            {resources.length === 0 ? (
+            {groupedResources.length === 0 ? (
 
               <tr>
-                <td colSpan="10">
+                <td colSpan="8">
                   No resources found.
                 </td>
               </tr>
 
             ) : (
 
-              resources.map((resource) => {
+              groupedResources.map((resource) => {
 
                 const status =
                   getResourceStatus(
-                    resource
+                    resource,
+                    true
                   );
 
+                const isExpanded =
+                  expandedResource === resource.key;
+
                 return (
-                  <tr key={resource.id}>
+                  <>
+                    {/* MAIN GROUPED ROW */}
+                    <tr
+                      key={resource.key}
+                      className={
+                        isExpanded
+                          ? "resource-group-row expanded"
+                          : "resource-group-row"
+                      }
+                    >
 
-                    <td>
-                      #{resource.id}
-                    </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleExpanded(
+                              resource.key
+                            )
+                          }
+                          aria-label={
+                            isExpanded
+                              ? "Hide depot details"
+                              : "Show depot details"
+                          }
+                          style={{
+                            width: "30px",
+                            height: "30px",
+                            borderRadius: "8px",
+                            border: isDarkTheme
+                              ? "1px solid #334155"
+                              : "1px solid #dbe3ee",
+                            background:
+                              isDarkTheme
+                                ? "#111827"
+                                : "#f8fafc",
+                            color: isDarkTheme
+                              ? "#e2e8f0"
+                              : "#334155",
+                            cursor: "pointer",
+                            fontSize: "15px",
+                            fontWeight: 700,
+                          }}
+                        >
+                          {isExpanded ? "−" : "+"}
+                        </button>
+                      </td>
 
-                    <td>
-                      <strong>
-                        {resource.name}
-                      </strong>
-                    </td>
+                      <td>
+                        <strong>
+                          {resource.name}
+                        </strong>
+                      </td>
 
-                    <td>
-                      {resource.category}
-                    </td>
+                      <td>
+                        {resource.category}
+                      </td>
 
-                    <td>
-                      {resource.unit}
-                    </td>
+                      <td>
+                        {resource.unit}
+                      </td>
 
-                    <td>
-                      {formatNumber(
-                        resource.quantity_total
-                      )}
-                    </td>
+                      <td>
+                        {formatNumber(
+                          resource.total
+                        )}
+                      </td>
 
-                    <td className="available-value">
-                      {formatNumber(
-                        resource.quantity_available
-                      )}
-                    </td>
+                      <td className="available-value">
+                        {formatNumber(
+                          resource.available
+                        )}
+                      </td>
 
-                    <td>
-                      {formatNumber(
-                        resource.quantity_deployed
-                      )}
-                    </td>
+                      <td>
+                        {formatNumber(
+                          resource.deployed
+                        )}
+                      </td>
 
-                    <td>
-                      {Number(
-                        resource.critical_threshold ??
-                        0
-                      ).toFixed(2)}
-                    </td>
+                      <td>
+                        <span
+                          className={getStatusClass(
+                            status
+                          )}
+                        >
+                          {status}
+                        </span>
+                      </td>
 
-                    <td>
-                      <span
-                        className={`resource-status ${status
-                          .toLowerCase()
-                          .replace(
-                            " ",
-                            "-"
-                          )}`}
+                    </tr>
+
+                    {/* DEPOT BREAKDOWN */}
+                    {isExpanded && (
+                      <tr
+                        key={`${resource.key}-details`}
+                        className="resource-details-row"
                       >
-                        {status}
-                      </span>
-                    </td>
 
-                    <td>
-                      {resource.depot_id ??
-                        "-"}
-                    </td>
+                        <td colSpan="8">
 
-                  </tr>
+                          <div
+                            style={{
+                              padding: "18px 20px",
+                              margin: "4px 0",
+                              borderRadius: "12px",
+                              background:
+                                isDarkTheme
+                                  ? "#0f172a"
+                                  : "#f8fafc",
+                              border: isDarkTheme
+                                ? "1px solid #263449"
+                                : "1px solid #e2e8f0",
+                            }}
+                          >
+
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent:
+                                  "space-between",
+                                alignItems: "center",
+                                marginBottom: "14px",
+                              }}
+                            >
+
+                              <div>
+                                <strong
+                                  style={{
+                                    fontSize: "14px",
+                                  }}
+                                >
+                                  Depot Breakdown
+                                </strong>
+
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    marginTop: "4px",
+                                    opacity: 0.7,
+                                  }}
+                                >
+                                  {resource.name}{" "}
+                                  across{" "}
+                                  {resource.items.length}{" "}
+                                  {resource.items.length ===
+                                    1
+                                    ? "depot"
+                                    : "depots"}
+                                </div>
+                              </div>
+
+                            </div>
+
+                            <div
+                              style={{
+                                overflowX: "auto",
+                              }}
+                            >
+
+                              <table
+                                style={{
+                                  width: "100%",
+                                  borderCollapse:
+                                    "collapse",
+                                  fontSize: "13px",
+                                }}
+                              >
+
+                                <thead>
+                                  <tr>
+
+                                    <th
+                                      style={{
+                                        textAlign:
+                                          "left",
+                                        padding:
+                                          "10px 12px",
+                                      }}
+                                    >
+                                      Resource ID
+                                    </th>
+
+                                    <th
+                                      style={{
+                                        textAlign:
+                                          "left",
+                                        padding:
+                                          "10px 12px",
+                                      }}
+                                    >
+                                      Depot
+                                    </th>
+
+                                    <th
+                                      style={{
+                                        textAlign:
+                                          "right",
+                                        padding:
+                                          "10px 12px",
+                                      }}
+                                    >
+                                      Total
+                                    </th>
+
+                                    <th
+                                      style={{
+                                        textAlign:
+                                          "right",
+                                        padding:
+                                          "10px 12px",
+                                      }}
+                                    >
+                                      Available
+                                    </th>
+
+                                    <th
+                                      style={{
+                                        textAlign:
+                                          "right",
+                                        padding:
+                                          "10px 12px",
+                                      }}
+                                    >
+                                      Deployed
+                                    </th>
+
+                                    <th
+                                      style={{
+                                        textAlign:
+                                          "center",
+                                        padding:
+                                          "10px 12px",
+                                      }}
+                                    >
+                                      Status
+                                    </th>
+
+                                  </tr>
+                                </thead>
+
+                                <tbody>
+
+                                  {resource.items.map(
+                                    (item) => {
+
+                                      const depotStatus =
+                                        getResourceStatus(
+                                          item
+                                        );
+
+                                      return (
+                                        <tr
+                                          key={item.id}
+                                        >
+
+                                          <td
+                                            style={{
+                                              padding:
+                                                "10px 12px",
+                                            }}
+                                          >
+                                            #
+                                            {item.id}
+                                          </td>
+
+                                          <td
+                                            style={{
+                                              padding:
+                                                "10px 12px",
+                                            }}
+                                          >
+                                            Depot{" "}
+                                            {item.depot_id ??
+                                              "—"}
+                                          </td>
+
+                                          <td
+                                            style={{
+                                              textAlign:
+                                                "right",
+                                              padding:
+                                                "10px 12px",
+                                            }}
+                                          >
+                                            {formatNumber(
+                                              item.quantity_total
+                                            )}
+                                          </td>
+
+                                          <td
+                                            style={{
+                                              textAlign:
+                                                "right",
+                                              padding:
+                                                "10px 12px",
+                                              fontWeight:
+                                                600,
+                                            }}
+                                          >
+                                            {formatNumber(
+                                              item.quantity_available
+                                            )}
+                                          </td>
+
+                                          <td
+                                            style={{
+                                              textAlign:
+                                                "right",
+                                              padding:
+                                                "10px 12px",
+                                            }}
+                                          >
+                                            {formatNumber(
+                                              item.quantity_deployed
+                                            )}
+                                          </td>
+
+                                          <td
+                                            style={{
+                                              textAlign:
+                                                "center",
+                                              padding:
+                                                "10px 12px",
+                                            }}
+                                          >
+                                            <span
+                                              className={getStatusClass(
+                                                depotStatus
+                                              )}
+                                            >
+                                              {
+                                                depotStatus
+                                              }
+                                            </span>
+                                          </td>
+
+                                        </tr>
+                                      );
+                                    }
+                                  )}
+
+                                </tbody>
+
+                              </table>
+
+                            </div>
+
+                          </div>
+
+                        </td>
+
+                      </tr>
+                    )}
+
+                  </>
                 );
               })
 

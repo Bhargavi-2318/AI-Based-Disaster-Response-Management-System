@@ -38,7 +38,7 @@ if PROJECT_ROOT not in sys.path:
 # Application Imports
 # ============================================================
 
-from app.db.database import get_db
+from app.database import get_db
 from app.models.zone import DisasterZone
 from app.services.zone_classifier import (
     classify_gdacs_event,

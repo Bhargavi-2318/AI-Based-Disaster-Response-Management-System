@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -9,6 +10,8 @@ import {
   Users,
   Radio,
   Zap,
+  Route,
+  BrainCircuit,
   ShieldAlert,
   Menu,
   X,
@@ -18,7 +21,8 @@ import {
 import "./Sidebar.css";
 
 const NAV_ITEMS = [
-  { label: "Overview", to: "/", icon: LayoutDashboard },
+  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+  { label: "AI Analytics", to: "/ai-analytics", icon: BrainCircuit },
   { label: "Live Map", to: "/map", icon: Map },
   { label: "Zones", to: "/zones", icon: AlertTriangle },
   { label: "Resources", to: "/resources", icon: Package },
@@ -26,6 +30,11 @@ const NAV_ITEMS = [
   { label: "Teams", to: "/teams", icon: Users },
   { label: "Live Feed", to: "/feed", icon: Radio },
   { label: "Allocation", to: "/allocation", icon: Zap },
+  {
+    label: "Route & Dispatch",
+    to: "/route-dispatch",
+    icon: Route,
+  },
 ];
 
 export default function Sidebar() {
@@ -60,10 +69,15 @@ export default function Sidebar() {
   }, []);
 
   useEffect(() => {
-    document.body.classList.toggle("sidebar-mobile-open", mobileOpen);
+    document.body.classList.toggle(
+      "sidebar-mobile-open",
+      mobileOpen
+    );
 
     return () => {
-      document.body.classList.remove("sidebar-mobile-open");
+      document.body.classList.remove(
+        "sidebar-mobile-open"
+      );
     };
   }, [mobileOpen]);
 
@@ -77,7 +91,6 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile menu trigger */}
       <button
         type="button"
         className="mobile-sidebar-trigger"
@@ -88,7 +101,6 @@ export default function Sidebar() {
         <Menu size={20} strokeWidth={2} />
       </button>
 
-      {/* Mobile overlay */}
       {mobileOpen && (
         <button
           type="button"
@@ -99,14 +111,17 @@ export default function Sidebar() {
       )}
 
       <aside
-        className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "sidebar-mobile-open" : ""
+        className={`sidebar ${collapsed ? "sidebar-collapsed" : ""
+          } ${mobileOpen ? "sidebar-mobile-open" : ""
           }`}
       >
-        {/* Logo */}
         <div className="sidebar-logo">
           <div className="sidebar-brand">
             <div className="sidebar-logo-icon">
-              <ShieldAlert size={22} strokeWidth={2.1} />
+              <ShieldAlert
+                size={22}
+                strokeWidth={2.1}
+              />
             </div>
 
             <div className="sidebar-logo-text">
@@ -115,14 +130,21 @@ export default function Sidebar() {
             </div>
           </div>
 
-          {/* Desktop collapse button */}
           <button
             type="button"
             className="sidebar-collapse-btn"
             onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={
+              collapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            }
             aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={
+              collapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            }
           >
             {collapsed ? (
               <ChevronRight size={16} />
@@ -131,7 +153,6 @@ export default function Sidebar() {
             )}
           </button>
 
-          {/* Mobile close button */}
           <button
             type="button"
             className="sidebar-mobile-close"
@@ -142,35 +163,56 @@ export default function Sidebar() {
           </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          <div className="nav-section-label">Navigation</div>
+        <nav
+          className="sidebar-nav"
+          aria-label="Main navigation"
+        >
+          <div className="nav-section-label">
+            Navigation
+          </div>
 
-          {NAV_ITEMS.map(({ label, to, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              title={collapsed ? label : undefined}
-              className={({ isActive }) =>
-                `nav-item${isActive ? " active" : ""}`
-              }
-              onClick={closeMobileSidebar}
-            >
-              <span className="nav-icon">
-                <Icon size={17} strokeWidth={2} />
-              </span>
+          {NAV_ITEMS.map(
+            ({ label, to, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                title={
+                  collapsed ? label : undefined
+                }
+                className={({ isActive }) =>
+                  `nav-item${isActive ? " active" : ""
+                  }`
+                }
+                onClick={closeMobileSidebar}
+              >
+                <span className="nav-icon">
+                  <Icon
+                    size={17}
+                    strokeWidth={2}
+                    color="#2563eb"
+                    style={{
+                      color: "#2563eb",
+                      stroke: "#2563eb",
+                    }}
+                  />
+                </span>
 
-              <span className="nav-label">{label}</span>
-            </NavLink>
-          ))}
+                <span className="nav-label">
+                  {label}
+                </span>
+              </NavLink>
+            )
+          )}
         </nav>
 
-        {/* Footer */}
         <div className="sidebar-footer">
           <div className="status-indicator">
             <div className="status-dot" />
-            <span className="status-text">API Online — :8000</span>
+
+            <span className="status-text">
+              API Online — :8000
+            </span>
           </div>
         </div>
       </aside>

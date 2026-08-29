@@ -7,12 +7,23 @@ from app.database import Base
 class Allocation(Base):
     __tablename__ = "allocations"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
 
     disaster_id = Column(
         Integer,
         ForeignKey("disasters.id"),
         nullable=False,
+    )
+
+    zone_id = Column(
+        Integer,
+        ForeignKey("disaster_zones.id"),
+        nullable=True,
+        index=True,
     )
 
     resource_id = Column(
@@ -21,7 +32,10 @@ class Allocation(Base):
         nullable=False,
     )
 
-    allocated_quantity = Column(Integer, nullable=False)
+    allocated_quantity = Column(
+        Integer,
+        nullable=False,
+    )
 
     status = Column(
         String,

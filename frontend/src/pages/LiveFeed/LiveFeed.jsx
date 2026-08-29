@@ -108,6 +108,41 @@ function EventCard({ event }) {
     ALERT_COLORS[alertKey] ||
     ALERT_COLORS.Green;
 
+  const html = document.documentElement;
+  const body = document.body;
+
+  const isDarkTheme =
+    (html.className || "").includes("dark") ||
+    (body?.className || "").includes("dark") ||
+    html.getAttribute("data-theme") === "dark" ||
+    body?.getAttribute("data-theme") === "dark" ||
+    html.getAttribute("data-mode") === "dark" ||
+    body?.getAttribute("data-mode") === "dark";
+
+  const cardBackground = isDarkTheme
+    ? "#111827"
+    : "#ffffff";
+
+  const cardBorder = isDarkTheme
+    ? alertStyle.border
+    : "#dbe4ee";
+
+  const titleColor = isDarkTheme
+    ? "#f1f5f9"
+    : "#0f172a";
+
+  const detailColor = isDarkTheme
+    ? "#94a3b8"
+    : "#64748b";
+
+  const typeBackground = isDarkTheme
+    ? "#1e293b"
+    : "#f1f5f9";
+
+  const typeColor = isDarkTheme
+    ? "#94a3b8"
+    : "#475569";
+
   const source = event.source || "USGS";
 
   const isGdacs =
@@ -116,8 +151,8 @@ function EventCard({ event }) {
   return (
     <div
       style={{
-        background: "#111827",
-        border: `1px solid ${alertStyle.border}`,
+        background: cardBackground,
+        border: `1px solid ${cardBorder}`,
         borderLeft: `4px solid ${alertStyle.color}`,
         borderRadius: "12px",
         padding: "18px",
@@ -163,8 +198,8 @@ function EventCard({ event }) {
                 style={{
                   padding: "4px 9px",
                   borderRadius: "5px",
-                  background: "#1e293b",
-                  color: "#94a3b8",
+                  background: typeBackground,
+                  color: typeColor,
                   fontSize: "11px",
                   textTransform: "capitalize",
                 }}
@@ -190,7 +225,7 @@ function EventCard({ event }) {
           {/* Title */}
           <div
             style={{
-              color: "#f1f5f9",
+              color: titleColor,
               fontSize: "15px",
               fontWeight: "600",
               marginBottom: "8px",
@@ -205,7 +240,7 @@ function EventCard({ event }) {
               display: "flex",
               gap: "15px",
               flexWrap: "wrap",
-              color: "#64748b",
+              color: detailColor,
               fontSize: "12px",
             }}
           >
@@ -276,6 +311,24 @@ export default function LiveFeed() {
   const [loading, setLoading] =
     useState(true);
 
+  const detectDarkTheme = () => {
+    const html = document.documentElement;
+    const body = document.body;
+
+    return (
+      (html.className || "").includes("dark") ||
+      (body?.className || "").includes("dark") ||
+      html.getAttribute("data-theme") === "dark" ||
+      body?.getAttribute("data-theme") === "dark" ||
+      html.getAttribute("data-mode") === "dark" ||
+      body?.getAttribute("data-mode") === "dark"
+    );
+  };
+
+  const [isDarkTheme, setIsDarkTheme] = useState(
+    detectDarkTheme()
+  );
+
   const [refreshing, setRefreshing] =
     useState(false);
 
@@ -315,6 +368,30 @@ export default function LiveFeed() {
 
   useEffect(() => {
     loadFeed();
+  }, []);
+
+  useEffect(() => {
+    const updateTheme = () => {
+      setIsDarkTheme(detectDarkTheme());
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme", "data-mode"],
+    });
+
+    if (document.body) {
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-mode"],
+      });
+    }
+
+    return () => observer.disconnect();
   }, []);
 
   const handleRefresh = () => {
@@ -413,6 +490,14 @@ export default function LiveFeed() {
             display: "flex",
             alignItems: "center",
             gap: "8px",
+            background: isDarkTheme
+              ? "#2563eb"
+              : "#0f172a",
+            border: `1px solid ${isDarkTheme
+              ? "#2563eb"
+              : "#0f172a"
+              }`,
+            color: "#ffffff",
           }}
         >
           <RefreshCw
@@ -584,10 +669,14 @@ export default function LiveFeed() {
       {/* Events Container */}
       <div
         style={{
-          background: "#0f172a",
+          background: isDarkTheme
+            ? "#0f172a"
+            : "#ffffff",
           borderRadius: "14px",
           padding: "20px",
-          border: "1px solid #1e293b",
+          border: isDarkTheme
+            ? "1px solid #1e293b"
+            : "1px solid #dbe4ee",
         }}
       >
         {/* Events Header */}
@@ -607,7 +696,9 @@ export default function LiveFeed() {
           <h2
             style={{
               margin: 0,
-              color: "#f1f5f9",
+              color: isDarkTheme
+                ? "#f1f5f9"
+                : "#0f172a",
               fontSize: "18px",
             }}
           >

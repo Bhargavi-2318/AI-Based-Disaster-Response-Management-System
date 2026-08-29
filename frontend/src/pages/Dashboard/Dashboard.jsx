@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import {
+  RefreshCcwDot,
+  Users,
+  Package,
+  Building2,
+} from "lucide-react";
 import { MapContainer, TileLayer, CircleMarker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import DashboardCard from "../../components/Cards/DashboardCard";
@@ -25,9 +31,14 @@ const formatNumber = (value) => {
 
 
 function Dashboard() {
+  const location = useLocation();
+  const isAnalyticsPage = location.pathname === "/ai-analytics";
+
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastDashboardSync, setLastDashboardSync] = useState(null);
 
   const [resourcesData, setResourcesData] = useState([]);
   const [teamSummary, setTeamSummary] = useState(null);
@@ -115,9 +126,12 @@ function Dashboard() {
     loadDashboard();
   }, []);
 
-  const loadDashboard = async () => {
+  const loadDashboard = async ({ refresh = false } = {}) => {
     try {
       setError("");
+      if (refresh) {
+        setRefreshing(true);
+      }
 
       const cachedDashboard =
         sessionStorage.getItem("dashboardAnalytics");
@@ -245,6 +259,10 @@ function Dashboard() {
       setError("Unable to load dashboard data.");
     } finally {
       setLoading(false);
+      setLastDashboardSync(new Date());
+      if (refresh) {
+        setRefreshing(false);
+      }
     }
   };
 
@@ -262,7 +280,6 @@ function Dashboard() {
   const highRisk = zones.severity?.high ?? 0;
   const mediumRisk = zones.severity?.medium ?? 0;
   const lowRisk = zones.severity?.low ?? 0;
-  const criticalRisk = zones.severity?.critical ?? 0;
 
   const totalResources =
     resources.total ??
@@ -395,12 +412,51 @@ function Dashboard() {
     };
   }, [aiZone?.id, aiZone?.zone_id]);
 
-  const normalizeDemand = (data) => ({
-    food_needed: Number(data?.food_needed ?? data?.prediction?.food_needed ?? data?.adjusted_demand?.food_needed ?? data?.food ?? 0),
-    water_needed: Number(data?.water_needed ?? data?.prediction?.water_needed ?? data?.adjusted_demand?.water_needed ?? data?.water ?? 0),
-    medical_needed: Number(data?.medical_needed ?? data?.prediction?.medical_needed ?? data?.adjusted_demand?.medical_needed ?? data?.medical ?? 0),
-    shelter_needed: Number(data?.shelter_needed ?? data?.prediction?.shelter_needed ?? data?.adjusted_demand?.shelter_needed ?? data?.shelter ?? 0),
-  });
+  const normalizeDemand = (data) => {
+    const source =
+      data?.demand ??
+      data?.prediction ??
+      data?.adjusted_demand ??
+      data ??
+      {};
+
+    return {
+      food_needed: Number(
+        source?.food_needed ??
+        source?.food_packets ??
+        source?.food ??
+        0
+      ),
+      water_needed: Number(
+        source?.water_needed ??
+        source?.water_liters ??
+        source?.water ??
+        0
+      ),
+      medical_needed: Number(
+        source?.medical_needed ??
+        source?.medical_kits ??
+        source?.medical ??
+        0
+      ),
+      shelter_needed: Number(
+        source?.shelter_needed ??
+        source?.shelter_capacity ??
+        source?.shelter ??
+        0
+      ),
+      rescue_vehicles: Number(
+        source?.rescue_vehicles ??
+        source?.rescue_vehicle ??
+        0
+      ),
+      personnel_needed: Number(
+        source?.personnel_needed ??
+        source?.personnel ??
+        0
+      ),
+    };
+  };
 
   const normalizeConfidence = (data) => {
     const raw = Number(
@@ -423,13 +479,19 @@ function Dashboard() {
   };
   const normalizePredictionInterval = (data) => {
     const interval =
+      data?.prediction_range_95 ??
       data?.prediction_interval_95 ??
       data?.confidence_interval_95 ??
       data?.confidence_interval ??
       {};
 
-    const getRange = (key) => {
-      const value = interval?.[key] ?? {};
+    const getRange = (...keys) => {
+      const value =
+        keys.reduce(
+          (found, key) => found ?? interval?.[key],
+          null
+        ) ?? {};
+
       const lower = Number(value?.lower);
       const upper = Number(value?.upper);
 
@@ -444,10 +506,14 @@ function Dashboard() {
     };
 
     return {
-      food: getRange("food"),
-      water: getRange("water"),
-      medical: getRange("medical"),
-      shelter: getRange("shelter"),
+      food: getRange("food", "food_packets", "food_needed"),
+      water: getRange("water", "water_liters", "water_needed"),
+      medical: getRange("medical", "medical_kits", "medical_needed"),
+      shelter: getRange(
+        "shelter",
+        "shelter_capacity",
+        "shelter_needed"
+      ),
     };
   };
 
@@ -475,9 +541,9 @@ function Dashboard() {
             const zoneId = zone?.id ?? zone?.zone_id;
 
             const response = await fetch(
-              `http://127.0.0.1:8000/zone-prediction/${zoneId}`,
+              `http://127.0.0.1:8000/predict/demand/${zoneId}`,
               {
-                method: "GET",
+                method: "POST",
                 headers: {
                   Accept: "application/json",
                 },
@@ -497,6 +563,8 @@ function Dashboard() {
               demand: normalizeDemand(data),
               confidence: normalizeConfidence(data),
               predictionInterval: normalizePredictionInterval(data),
+              method: data?.method ?? "unknown",
+              modelVersion: data?.model_version ?? "1.0",
             };
           })
         );
@@ -797,6 +865,39 @@ function Dashboard() {
       )
       : 0;
 
+  const dashboardResourceGroups = resourcesData.reduce(
+    (groups, resource) => {
+      const name = String(
+        resource?.name || `Resource #${resource?.id ?? "unknown"}`
+      ).trim();
+
+      const key = name.toLowerCase();
+
+      if (!groups[key]) {
+        groups[key] = {
+          key,
+          name,
+          available: 0,
+          deployed: 0,
+        };
+      }
+
+      groups[key].available += Number(
+        resource?.quantity_available ?? 0
+      );
+
+      groups[key].deployed += Number(
+        resource?.quantity_deployed ?? 0
+      );
+
+      return groups;
+    },
+    {}
+  );
+
+  const uniqueDashboardResources =
+    Object.values(dashboardResourceGroups);
+
   /*
    * RESOURCE ALLOCATION INTELLIGENCE
    * Uses backend resource fields when available.
@@ -1010,7 +1111,7 @@ function Dashboard() {
     ? Math.round((mapLowRisk / mapActiveZones) * 100)
     : 0;
 
-  const mapLiveZoneSummary = [...activeAiZones].slice(0, 6);
+  const mapLiveZoneSummary = [...activeAiZones].slice(0, 9);
 
   const getZoneDisplayName = (zone) =>
     zone?.name || zone?.zone_name || "Unnamed Zone";
@@ -1092,7 +1193,6 @@ function Dashboard() {
   };
 
   const disasterTypes = [
-    "Earthquake",
     "Flood",
     "Cyclone",
     "Landslide",
@@ -1311,6 +1411,17 @@ function Dashboard() {
       zoneName: zone.name,
     }));
 
+  // Normalize the backend confidence field before rendering it.
+  // Supports confidence, confidence_level, model_confidence, and prediction_confidence.
+  const predictionConfidence = normalizeConfidence(demandPrediction);
+  const selectedDemand = normalizeDemand(demandPrediction);
+  const selectedPredictionInterval =
+    normalizePredictionInterval(demandPrediction);
+  const predictionMethod =
+    demandPrediction?.method ?? "unknown";
+  const predictionModelVersion =
+    demandPrediction?.model_version ?? "1.0";
+
   /*
     IMPORTANT:
     Do not show KPI cards with temporary zero values.
@@ -1370,7 +1481,7 @@ function Dashboard() {
         .dashboard-page .demand-intelligence-header p {
           margin: 5px 0 0;
           color: #94a3b8;
-          font-size: 11px;
+          font-size: 14px;
         }
 
         .dashboard-page .demand-intelligence-live {
@@ -1379,7 +1490,7 @@ function Dashboard() {
           border-radius: 999px;
           color: #4ade80;
           background: rgba(34, 197, 94, 0.07);
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 0.8px;
           white-space: nowrap;
@@ -1401,7 +1512,7 @@ function Dashboard() {
         .dashboard-page .demand-intelligence-metric span {
           display: block;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 0.9px;
         }
@@ -1445,7 +1556,7 @@ function Dashboard() {
         .dashboard-page .demand-zone-card-header strong {
           display: block;
           color: #f8fafc;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 800;
         }
 
@@ -1453,13 +1564,13 @@ function Dashboard() {
           display: block;
           margin-top: 3px;
           color: #64748b;
-          font-size: 9px;
+          font-size: 12px;
         }
 
         .dashboard-page .demand-zone-card-header em {
           padding: 4px 7px;
           border-radius: 999px;
-          font-size: 7px;
+          font-size: 10px;
           font-style: normal;
           font-weight: 850;
           letter-spacing: 0.5px;
@@ -1496,7 +1607,7 @@ function Dashboard() {
         .dashboard-page .demand-zone-metrics span {
           display: block;
           color: #64748b;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 800;
           letter-spacing: 0.6px;
         }
@@ -1506,7 +1617,7 @@ function Dashboard() {
           margin-top: 4px;
           overflow: hidden;
           color: #e2e8f0;
-          font-size: 11px;
+          font-size: 14px;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
@@ -1517,7 +1628,7 @@ function Dashboard() {
           gap: 8px;
           margin-top: 10px;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
         }
 
         .dashboard-page .demand-zone-empty {
@@ -1527,7 +1638,7 @@ function Dashboard() {
           border-radius: 11px;
           color: #64748b;
           text-align: center;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         body.light-theme .dashboard-page .demand-zone-card {
@@ -1568,7 +1679,7 @@ function Dashboard() {
 
         .dashboard-page .demand-intelligence-footer span {
           color: #64748b;
-          font-size: 9px;
+          font-size: 12px;
         }
 
         .dashboard-page .demand-intelligence-confidence {
@@ -1607,6 +1718,10 @@ function Dashboard() {
         }
 
         @media (max-width: 900px) {
+          .dashboard-page .demand-selected-zone-range > div:last-child {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          }
+
           .dashboard-page .demand-intelligence-grid,
           .dashboard-page .demand-zone-summary-grid {
             grid-template-columns: 1fr;
@@ -1659,7 +1774,7 @@ function Dashboard() {
           width: 30px;
           text-align: right;
           color: #334155 !important;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 700;
           line-height: 1;
         }
@@ -1685,7 +1800,7 @@ function Dashboard() {
         .dashboard-page .team-deployment-header p {
           margin: 5px 0 0;
           color: var(--text-secondary, #64748b);
-          font-size: 12px;
+          font-size: 14px;
         }
 
         .dashboard-page .team-deployment-action {
@@ -1694,7 +1809,7 @@ function Dashboard() {
           border: 1px solid rgba(96, 165, 250, 0.35);
           border-radius: 8px;
           color: #60a5fa;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 700;
           text-decoration: none;
           white-space: nowrap;
@@ -1702,7 +1817,7 @@ function Dashboard() {
 
         .dashboard-page .team-deployment-overview {
           display: grid;
-          grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.5fr);
+          grid-template-columns: minmax(300px, 1.05fr) minmax(0, 1.45fr);
           gap: 12px;
         }
 
@@ -1730,7 +1845,7 @@ function Dashboard() {
         .dashboard-page .team-summary-card span {
           display: block;
           color: #94a3b8;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: 1.1px;
         }
@@ -1751,7 +1866,7 @@ function Dashboard() {
         .dashboard-page .team-force-number span,
         .dashboard-page .team-readiness-top p {
           color: #cbd5e1;
-          font-size: 11px;
+          font-size: 14px;
         }
 
         .dashboard-page .team-readiness-top p {
@@ -1760,9 +1875,9 @@ function Dashboard() {
 
         .dashboard-page .team-readiness-ring {
           --team-readiness: 0%;
-          width: 82px;
-          height: 82px;
-          flex: 0 0 82px;
+          width: 108px;
+          height: 108px;
+          flex: 0 0 108px;
           display: grid;
           place-items: center;
           border-radius: 50%;
@@ -1774,8 +1889,8 @@ function Dashboard() {
         }
 
         .dashboard-page .team-readiness-ring > div {
-          width: 62px;
-          height: 62px;
+          width: 82px;
+          height: 82px;
           display: grid;
           place-items: center;
           align-content: center;
@@ -1785,14 +1900,14 @@ function Dashboard() {
 
         .dashboard-page .team-readiness-ring strong {
           color: #ffffff;
-          font-size: 16px;
+          font-size: 24px;
           line-height: 1;
         }
 
         .dashboard-page .team-readiness-ring span {
           margin-top: 3px;
           color: #94a3b8;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: 0.8px;
         }
@@ -1808,7 +1923,7 @@ function Dashboard() {
         .dashboard-page .team-readiness-status span:first-child {
           display: block;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 0.9px;
         }
@@ -1817,12 +1932,12 @@ function Dashboard() {
           display: block;
           margin-top: 4px;
           color: #f8fafc;
-          font-size: 13px;
+          font-size: 15px;
         }
 
         .dashboard-page .team-operational-count {
           color: #94a3b8;
-          font-size: 10px;
+          font-size: 13px;
           white-space: nowrap;
         }
 
@@ -1843,6 +1958,17 @@ function Dashboard() {
           transition: width 0.45s ease;
         }
 
+        /* Readability: keep the readiness score clearly visible on the command dashboard. */
+        .dashboard-page .team-readiness-ring > div strong {
+          font-size: 24px;
+          font-weight: 900;
+        }
+
+        .dashboard-page .team-readiness-ring > div span {
+          font-size: 10px;
+          font-weight: 900;
+        }
+
         .dashboard-page .team-status-panel {
           padding: 16px;
           border: 1px solid #1e293b;
@@ -1860,7 +1986,7 @@ function Dashboard() {
 
         .dashboard-page .team-status-heading strong {
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 700;
         }
 
@@ -1871,7 +1997,7 @@ function Dashboard() {
 
         .dashboard-page .team-status-row {
           display: grid;
-          grid-template-columns: 82px minmax(80px, 1fr) 34px 38px;
+          grid-template-columns: 92px minmax(90px, 1fr) 40px 44px;
           align-items: center;
           gap: 9px;
         }
@@ -1885,7 +2011,7 @@ function Dashboard() {
 
         .dashboard-page .team-status-name strong {
           color: #cbd5e1;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .team-status-dot {
@@ -1911,13 +2037,13 @@ function Dashboard() {
 
         .dashboard-page .team-status-value {
           color: #f8fafc;
-          font-size: 13px;
+          font-size: 15px;
           text-align: right;
         }
 
         .dashboard-page .team-status-percent {
           color: #64748b;
-          font-size: 9px;
+          font-size: 12px;
           text-align: right;
         }
 
@@ -1948,7 +2074,7 @@ function Dashboard() {
           display: block;
           margin-top: 4px;
           color: #64748b;
-          font-size: 9px;
+          font-size: 12px;
           line-height: 1.3;
         }
 
@@ -1972,7 +2098,7 @@ function Dashboard() {
 
         @media (max-width: 900px) {
           .dashboard-page .map-coverage-detail-header strong {
-            font-size: 13px;
+            font-size: 15px;
           }
 
           .dashboard-page .map-live-zone-grid {
@@ -2068,7 +2194,7 @@ function Dashboard() {
         .dashboard-page .disaster-distribution-subtitle {
           margin: 5px 0 0;
           color: #64748b;
-          font-size: 11px;
+          font-size: 14px;
         }
 
         .dashboard-page .disaster-total {
@@ -2083,7 +2209,7 @@ function Dashboard() {
         .dashboard-page .disaster-total span {
           display: block;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 1px;
         }
@@ -2153,7 +2279,7 @@ function Dashboard() {
 
         .dashboard-page .disaster-type-info strong {
           color: #e2e8f0;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 750;
         }
 
@@ -2186,7 +2312,7 @@ function Dashboard() {
           border-radius: 5px;
           color: #a78bfa;
           background: rgba(139, 92, 246, 0.08);
-          font-size: 7px !important;
+          font-size: 10px !important;
           font-weight: 800 !important;
           letter-spacing: 0.7px;
         }
@@ -2194,7 +2320,7 @@ function Dashboard() {
         .dashboard-page .disaster-count {
           min-width: 25px;
           color: #cbd5e1;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 800;
           text-align: right;
           animation: disasterCountAppear 0.5s ease both;
@@ -2294,7 +2420,7 @@ function Dashboard() {
           padding-top: 13px;
           border-top: 1px solid #1e293b;
           color: #475569;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 0.9px;
         }
@@ -2304,7 +2430,7 @@ function Dashboard() {
           align-items: center;
           gap: 6px;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 600;
           letter-spacing: 0;
         }
@@ -2531,7 +2657,7 @@ function Dashboard() {
         .dashboard-page .map-coverage-detail-header span:first-child {
           display: block;
           color: #38bdf8;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
           letter-spacing: 1px;
         }
@@ -2550,7 +2676,7 @@ function Dashboard() {
           border-radius: 999px;
           color: #64748b;
           background: rgba(56, 189, 248, 0.04);
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 750;
         }
 
@@ -2580,13 +2706,13 @@ function Dashboard() {
           align-items: center;
           gap: 6px;
           color: #94a3b8;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 800;
         }
 
         .dashboard-page .map-coverage-bar-row > div:first-child strong {
           color: #cbd5e1;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .map-coverage-dot {
@@ -2666,7 +2792,7 @@ function Dashboard() {
         .dashboard-page .map-selected-zone-card > span {
           display: block;
           color: #a78bfa;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
           letter-spacing: 0.9px;
         }
@@ -2675,7 +2801,7 @@ function Dashboard() {
           display: block;
           margin-top: 6px;
           color: #e2e8f0;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 800;
         }
 
@@ -2690,7 +2816,7 @@ function Dashboard() {
         .dashboard-page .map-selected-zone-meta em {
           padding: 4px 6px;
           border-radius: 5px;
-          font-size: 9px;
+          font-size: 12px;
           font-style: normal;
           font-weight: 850;
         }
@@ -2715,7 +2841,7 @@ function Dashboard() {
 
         .dashboard-page .map-selected-zone-meta b {
           color: #c4b5fd;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 850;
         }
 
@@ -2728,7 +2854,7 @@ function Dashboard() {
           padding-top: 9px;
           border-top: 1px solid rgba(71, 105, 155, 0.14);
           color: #475569;
-          font-size: 9px;
+          font-size: 12px;
         }
 
         .dashboard-page .map-coverage-live {
@@ -2766,7 +2892,7 @@ function Dashboard() {
         .dashboard-page .map-live-zone-status-header span:first-child {
           display: block;
           color: #38bdf8;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
           letter-spacing: 0.9px;
         }
@@ -2775,13 +2901,13 @@ function Dashboard() {
           display: block;
           margin-top: 3px;
           color: #cbd5e1;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 700;
         }
 
         .dashboard-page .map-live-zone-status-header > span:last-child {
           color: #475569;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 750;
         }
 
@@ -2798,7 +2924,10 @@ function Dashboard() {
           border-radius: 8px;
           outline: none;
           text-align: left;
-          background: rgba(7, 16, 30, 0.48);
+          appearance: none;
+          -webkit-appearance: none;
+          background: rgba(7, 16, 30, 0.48) !important;
+          color: inherit;
           cursor: pointer;
           transition: transform 0.2s ease, border-color 0.2s ease,
             background 0.2s ease, box-shadow 0.2s ease;
@@ -2806,9 +2935,54 @@ function Dashboard() {
 
         .dashboard-page .map-live-zone-chip:hover {
           transform: translateY(-2px);
-          background: rgba(14, 30, 50, 0.72);
+          background: rgba(14, 30, 50, 0.72) !important;
           border-color: rgba(56, 189, 248, 0.30);
           box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Light theme: keep live zone cards clean and readable.
+           Explicit button reset prevents browser/native grey button styling. */
+        html.light-theme .dashboard-page .map-live-zone-chip,
+        body.light-theme .dashboard-page .map-live-zone-chip {
+          background: #ffffff !important;
+          border-color: #dbe3ec;
+          color: #0f172a;
+          -webkit-appearance: none;
+          appearance: none;
+        }
+
+        html.light-theme .dashboard-page .map-live-zone-chip:hover,
+        body.light-theme .dashboard-page .map-live-zone-chip:hover {
+          background: #f8fafc !important;
+          border-color: #93c5fd;
+          box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        }
+
+        html.light-theme .dashboard-page .map-live-zone-chip-top > span,
+        body.light-theme .dashboard-page .map-live-zone-chip-top > span {
+          color: #334155;
+        }
+
+        html.light-theme .dashboard-page .map-live-zone-chip-bottom,
+        body.light-theme .dashboard-page .map-live-zone-chip-bottom {
+          color: #64748b;
+        }
+
+        html.light-theme .dashboard-page .map-live-zone-chip-top > strong,
+        body.light-theme .dashboard-page .map-live-zone-chip-top > strong {
+          color: #7c3aed;
+        }
+
+        html.dark-theme .dashboard-page .map-live-zone-chip,
+        body.dark-theme .dashboard-page .map-live-zone-chip {
+          background: rgba(7, 16, 30, 0.48) !important;
+          border-color: rgba(71, 105, 155, 0.18);
+          color: #f8fafc;
+        }
+
+        html.dark-theme .dashboard-page .map-live-zone-chip:hover,
+        body.dark-theme .dashboard-page .map-live-zone-chip:hover {
+          background: rgba(14, 30, 50, 0.72) !important;
         }
 
         .dashboard-page .map-live-zone-chip:focus-visible {
@@ -2831,7 +3005,7 @@ function Dashboard() {
           gap: 5px;
           overflow: hidden;
           color: #cbd5e1;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 800;
           white-space: nowrap;
           text-overflow: ellipsis;
@@ -2861,20 +3035,20 @@ function Dashboard() {
 
         .dashboard-page .map-live-zone-chip-top > strong {
           color: #c4b5fd;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
         }
 
         .dashboard-page .map-live-zone-chip-bottom {
           margin-top: 5px;
           color: #475569;
-          font-size: 6px;
+          font-size: 9px;
           font-weight: 650;
         }
 
         .dashboard-page .map-live-zone-chip-bottom em {
           font-style: normal;
-          font-size: 6px;
+          font-size: 9px;
           font-weight: 850;
         }
 
@@ -2952,7 +3126,7 @@ function Dashboard() {
         .dashboard-page .map-operations-label {
           display: block;
           color: #38bdf8;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 850;
           letter-spacing: 1.05px;
         }
@@ -2961,7 +3135,7 @@ function Dashboard() {
           display: block;
           margin-top: 4px;
           color: #e2e8f0;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 750;
           letter-spacing: -0.1px;
         }
@@ -2975,7 +3149,7 @@ function Dashboard() {
           border-radius: 999px;
           color: #86efac;
           background: rgba(34, 197, 94, 0.06);
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 850;
           letter-spacing: 0.6px;
         }
@@ -3002,14 +3176,14 @@ function Dashboard() {
 
         .dashboard-page .ai-zone-score-list-header > span {
           color: #a78bfa;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 850;
           letter-spacing: 1px;
         }
 
         .dashboard-page .ai-zone-score-list-header small {
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .ai-zone-score-grid {
@@ -3070,7 +3244,7 @@ function Dashboard() {
           min-width: 0;
           overflow: hidden;
           color: #cbd5e1;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 750;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -3078,7 +3252,7 @@ function Dashboard() {
 
         .dashboard-page .ai-zone-score-value {
           flex: 0 0 auto;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 850;
         }
 
@@ -3132,12 +3306,12 @@ function Dashboard() {
 
         .dashboard-page .ai-zone-score-card-bottom small {
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .ai-zone-score-card-bottom em {
           font-style: normal;
-          font-size: 6px;
+          font-size: 9px;
           font-weight: 850;
           letter-spacing: 0.6px;
         }
@@ -3207,7 +3381,7 @@ function Dashboard() {
         .dashboard-page .ai-zone-selector-copy span {
           display: block;
           color: #38bdf8;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 850;
           letter-spacing: 1px;
         }
@@ -3216,7 +3390,7 @@ function Dashboard() {
           display: block;
           margin-top: 4px;
           color: #94a3b8;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 600;
         }
 
@@ -3229,7 +3403,7 @@ function Dashboard() {
           outline: none;
           background: #0b1729;
           color: #e2e8f0;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 700;
           cursor: pointer;
           transition:
@@ -3287,14 +3461,14 @@ function Dashboard() {
           margin-top: 14px;
           margin-bottom: 10px;
           color: #60a5fa;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 0.8px;
         }
 
         .dashboard-page .ai-recommendations-hint {
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 600;
           letter-spacing: 0;
         }
@@ -3352,7 +3526,7 @@ function Dashboard() {
           border-radius: 8px;
           color: #86efac;
           background: rgba(34, 197, 94, 0.10);
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 900;
         }
 
@@ -3364,13 +3538,13 @@ function Dashboard() {
         .dashboard-page .ai-recommendation-text {
           min-width: 0;
           color: #e2e8f0;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 700;
         }
 
         .dashboard-page .ai-recommendation-state {
           color: #4ade80;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 850;
           letter-spacing: 0.7px;
           white-space: nowrap;
@@ -3538,7 +3712,7 @@ function Dashboard() {
         .dashboard-page .map-operation-metric > span {
           display: block;
           color: #64748b;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 850;
           letter-spacing: 0.75px;
           white-space: nowrap;
@@ -3557,7 +3731,7 @@ function Dashboard() {
           display: block;
           margin-top: 5px;
           color: #64748b;
-          font-size: 7px;
+          font-size: 10px;
           line-height: 1.25;
         }
 
@@ -3585,7 +3759,7 @@ function Dashboard() {
           padding-top: 9px;
           border-top: 1px solid rgba(71, 105, 155, 0.16);
           color: #64748b;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 800;
           letter-spacing: 0.65px;
         }
@@ -3601,7 +3775,7 @@ function Dashboard() {
           align-items: center;
           gap: 5px;
           color: #94a3b8;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 750;
           letter-spacing: 0;
         }
@@ -3631,7 +3805,7 @@ function Dashboard() {
 
         .dashboard-page .map-sync-status {
           color: #475569;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 650;
           letter-spacing: 0;
           white-space: nowrap;
@@ -3807,7 +3981,7 @@ function Dashboard() {
         .dashboard-page .demand-zone-selector-copy span {
           display: block;
           color: #38bdf8;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
           letter-spacing: 1px;
         }
@@ -3816,7 +3990,7 @@ function Dashboard() {
           display: block;
           margin-top: 4px;
           color: #94a3b8;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 600;
         }
 
@@ -3828,7 +4002,7 @@ function Dashboard() {
           border-radius: 9px;
           background: #0b1528;
           color: #e2e8f0;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 700;
           outline: none;
           cursor: pointer;
@@ -3858,13 +4032,13 @@ function Dashboard() {
 
         .dashboard-page .demand-selected-zone-context strong {
           color: #e2e8f0;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
         }
 
         .dashboard-page .demand-selected-zone-context span {
           color: #38bdf8;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
           letter-spacing: 0.8px;
         }
@@ -3903,7 +4077,7 @@ function Dashboard() {
         .dashboard-page .demand-recalibration-metric span {
           display: block;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 800;
           letter-spacing: 0.9px;
         }
@@ -3927,7 +4101,7 @@ function Dashboard() {
           border-radius: 10px;
           background: rgba(8, 17, 31, 0.58);
           color: #94a3b8;
-          font-size: 9px;
+          font-size: 12px;
         }
 
         .dashboard-page .demand-recalibration-status strong {
@@ -3942,7 +4116,7 @@ function Dashboard() {
           border-radius: 9px;
           background: rgba(79, 70, 229, 0.12);
           color: #a5b4fc;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 800;
           cursor: pointer;
         }
@@ -3986,7 +4160,7 @@ function Dashboard() {
            STEP 6 — LIVE DEMAND RECALIBRATION
            ========================================================= */
         .dashboard-page .demand-recalibration-header { margin-bottom: 14px; }
-        .dashboard-page .demand-recalibration-live { padding: 6px 9px; border: 1px solid rgba(56,189,248,.25); border-radius: 999px; color:#38bdf8; background:rgba(56,189,248,.07); font-size:8px; font-weight:850; letter-spacing:.8px; white-space:nowrap; }
+        .dashboard-page .demand-recalibration-live { padding: 6px 9px; border: 1px solid rgba(56,189,248,.25); border-radius: 999px; color:#38bdf8; background:rgba(56,189,248,.07); font-size: 11px; font-weight:850; letter-spacing:.8px; white-space:nowrap; }
         .dashboard-page .demand-recalibration-live.updated { color:#4ade80; border-color:rgba(34,197,94,.3); background:rgba(34,197,94,.08); }
         .dashboard-page .demand-recalibration-live.recalculating { color:#fbbf24; border-color:rgba(245,158,11,.3); background:rgba(245,158,11,.08); }
         .dashboard-page .demand-recalibration-live.scenarios_ready { color:#a5b4fc; border-color:rgba(129,140,248,.3); background:rgba(129,140,248,.08); }
@@ -3994,33 +4168,33 @@ function Dashboard() {
         .dashboard-page .demand-recalibration-assessment { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:12px; padding:12px 14px; border:1px solid rgba(56,189,248,.14); border-radius:10px; background:rgba(8,17,31,.58); }
         .dashboard-page .demand-recalibration-assessment > div { min-width:0; }
         .dashboard-page .demand-recalibration-assessment > div:first-child { display:flex; flex-direction:column; gap:3px; }
-        .dashboard-page .demand-recalibration-assessment span { display:block; color:#64748b; font-size:7px; font-weight:850; letter-spacing:.8px; }
-        .dashboard-page .demand-recalibration-assessment strong { display:block; color:#e2e8f0; font-size:12px; font-weight:850; }
-        .dashboard-page .demand-recalibration-assessment small { color:#64748b; font-size:8px; }
+        .dashboard-page .demand-recalibration-assessment span { display:block; color:#64748b; font-size: 10px; font-weight:850; letter-spacing:.8px; }
+        .dashboard-page .demand-recalibration-assessment strong { display:block; color:#e2e8f0; font-size: 14px; font-weight:850; }
+        .dashboard-page .demand-recalibration-assessment small { color:#64748b; font-size: 11px; }
         .dashboard-page .demand-recalibration-assessment-meta { min-width:120px!important; padding-left:14px; border-left:1px solid #27324a; }
-        .dashboard-page .demand-recalibration-assessment-meta strong { margin-top:4px; color:#38bdf8; font-size:9px; }
+        .dashboard-page .demand-recalibration-assessment-meta strong { margin-top:4px; color:#38bdf8; font-size: 12px; }
         .dashboard-page .demand-recalibration-comparison { display:grid; grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr); align-items:stretch; gap:10px; }
         .dashboard-page .demand-recalibration-demand-block { min-width:0; padding:14px; border:1px solid #27324a; border-radius:11px; background:rgba(15,23,42,.72); }
         .dashboard-page .demand-recalibration-demand-block.updated { border-color:rgba(56,189,248,.32); background:linear-gradient(145deg,rgba(8,35,55,.72),rgba(15,23,42,.82)); }
         .dashboard-page .demand-recalibration-block-header { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:11px; }
-        .dashboard-page .demand-recalibration-block-header span { display:block; color:#94a3b8; font-size:8px; font-weight:850; letter-spacing:.8px; }
+        .dashboard-page .demand-recalibration-block-header span { display:block; color:#94a3b8; font-size: 11px; font-weight:850; letter-spacing:.8px; }
         .dashboard-page .demand-recalibration-demand-block.updated .demand-recalibration-block-header span { color:#38bdf8; }
-        .dashboard-page .demand-recalibration-block-header small { display:block; margin-top:3px; color:#64748b; font-size:8px; }
+        .dashboard-page .demand-recalibration-block-header small { display:block; margin-top:3px; color:#64748b; font-size: 11px; }
         .dashboard-page .demand-recalibration-values { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
         .dashboard-page .demand-recalibration-values > div { min-width:0; padding:8px; border:1px solid rgba(51,65,85,.75); border-radius:8px; background:rgba(8,15,29,.55); }
-        .dashboard-page .demand-recalibration-values span { display:block; color:#64748b; font-size:7px; font-weight:800; letter-spacing:.6px; }
-        .dashboard-page .demand-recalibration-values strong { display:block; margin-top:4px; overflow:hidden; color:#f8fafc; font-size:13px; font-weight:850; text-overflow:ellipsis; white-space:nowrap; }
+        .dashboard-page .demand-recalibration-values span { display:block; color:#64748b; font-size: 10px; font-weight:800; letter-spacing:.6px; }
+        .dashboard-page .demand-recalibration-values strong { display:block; margin-top:4px; overflow:hidden; color:#f8fafc; font-size: 15px; font-weight:850; text-overflow:ellipsis; white-space:nowrap; }
         .dashboard-page .demand-recalibration-demand-block.updated .demand-recalibration-values strong { color:#67e8f9; }
-        .dashboard-page .demand-recalibration-arrow { display:flex; align-items:center; justify-content:center; align-self:center; color:#818cf8; font-size:22px; font-weight:850; }
+        .dashboard-page .demand-recalibration-arrow { display:flex; align-items:center; justify-content:center; align-self:center; color:#818cf8; font-size: 22px; font-weight:850; }
         .dashboard-page .demand-recalibration-status { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:10px; margin-top:12px; padding:11px 13px; border:1px solid rgba(56,189,248,.14); border-radius:10px; background:rgba(8,17,31,.58); }
         .dashboard-page .demand-recalibration-status > div { min-width:0; }
         .dashboard-page .demand-recalibration-status > div + div { padding-left:12px; border-left:1px solid #27324a; }
-        .dashboard-page .demand-recalibration-status span { display:block; color:#64748b; font-size:7px; font-weight:850; letter-spacing:.8px; }
-        .dashboard-page .demand-recalibration-status strong { display:block; margin-top:4px; overflow:hidden; color:#38bdf8; font-size:9px; font-weight:800; line-height:1.35; text-overflow:ellipsis; }
+        .dashboard-page .demand-recalibration-status span { display:block; color:#64748b; font-size: 13px; font-weight:900; letter-spacing:.8px; }
+        .dashboard-page .demand-recalibration-status strong { display:block; margin-top:5px; overflow:hidden; color:#38bdf8; font-size: 15px; font-weight:850; line-height:1.4; text-overflow:ellipsis; }
         .dashboard-page .demand-recalibration-last-updated { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; }
-        .dashboard-page .demand-recalibration-last-updated span { color:#64748b; font-size:7px; font-weight:850; letter-spacing:.8px; }
-        .dashboard-page .demand-recalibration-last-updated strong { color:#cbd5e1; font-size:9px; font-weight:800; }
-        .dashboard-page .scenario-recalibrate-button { width:100%; margin-top:10px; padding:7px 10px; border:1px solid rgba(56,189,248,.24); border-radius:8px; background:rgba(14,116,144,.1); color:#67e8f9; font-size:8px; font-weight:850; cursor:pointer; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+        .dashboard-page .demand-recalibration-last-updated span { color:#64748b; font-size: 10px; font-weight:850; letter-spacing:.8px; }
+        .dashboard-page .demand-recalibration-last-updated strong { color:#cbd5e1; font-size: 12px; font-weight:800; }
+        .dashboard-page .scenario-recalibrate-button { width:100%; margin-top:10px; padding:7px 10px; border:1px solid rgba(56,189,248,.24); border-radius:8px; background:rgba(14,116,144,.1); color:#67e8f9; font-size: 11px; font-weight:850; cursor:pointer; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
         .dashboard-page .scenario-recalibrate-button:hover:not(:disabled) { background:rgba(14,116,144,.2); border-color:rgba(56,189,248,.45); transform:translateY(-1px); }
         .dashboard-page .scenario-recalibrate-button:disabled { opacity:.45; cursor:not-allowed; }
         body.light-theme .dashboard-page .demand-recalibration-assessment { border-color:#dbeafe; background:#f8fafc; }
@@ -4035,7 +4209,7 @@ function Dashboard() {
         body.light-theme .dashboard-page .demand-recalibration-demand-block.updated .demand-recalibration-values strong { color:#0284c7; }
         body.light-theme .dashboard-page .demand-recalibration-status { border-color:#dbeafe; background:#f8fafc; }
         body.light-theme .dashboard-page .demand-recalibration-status > div + div { border-color:#e2e8f0; }
-        body.light-theme .dashboard-page .demand-recalibration-status strong { color:#2563eb; }
+        body.light-theme .dashboard-page .demand-recalibration-status strong { color:#1d4ed8; }
         body.light-theme .dashboard-page .demand-recalibration-last-updated strong { color:#1e293b; }
         body.light-theme .dashboard-page .scenario-recalibrate-button { border-color:#bae6fd; background:#f0f9ff; color:#0369a1; }
         @media (max-width:900px) { .dashboard-page .demand-recalibration-comparison { grid-template-columns:1fr; } .dashboard-page .demand-recalibration-arrow { transform:rotate(90deg); } .dashboard-page .demand-recalibration-status { grid-template-columns:1fr; } .dashboard-page .demand-recalibration-status > div + div { padding-left:0; padding-top:9px; border-left:0; border-top:1px solid #27324a; } body.light-theme .dashboard-page .demand-recalibration-status > div + div { border-color:#e2e8f0; } }
@@ -4095,13 +4269,13 @@ function Dashboard() {
 
         .dashboard-page .scenario-analysis-action {
           flex: 0 0 auto;
-          min-height: 46px;
+          min-height: 48px;
           padding: 0 20px;
           border: 1px solid rgba(168, 85, 247, 0.55);
           border-radius: 11px;
           background: rgba(126, 34, 206, 0.10);
           color: #c084fc;
-          font-size: 13px;
+          font-size: 16px;
           font-weight: 900;
           white-space: nowrap;
           cursor: pointer;
@@ -4120,7 +4294,7 @@ function Dashboard() {
         }
 
         .dashboard-page .scenario-analysis-status {
-          min-height: 48px;
+          min-height: 50px;
           display: flex;
           align-items: center;
           padding: 0 16px;
@@ -4129,12 +4303,15 @@ function Dashboard() {
           border-radius: 11px;
           background: rgba(8, 17, 31, 0.62);
           color: #94a3b8;
-          font-size: 13px;
-          line-height: 1.4;
+          font-size: 17px;
+          font-weight: 650;
+          line-height: 1.45;
         }
 
         .dashboard-page .scenario-analysis-status strong {
           color: #e2e8f0;
+          font-size: 17px;
+          font-weight: 900;
         }
 
         .dashboard-page .scenario-analysis-error {
@@ -4164,7 +4341,7 @@ function Dashboard() {
           gap: 7px;
           margin-bottom: 10px;
           color: #a5b4fc;
-          font-size: 11px;
+          font-size: 14px;
           line-height: 1.35;
           font-weight: 900;
           letter-spacing: 0.45px;
@@ -4179,7 +4356,7 @@ function Dashboard() {
           min-width: 22px;
           border-radius: 7px;
           background: rgba(99, 102, 241, 0.16);
-          font-size: 13px;
+          font-size: 15px;
         }
 
         .dashboard-page .scenario-control-input {
@@ -4213,7 +4390,7 @@ function Dashboard() {
 
         .dashboard-page .scenario-control-input span {
           color: #67e8f9;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 900;
           white-space: nowrap;
         }
@@ -4280,7 +4457,7 @@ function Dashboard() {
         .dashboard-page .scenario-analysis-card p {
           margin: 0;
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
           line-height: 1.4;
         }
 
@@ -4303,7 +4480,7 @@ function Dashboard() {
           align-items: center;
           gap: 7px;
           color: #cbd5e1;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 850;
           letter-spacing: 0.35px;
         }
@@ -4403,7 +4580,7 @@ function Dashboard() {
           min-height: 46px;
           padding: 0 20px;
           border-radius: 11px;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 900;
           white-space: nowrap;
         }
@@ -4445,7 +4622,7 @@ function Dashboard() {
         .dashboard-page .allocation-metric span {
           display: block;
           color: #cbd5e1;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 900;
           letter-spacing: 1px;
         }
@@ -4463,7 +4640,7 @@ function Dashboard() {
           display: block;
           margin-top: 7px;
           color: #64748b;
-          font-size: 11px;
+          font-size: 14px;
           line-height: 1.35;
         }
 
@@ -4593,13 +4770,40 @@ function Dashboard() {
         }
 
         body.light-theme .dashboard-page .scenario-analysis-status {
+          min-height: 50px;
           background: #f8fafc;
-          border-color: #dbe3ef;
-          color: #475569;
+          border-color: #cbd5e1;
+          color: #334155;
+          font-size: 17px;
+          font-weight: 700;
         }
 
         body.light-theme .dashboard-page .scenario-analysis-status strong {
           color: #0f172a;
+          font-size: 17px;
+          font-weight: 900;
+        }
+
+        body.light-theme .dashboard-page .scenario-analysis-action {
+          border-color: #c084fc;
+          background: #f3e8ff;
+          color: #7c3aed;
+          font-size: 16px;
+          font-weight: 900;
+          opacity: 1;
+          box-shadow: 0 2px 8px rgba(124, 58, 237, 0.10);
+        }
+
+        body.light-theme .dashboard-page .scenario-analysis-action:hover:not(:disabled) {
+          background: #ede9fe;
+          border-color: #a855f7;
+          color: #6d28d9;
+        }
+
+        body.light-theme .dashboard-page .scenario-analysis-action:disabled {
+          opacity: 0.75;
+          color: #6d28d9;
+          background: #f3e8ff;
         }
 
         body.light-theme .dashboard-page .scenario-control {
@@ -4711,7 +4915,7 @@ function Dashboard() {
           display: block;
           margin-bottom: 5px;
           color: #a78bfa;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 850;
           letter-spacing: 1.2px;
         }
@@ -4719,7 +4923,7 @@ function Dashboard() {
         .dashboard-page .vulnerability-flow-node strong {
           display: block;
           color: #e2e8f0;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
         }
 
@@ -4727,7 +4931,7 @@ function Dashboard() {
           display: block;
           margin-top: 5px;
           color: #64748b;
-          font-size: 11px;
+          font-size: 14px;
           line-height: 1.45;
         }
 
@@ -4755,7 +4959,7 @@ function Dashboard() {
         .dashboard-page .vulnerability-impact-footer span {
           display: block;
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 850;
           letter-spacing: 0.7px;
         }
@@ -4795,7 +4999,7 @@ function Dashboard() {
         .dashboard-page .vulnerability-demand-heading span {
           display: block;
           color: #cbd5e1;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 900;
           letter-spacing: 0.7px;
         }
@@ -4804,7 +5008,7 @@ function Dashboard() {
           display: block;
           margin-top: 3px;
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .vulnerability-demand-row {
@@ -4822,13 +5026,13 @@ function Dashboard() {
 
         .dashboard-page .vulnerability-demand-row span {
           color: #94a3b8;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 700;
         }
 
         .dashboard-page .vulnerability-demand-row strong {
           color: #f8fafc;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 850;
         }
 
@@ -4847,7 +5051,7 @@ function Dashboard() {
 
         .dashboard-page .vulnerability-adjustment-center span {
           color: #a78bfa;
-          font-size: 10px;
+          font-size: 13px;
           font-weight: 900;
           letter-spacing: 0.8px;
         }
@@ -4862,7 +5066,7 @@ function Dashboard() {
         .dashboard-page .vulnerability-adjustment-center small {
           margin-top: 4px;
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .vulnerability-impact-footer {
@@ -4906,9 +5110,40 @@ function Dashboard() {
           border-color: #e2e8f0;
         }
 
+        body.light-theme .dashboard-page .vulnerability-demand-row span {
+          color: #475569;
+          font-size: 14px;
+          font-weight: 750;
+        }
+
+        body.light-theme .dashboard-page .vulnerability-demand-row strong {
+          color: #0f172a;
+          font-size: 15px;
+          font-weight: 900;
+        }
+
         body.light-theme .dashboard-page .vulnerability-adjustment-center {
-          border-color: #e9d5ff;
+          border-color: #d8b4fe;
           background: #faf5ff;
+        }
+
+        body.light-theme .dashboard-page .vulnerability-adjustment-center span {
+          color: #7c3aed;
+          font-size: 13px;
+          font-weight: 900;
+          letter-spacing: 0.8px;
+        }
+
+        body.light-theme .dashboard-page .vulnerability-adjustment-center strong {
+          color: #6d28d9;
+          font-size: 30px;
+          font-weight: 900;
+        }
+
+        body.light-theme .dashboard-page .vulnerability-adjustment-center small {
+          color: #475569;
+          font-size: 13px;
+          font-weight: 650;
         }
 
         /* UI POLISH — clearer hierarchy and presentation */
@@ -4930,7 +5165,7 @@ function Dashboard() {
 
         .dashboard-page .vulnerability-impact-panel .panel-header p {
           margin-top: 7px;
-          font-size: 13px;
+          font-size: 15px;
           line-height: 1.5;
           color: #94a3b8;
         }
@@ -4953,7 +5188,7 @@ function Dashboard() {
 
         .dashboard-page .vulnerability-flow-node small {
           margin-top: 8px;
-          font-size: 11px;
+          font-size: 14px;
         }
 
         .dashboard-page .vulnerability-flow-arrow {
@@ -4972,7 +5207,7 @@ function Dashboard() {
         }
 
         .dashboard-page .vulnerability-factor-card span {
-          font-size: 10px;
+          font-size: 13px;
           letter-spacing: 0.8px;
         }
 
@@ -4996,12 +5231,12 @@ function Dashboard() {
         }
 
         .dashboard-page .vulnerability-demand-heading span {
-          font-size: 11px;
+          font-size: 14px;
         }
 
         .dashboard-page .vulnerability-demand-heading small {
           margin-top: 5px;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .vulnerability-demand-row {
@@ -5009,11 +5244,11 @@ function Dashboard() {
         }
 
         .dashboard-page .vulnerability-demand-row span {
-          font-size: 12px;
+          font-size: 14px;
         }
 
         .dashboard-page .vulnerability-demand-row strong {
-          font-size: 13px;
+          font-size: 15px;
         }
 
         .dashboard-page .vulnerability-adjustment-center {
@@ -5023,7 +5258,7 @@ function Dashboard() {
         }
 
         .dashboard-page .vulnerability-adjustment-center span {
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .vulnerability-adjustment-center strong {
@@ -5033,7 +5268,7 @@ function Dashboard() {
 
         .dashboard-page .vulnerability-adjustment-center small {
           margin-top: 7px;
-          font-size: 10px;
+          font-size: 13px;
         }
 
         .dashboard-page .vulnerability-impact-footer {
@@ -5043,7 +5278,7 @@ function Dashboard() {
         }
 
         .dashboard-page .vulnerability-impact-footer span {
-          font-size: 10px;
+          font-size: 13px;
           letter-spacing: 0.7px;
         }
 
@@ -5192,7 +5427,7 @@ function Dashboard() {
           display: block;
           margin-top: 5px;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
         }
 
         .dashboard-page .step7-backend-evidence {
@@ -5208,7 +5443,7 @@ function Dashboard() {
 
         .dashboard-page .step7-backend-evidence span {
           color: #64748b;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 850;
           letter-spacing: 0.8px;
         }
@@ -5216,14 +5451,14 @@ function Dashboard() {
         .dashboard-page .step7-backend-evidence strong {
           margin-top: 4px;
           color: #38bdf8;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 850;
         }
 
         .dashboard-page .step7-backend-evidence small {
           margin-top: 3px;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
         }
 
         .dashboard-page .step7-response-scenario-grid {
@@ -5280,28 +5515,28 @@ function Dashboard() {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 28px;
-          height: 28px;
-          flex: 0 0 28px;
+          width: 32px;
+          height: 32px;
+          flex: 0 0 32px;
           border: 1px solid rgba(99, 102, 241, 0.28);
           border-radius: 8px;
           color: #a5b4fc;
           background: rgba(79, 70, 229, 0.08);
-          font-size: 9px;
-          font-weight: 850;
+          font-size: 14px;
+          font-weight: 900;
         }
 
         .dashboard-page .step7-scenario-card-header h3 {
-          margin: 1px 0 3px;
+          margin: 1px 0 4px;
           color: #f8fafc;
-          font-size: 13px;
-          font-weight: 800;
+          font-size: 18px;
+          font-weight: 850;
         }
 
         .dashboard-page .step7-scenario-card-header p {
           margin: 0;
           color: #64748b;
-          font-size: 8px;
+          font-size: 13px;
           line-height: 1.45;
         }
 
@@ -5311,7 +5546,7 @@ function Dashboard() {
           border: 1px solid #334155;
           border-radius: 999px;
           color: #64748b;
-          font-size: 6px;
+          font-size: 9px;
           font-weight: 850;
           letter-spacing: 0.7px;
           white-space: nowrap;
@@ -5344,7 +5579,7 @@ function Dashboard() {
 
         .dashboard-page .step7-source-main > span {
           color: #64748b;
-          font-size: 6px;
+          font-size: 9px;
           font-weight: 850;
           letter-spacing: 0.8px;
         }
@@ -5353,7 +5588,7 @@ function Dashboard() {
           min-width: 0;
           overflow: hidden;
           color: #cbd5e1;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 750;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -5375,14 +5610,14 @@ function Dashboard() {
           border-radius: 999px;
           color: #4ade80;
           background: rgba(34, 197, 94, 0.06);
-          font-size: 6px;
+          font-size: 9px;
           font-weight: 900;
           letter-spacing: 0.7px;
         }
 
         .dashboard-page .step7-source-api > strong {
           color: #38bdf8;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 800;
           white-space: nowrap;
         }
@@ -5390,13 +5625,23 @@ function Dashboard() {
         .dashboard-page .step7-source-api > small {
           color: #94a3b8;
           font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 650;
           white-space: nowrap;
         }
 
         .dashboard-page .step7-scenario-metrics {
           margin-top: 11px;
+        }
+
+        .dashboard-page .step7-response-scenario-card .scenario-analysis-metric span {
+          font-size: 15px;
+          font-weight: 900;
+        }
+
+        .dashboard-page .step7-response-scenario-card .scenario-analysis-metric strong {
+          font-size: 17px;
+          font-weight: 900;
         }
 
         .dashboard-page .step7-scenario-footer {
@@ -5411,7 +5656,8 @@ function Dashboard() {
 
         .dashboard-page .step7-scenario-footer > span {
           color: #64748b;
-          font-size: 7px;
+          font-size: 12px;
+          font-weight: 650;
           line-height: 1.35;
         }
 
@@ -5419,8 +5665,9 @@ function Dashboard() {
           width: auto;
           flex: 0 0 auto;
           margin-top: 0;
-          padding: 6px 8px;
-          font-size: 7px;
+          padding: 7px 10px;
+          font-size: 12px;
+          font-weight: 900;
         }
 
         body.light-theme .dashboard-page .step7-backend-evidence {
@@ -5449,17 +5696,49 @@ function Dashboard() {
         }
 
         body.light-theme .dashboard-page .step7-scenario-number {
+          width: 32px;
+          height: 32px;
+          flex-basis: 32px;
           border-color: #c7d2fe;
-          color: #4338ca;
+          color: #3730a3;
           background: #eef2ff;
+          font-size: 14px;
+          font-weight: 900;
         }
 
         body.light-theme .dashboard-page .step7-scenario-card-header h3 {
           color: #0f172a;
+          font-size: 18px;
+          font-weight: 850;
         }
 
         body.light-theme .dashboard-page .step7-scenario-card-header p {
-          color: #64748b;
+          color: #475569;
+          font-size: 13px;
+          font-weight: 650;
+        }
+
+        body.light-theme .dashboard-page .step7-response-scenario-card .scenario-analysis-metric span {
+          color: #1e3a5f;
+          font-size: 15px;
+          font-weight: 900;
+        }
+
+        body.light-theme .dashboard-page .step7-response-scenario-card .scenario-analysis-metric strong {
+          color: #0f172a;
+          font-size: 17px;
+          font-weight: 900;
+        }
+
+        body.light-theme .dashboard-page .step7-scenario-footer > span {
+          color: #475569;
+          font-size: 12px;
+          font-weight: 700;
+        }
+
+        body.light-theme .dashboard-page .step7-scenario-footer .scenario-recalibrate-button {
+          font-size: 12px;
+          font-weight: 900;
         }
 
         body.light-theme .dashboard-page .step7-scenario-status {
@@ -5565,7 +5844,7 @@ function Dashboard() {
           border-radius: 999px;
           background: rgba(8, 17, 31, 0.58);
           color: #7dd3fc;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 850;
           letter-spacing: 0.8px;
           white-space: nowrap;
@@ -5600,7 +5879,7 @@ function Dashboard() {
           border-bottom: 1px solid #263247;
           background: rgba(15, 23, 42, 0.88);
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 850;
           letter-spacing: 0.85px;
           text-align: right;
@@ -5653,7 +5932,7 @@ function Dashboard() {
           padding: 13px 14px;
           border-bottom: 1px solid rgba(30, 41, 59, 0.72);
           color: #cbd5e1;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 700;
           text-align: right;
           white-space: nowrap;
@@ -5683,7 +5962,7 @@ function Dashboard() {
           overflow: hidden;
           max-width: 100%;
           color: #e2e8f0;
-          font-size: 11px;
+          font-size: 14px;
           font-weight: 850;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -5693,7 +5972,7 @@ function Dashboard() {
           overflow: hidden;
           max-width: 100%;
           color: #64748b;
-          font-size: 8px;
+          font-size: 11px;
           font-weight: 650;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -5736,7 +6015,7 @@ function Dashboard() {
           border-radius: 999px;
           background: rgba(56, 189, 248, 0.08);
           color: #7dd3fc;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 850;
           font-variant-numeric: tabular-nums;
         }
@@ -5748,7 +6027,7 @@ function Dashboard() {
           width: 100%;
           min-width: 0;
           color: #dbeafe;
-          font-size: 9px;
+          font-size: 12px;
           line-height: 1.35;
           font-weight: 700;
           white-space: nowrap;
@@ -5763,17 +6042,78 @@ function Dashboard() {
           font-weight: 850;
         }
 
+        body.light-theme .dashboard-page .zone-resource-forecast-table-wrap,
+        html.light-theme .dashboard-page .zone-resource-forecast-table-wrap {
+          border-color: #cbd5e1;
+          background: #ffffff;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-table th,
+        html.light-theme .dashboard-page .zone-resource-forecast-table th {
+          border-bottom-color: #e2e8f0;
+          background: #f8fafc;
+          color: #475569;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-table th:first-child,
+        html.light-theme .dashboard-page .zone-resource-forecast-table th:first-child {
+          background: #f1f5f9;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-table td,
+        html.light-theme .dashboard-page .zone-resource-forecast-table td {
+          border-bottom-color: #e2e8f0;
+          color: #334155;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-table td:first-child,
+        html.light-theme .dashboard-page .zone-resource-forecast-table td:first-child {
+          background: #ffffff;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-table tbody tr:hover,
+        html.light-theme .dashboard-page .zone-resource-forecast-table tbody tr:hover {
+          background: #f8fafc;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-number,
+        html.light-theme .dashboard-page .zone-resource-forecast-number {
+          color: #1e293b !important;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-zone strong,
+        html.light-theme .dashboard-page .zone-resource-forecast-zone strong {
+          color: #0f172a;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-zone span,
+        html.light-theme .dashboard-page .zone-resource-forecast-zone span {
+          color: #64748b;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-confidence,
+        html.light-theme .dashboard-page .zone-resource-forecast-confidence {
+          border-color: #bae6fd;
+          background: #f0f9ff;
+          color: #0369a1;
+        }
+
+        body.light-theme .dashboard-page .zone-resource-forecast-range,
+        html.light-theme .dashboard-page .zone-resource-forecast-range {
+          color: #334155;
+        }
+
         .dashboard-page .zone-resource-forecast-loading {
           padding: 22px;
           color: #64748b;
-          font-size: 10px;
+          font-size: 13px;
           text-align: center;
         }
 
         .dashboard-page .zone-resource-forecast-error {
           margin-top: 10px;
           color: #f59e0b;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 700;
         }
 
@@ -5817,9 +6157,3100 @@ function Dashboard() {
           }
         }
 
-      `}
+        /* TEAM DEPLOYMENT — CLEAN FINAL LAYOUT */
+        .dashboard-page .team-deployment-overview {
+          grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr) !important;
+          gap: 10px !important;
+          min-width: 0 !important;
+        }
 
-      </style>
+        .dashboard-page .team-readiness-card { min-width: 0 !important; min-height: 220px !important; padding: 18px !important; box-sizing: border-box; }
+        .dashboard-page .team-readiness-top { gap: 14px !important; }
+        .dashboard-page .team-force-number { gap: 7px !important; flex-wrap: nowrap; }
+        .dashboard-page .team-force-number strong { font-size: 40px !important; line-height: 1 !important; }
+        .dashboard-page .team-force-number span { font-size: 14px !important; font-weight: 600 !important; white-space: nowrap !important; }
+        .dashboard-page .team-readiness-top p { margin-top: 8px !important; font-size: 14px !important; line-height: 1.4 !important; }
+
+        .dashboard-page .team-readiness-ring { width: 112px !important; height: 112px !important; flex: 0 0 112px !important; box-shadow: 0 0 0 5px rgba(129, 140, 248, 0.08), 0 8px 24px rgba(79, 70, 229, 0.16) !important; }
+        .dashboard-page .team-readiness-ring > div { width: 84px !important; height: 84px !important; }
+        .dashboard-page .team-readiness-ring strong { font-size: 28px !important; font-weight: 900 !important; }
+        .dashboard-page .team-readiness-ring span { margin-top: 4px !important; font-size: 11px !important; font-weight: 900 !important; letter-spacing: 1px !important; }
+        .dashboard-page .team-readiness-status { margin-top: 18px !important; }
+        .dashboard-page .team-readiness-track { height: 8px !important; margin-top: 10px !important; }
+
+        .dashboard-page .team-status-panel { min-width: 0 !important; padding: 16px !important; box-sizing: border-box; }
+        .dashboard-page .team-status-heading { margin-bottom: 12px !important; }
+        .dashboard-page .team-status-heading span { font-size: 11px !important; line-height: 1.25 !important; }
+        .dashboard-page .team-status-heading strong { font-size: 12px !important; white-space: nowrap; }
+        .dashboard-page .team-status-stack { gap: 14px !important; }
+        .dashboard-page .team-status-row { grid-template-columns: 82px minmax(45px, 1fr) 28px !important; gap: 8px !important; min-width: 0; }
+        .dashboard-page .team-status-name strong { font-size: 12px !important; white-space: nowrap; }
+        .dashboard-page .team-status-bar { min-width: 0; height: 8px !important; }
+        .dashboard-page .team-status-value { font-size: 14px !important; text-align: right; }
+        .dashboard-page .team-status-percent { display: none !important; }
+
+        .dashboard-page .team-deployment-summary { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: repeat(2, auto); gap: 8px !important; margin-top: 10px !important; min-width: 0; }
+        .dashboard-page .team-summary-card { min-width: 0 !important; min-height: 86px !important; padding: 12px 14px !important; box-sizing: border-box; overflow: hidden; }
+        .dashboard-page .team-summary-card span { font-size: 11px !important; line-height: 1.25 !important; letter-spacing: 1px !important; }
+        .dashboard-page .team-summary-card strong { margin-top: 5px !important; font-size: 23px !important; line-height: 1.05 !important; }
+        .dashboard-page .team-summary-card small { margin-top: 4px !important; font-size: 11px !important; line-height: 1.25 !important; }
+
+        body.light-theme .dashboard-page .team-readiness-card, html.light-theme .dashboard-page .team-readiness-card { background: #ffffff !important; color: #0f172a !important; border-color: #dbe3ef !important; }
+        body.light-theme .dashboard-page .team-card-label, html.light-theme .dashboard-page .team-card-label { color: #64748b !important; }
+        body.light-theme .dashboard-page .team-force-number strong, html.light-theme .dashboard-page .team-force-number strong { color: #0f172a !important; }
+        body.light-theme .dashboard-page .team-force-number span, html.light-theme .dashboard-page .team-force-number span { color: #475569 !important; }
+        body.light-theme .dashboard-page .team-readiness-top p, html.light-theme .dashboard-page .team-readiness-top p { color: #475569 !important; }
+        body.light-theme .dashboard-page .team-readiness-ring > div, html.light-theme .dashboard-page .team-readiness-ring > div { background: #ffffff !important; box-shadow: inset 0 0 0 1px #e2e8f0 !important; }
+        body.light-theme .dashboard-page .team-readiness-ring strong, html.light-theme .dashboard-page .team-readiness-ring strong { color: #0f172a !important; }
+        body.light-theme .dashboard-page .team-readiness-ring span, html.light-theme .dashboard-page .team-readiness-ring span { color: #475569 !important; }
+        body.light-theme .dashboard-page .team-readiness-status strong, html.light-theme .dashboard-page .team-readiness-status strong { color: #0f172a !important; }
+        body.light-theme .dashboard-page .team-status-panel, html.light-theme .dashboard-page .team-status-panel { background: #ffffff !important; border-color: #dbe3ef !important; }
+        body.light-theme .dashboard-page .team-status-name strong, html.light-theme .dashboard-page .team-status-name strong { color: #334155 !important; }
+        body.light-theme .dashboard-page .team-status-value, html.light-theme .dashboard-page .team-status-value { color: #0f172a !important; }
+        body.light-theme .dashboard-page .team-status-bar, html.light-theme .dashboard-page .team-status-bar { background: #e2e8f0 !important; }
+        body.light-theme .dashboard-page .team-summary-card, html.light-theme .dashboard-page .team-summary-card { background: #ffffff !important; border-color: #dbe3ef !important; }
+        body.light-theme .dashboard-page .team-summary-card strong, html.light-theme .dashboard-page .team-summary-card strong { color: #0f172a !important; }
+        body.light-theme .dashboard-page .team-summary-card small, html.light-theme .dashboard-page .team-summary-card small { color: #64748b !important; }
+        /* Light theme: Deployment Attention must match the other clean white summary cards. */
+        body.light-theme .dashboard-page .team-summary-card.attention,
+        html.light-theme .dashboard-page .team-summary-card.attention {
+          background: #ffffff !important;
+          border-color: #dbe3ef !important;
+          box-shadow: none !important;
+        }
+
+        body.light-theme .dashboard-page .team-summary-card.attention span,
+        html.light-theme .dashboard-page .team-summary-card.attention span {
+          color: #64748b !important;
+        }
+
+        body.light-theme .dashboard-page .team-summary-card.attention strong,
+        html.light-theme .dashboard-page .team-summary-card.attention strong {
+          color: #0f172a !important;
+        }
+
+        body.light-theme .dashboard-page .team-summary-card.attention small,
+        html.light-theme .dashboard-page .team-summary-card.attention small {
+          color: #64748b !important;
+        }
+
+        @media (max-width: 1100px) {
+          .dashboard-page .team-deployment-overview { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important; }
+        }
+        @media (max-width: 900px) {
+          .dashboard-page .team-deployment-overview { grid-template-columns: 1fr !important; }
+          .dashboard-page .team-deployment-summary { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+        @media (max-width: 560px) {
+          .dashboard-page .team-readiness-top { align-items: flex-start; flex-direction: column; }
+          .dashboard-page .team-status-row { grid-template-columns: 75px minmax(40px, 1fr) 28px !important; gap: 6px !important; }
+          .dashboard-page .team-deployment-summary { grid-template-columns: 1fr !important; }
+        }
+
+        /* FINAL READABILITY PASS */
+        .dashboard-page {
+          -webkit-font-smoothing: antialiased;
+          text-rendering: optimizeLegibility;
+        }
+
+        .dashboard-page .panel-label,
+        .dashboard-page .eyebrow,
+        .dashboard-page .section-label {
+          line-height: 1.35;
+        }
+
+        .dashboard-page .panel-header h2,
+        .dashboard-page .section-header h2 {
+          line-height: 1.25;
+        }
+
+        .dashboard-page table th,
+        .dashboard-page table td {
+          line-height: 1.4;
+        }
+
+        .dashboard-page button,
+        .dashboard-page input,
+        .dashboard-page select {
+          font-family: inherit;
+        }
+
+        /* =========================================================
+           FINAL COMMAND-CENTER UI POLISH
+           Typography, spacing, interactions and theme parity
+           ========================================================= */
+
+        .dashboard-page {
+          --dash-text: #0f172a;
+          --dash-muted: #64748b;
+          --dash-border: #dbe3ef;
+          --dash-surface: #ffffff;
+          --dash-surface-soft: #f8fafc;
+          --dash-blue: #2563eb;
+          font-size: 14px;
+          letter-spacing: -0.005em;
+        }
+
+        .dashboard-page .dashboard-heading {
+          margin-bottom: 22px;
+        }
+
+        .dashboard-page .dashboard-heading h1 {
+          margin: 4px 0 0;
+          font-size: clamp(30px, 3vw, 38px);
+          line-height: 1.08;
+          letter-spacing: -0.035em;
+          font-weight: 850;
+        }
+
+        .dashboard-page .dashboard-heading p {
+          margin-top: 8px;
+          font-size: 15px;
+          line-height: 1.5;
+          color: var(--dash-muted);
+        }
+
+        .dashboard-page .eyebrow {
+          font-size: 11px;
+          font-weight: 850;
+          letter-spacing: 1.25px;
+        }
+
+        .dashboard-heading-actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .dashboard-sync-meta {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 4px;
+        }
+
+        .dashboard-sync-meta > small {
+          color: #64748b;
+          font-size: 11px;
+          font-weight: 650;
+          white-space: nowrap;
+        }
+
+        .dashboard-refresh-button {
+          min-height: 40px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 0 14px;
+          border: 1px solid #bfdbfe;
+          border-radius: 10px;
+          background: #eff6ff;
+          color: #1d4ed8;
+          font-size: 13px;
+          font-weight: 800;
+          cursor: pointer;
+          transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+        }
+
+        .dashboard-refresh-button svg {
+          color: #0284c7;
+          stroke: currentColor;
+          flex: 0 0 auto;
+        }
+
+        .dashboard-refresh-button:hover:not(:disabled) {
+          transform: translateY(-1px);
+          background: #dbeafe;
+          border-color: #93c5fd;
+          box-shadow: 0 8px 18px rgba(37, 99, 235, .12);
+        }
+
+        .dashboard-refresh-button:hover:not(:disabled) svg {
+          color: #0369a1;
+        }
+
+        .dashboard-refresh-button:active:not(:disabled) {
+          transform: translateY(0);
+        }
+
+        .dashboard-refresh-button:disabled {
+          opacity: .72;
+          cursor: wait;
+        }
+
+        .dashboard-refresh-button.is-refreshing svg {
+          animation: dashboardRefreshSpin .85s linear infinite;
+        }
+
+        @keyframes dashboardRefreshSpin {
+          to { transform: rotate(360deg); }
+        }
+
+        .dashboard-page .dashboard-kpis {
+          gap: 14px;
+          margin-bottom: 18px;
+        }
+
+        .dashboard-page .dashboard-kpis > * {
+          min-width: 0;
+          transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+
+        .dashboard-page .dashboard-kpis > *:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 28px rgba(15, 23, 42, .10);
+        }
+
+        .dashboard-page .dashboard-panel {
+          border-radius: 16px;
+          transition: border-color .18s ease, box-shadow .18s ease;
+        }
+
+        .dashboard-page .dashboard-panel:hover {
+          border-color: rgba(37, 99, 235, .18);
+        }
+
+        .dashboard-page .panel-header h2,
+        .dashboard-page .demand-intelligence-header h2,
+        .dashboard-page .scenario-analysis-header h2 {
+          font-size: 21px;
+          line-height: 1.2;
+          letter-spacing: -0.02em;
+          font-weight: 850;
+        }
+
+        /* AI INTELLIGENCE — tighter header and larger title */
+        .dashboard-page .demand-intelligence-panel .panel-label {
+          font-size: 12px !important;
+          letter-spacing: 1.25px;
+        }
+
+        .dashboard-page .demand-intelligence-header h2 {
+          font-size: 28px !important;
+          line-height: 1.12 !important;
+          font-weight: 900 !important;
+          letter-spacing: -0.03em !important;
+        }
+
+        .dashboard-page .demand-intelligence-header p {
+          margin-top: 7px;
+          font-size: 16px !important;
+          line-height: 1.5;
+        }
+
+        .dashboard-page .demand-intelligence-live {
+          min-height: 34px;
+          padding: 7px 13px;
+          font-size: 12px;
+          font-weight: 850;
+          letter-spacing: 0.8px;
+        }
+
+        .dashboard-page .demand-zone-selector-copy span {
+          font-size: 17px !important;
+          letter-spacing: 1px;
+        }
+
+        .dashboard-page .demand-zone-selector-copy strong {
+          font-size: 14.5px !important;
+          line-height: 1.45;
+        }
+
+        .dashboard-page .demand-zone-selector {
+          min-height: 42px;
+          font-size: 15px !important;
+        }
+
+        .dashboard-page .demand-selected-zone-context strong {
+          font-size: 18px !important;
+          font-weight: 850;
+        }
+
+        .dashboard-page .demand-selected-zone-context span {
+          font-size: 16px !important;
+          letter-spacing: 0.9px;
+        }
+
+        .dashboard-page .demand-selected-zone-metrics span {
+          font-size: 11.5px !important;
+          letter-spacing: 0.7px;
+        }
+
+        .dashboard-page .demand-selected-zone-metrics strong {
+          font-size: 17px !important;
+          font-weight: 850;
+        }
+
+        .dashboard-page .demand-selected-zone-footer {
+          font-size: 12.5px !important;
+        }
+
+        .dashboard-page .ai-panel .panel-header {
+          margin-bottom: 8px !important;
+          align-items: flex-start;
+        }
+
+        .dashboard-page .ai-panel .panel-header .panel-label {
+          font-size: 11px !important;
+          line-height: 1.2 !important;
+          margin-bottom: 2px !important;
+        }
+
+        .dashboard-page .ai-panel .panel-header h2 {
+          margin: 0 !important;
+          font-size: 27px !important;
+          line-height: 1.08 !important;
+          letter-spacing: -0.035em !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-badge {
+          margin-top: 0;
+        }
+
+        .dashboard-page .ai-panel {
+          display: flex;
+          flex-direction: column;
+          min-height: 100%;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .dashboard-page .ai-operational-impact {
+          flex: 1;
+          min-height: 220px;
+          margin-top: 14px;
+          padding: 16px;
+          border: 1px solid rgba(124, 58, 237, 0.20);
+          border-radius: 13px;
+          background: linear-gradient(145deg, rgba(124, 58, 237, 0.055), rgba(59, 130, 246, 0.025));
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 16px;
+        }
+
+        .dashboard-page .ai-operational-impact-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .dashboard-page .ai-operational-impact-header span,
+        .dashboard-page .ai-response-priority-row > span {
+          display: block;
+          color: #7c3aed;
+          font-size: 9px;
+          font-weight: 900;
+          letter-spacing: 1px;
+        }
+
+        .dashboard-page .ai-operational-impact-header strong {
+          display: block;
+          margin-top: 4px;
+          color: #0f172a;
+          font-size: 15px;
+          font-weight: 850;
+        }
+
+        .dashboard-page .ai-operational-impact-header em {
+          flex-shrink: 0;
+          padding: 6px 9px;
+          border: 1px solid rgba(239, 68, 68, 0.34);
+          border-radius: 7px;
+          color: #dc2626;
+          background: rgba(239, 68, 68, 0.11);
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+          font-size: 9px;
+          font-style: normal;
+          font-weight: 900;
+          letter-spacing: .55px;
+          white-space: nowrap;
+        }
+
+        .dashboard-page .ai-operational-impact-header em.medium {
+          color: #ea580c;
+          border-color: rgba(249, 115, 22, 0.25);
+          background: rgba(249, 115, 22, 0.07);
+        }
+
+        .dashboard-page .ai-operational-impact-header em.low {
+          color: #16a34a;
+          border-color: rgba(34, 197, 94, 0.25);
+          background: rgba(34, 197, 94, 0.07);
+        }
+
+        .dashboard-page .ai-operational-impact-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 9px;
+          flex: 1;
+        }
+
+        .dashboard-page .ai-operational-impact-card {
+          min-width: 0;
+          padding: 12px;
+          border: 1px solid rgba(148, 163, 184, 0.22);
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.62);
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+
+        .dashboard-page .ai-operational-impact-card span {
+          color: #64748b;
+          font-size: 8.5px;
+          font-weight: 850;
+          letter-spacing: .65px;
+        }
+
+        .dashboard-page .ai-operational-impact-card strong {
+          margin-top: 7px;
+          color: #0f172a;
+          font-size: 17px;
+          line-height: 1.05;
+          font-weight: 900;
+        }
+
+        .dashboard-page .ai-operational-impact-card strong.alert {
+          color: #dc2626;
+        }
+
+        .dashboard-page .ai-operational-impact-card strong.ready {
+          color: #16a34a;
+        }
+
+        .dashboard-page .ai-operational-impact-card small {
+          margin-top: 6px;
+          color: #64748b;
+          font-size: 10px;
+          line-height: 1.35;
+        }
+
+        .dashboard-page .ai-response-priority-row {
+          display: grid;
+          grid-template-columns: 88px minmax(0, 1fr);
+          align-items: center;
+          gap: 10px;
+          padding-top: 12px;
+          border-top: 1px solid rgba(148, 163, 184, 0.20);
+        }
+
+        .dashboard-page .ai-response-priority-row > div {
+          min-width: 0;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 7px;
+        }
+
+        .dashboard-page .ai-response-priority-row b {
+          min-width: 0;
+          padding: 6px 5px;
+          border: 1px solid rgba(37, 99, 235, 0.16);
+          border-radius: 6px;
+          color: #2563eb;
+          background: rgba(37, 99, 235, 0.05);
+          font-size: 8.5px;
+          line-height: 1.2;
+          font-weight: 800;
+          text-align: center;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        body.light-theme .dashboard-page .ai-operational-impact {
+          border-color: #ddd6fe;
+          background: linear-gradient(145deg, #faf5ff, #f8fbff);
+        }
+
+        body.light-theme .dashboard-page .ai-operational-impact-header strong {
+          color: #0f172a;
+        }
+
+        body.light-theme .dashboard-page .ai-operational-impact-header em.high {
+          color: #dc2626;
+          border-color: #fca5a5;
+          background: #fff1f2;
+        }
+
+        body.light-theme .dashboard-page .ai-operational-impact-card {
+          border-color: #e2e8f0;
+          background: rgba(255, 255, 255, 0.82);
+        }
+
+        @media (max-width: 900px) {
+          /* FINAL LIVE ZONE STATUS — show all 9 operational zones without wasting space */
+          .dashboard-page .map-live-zone-status {
+            padding-bottom: 12px !important;
+          }
+
+          .dashboard-page .map-live-zone-status-header span:first-child {
+            font-size: 17px !important;
+            line-height: 1.15 !important;
+            letter-spacing: 1px !important;
+          }
+
+          .dashboard-page .map-live-zone-status-header strong {
+            font-size: 15px !important;
+            line-height: 1.2 !important;
+          }
+
+          .dashboard-page .map-live-zone-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip {
+            min-height: 76px !important;
+            padding: 11px 12px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > span {
+            font-size: 13px !important;
+            font-weight: 800 !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > strong {
+            font-size: 18px !important;
+            font-weight: 900 !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom {
+            margin-top: 12px !important;
+            font-size: 11px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom em {
+            font-size: 11px !important;
+            font-weight: 850 !important;
+          }
+
+          .dashboard-page .map-live-zone-monitoring-summary {
+            margin-top: 12px !important;
+            padding-top: 12px !important;
+            border-top: 1px solid rgba(71, 105, 155, 0.14) !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-heading {
+            display: flex !important;
+            align-items: baseline !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            margin-bottom: 9px !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-heading span {
+            color: #0f172a !important;
+            font-size: 11px !important;
+            font-weight: 900 !important;
+            letter-spacing: 1px !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-heading small {
+            color: #64748b !important;
+            font-size: 10px !important;
+            font-weight: 700 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stats {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat {
+            min-width: 0 !important;
+            min-height: 54px !important;
+            padding: 8px 10px !important;
+            border: 1px solid rgba(71, 105, 155, 0.16) !important;
+            border-radius: 9px !important;
+            background: rgba(255, 255, 255, 0.82) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            gap: 2px !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat strong {
+            color: #0f172a !important;
+            font-size: 18px !important;
+            line-height: 1 !important;
+            font-weight: 900 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat span {
+            color: #64748b !important;
+            font-size: 8px !important;
+            line-height: 1.15 !important;
+            font-weight: 850 !important;
+            letter-spacing: .55px !important;
+            white-space: nowrap !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat.high strong,
+          .dashboard-page .map-live-zone-summary-stat.high span {
+            color: #ef4444 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat.medium strong,
+          .dashboard-page .map-live-zone-summary-stat.medium span {
+            color: #f97316 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat.low strong,
+          .dashboard-page .map-live-zone-summary-stat.low span {
+            color: #16a34a !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-heading span,
+          body.dark-mode .dashboard-page .map-live-zone-summary-heading span,
+          html.dark-theme .dashboard-page .map-live-zone-summary-heading span {
+            color: #f8fafc !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-heading small,
+          body.dark-mode .dashboard-page .map-live-zone-summary-heading small,
+          html.dark-theme .dashboard-page .map-live-zone-summary-heading small {
+            color: #94a3b8 !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-stat,
+          body.dark-mode .dashboard-page .map-live-zone-summary-stat,
+          html.dark-theme .dashboard-page .map-live-zone-summary-stat {
+            background: rgba(15, 23, 42, 0.72) !important;
+            border-color: rgba(148, 163, 184, 0.18) !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-stat.total strong,
+          body.dark-mode .dashboard-page .map-live-zone-summary-stat.total strong,
+          html.dark-theme .dashboard-page .map-live-zone-summary-stat.total strong {
+            color: #f8fafc !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-stat.total span,
+          body.dark-mode .dashboard-page .map-live-zone-summary-stat.total span,
+          html.dark-theme .dashboard-page .map-live-zone-summary-stat.total span {
+            color: #94a3b8 !important;
+          }
+
+          html.dark-theme .dashboard-page .map-live-zone-monitoring-summary > strong,
+          body.dark-theme .dashboard-page .map-live-zone-monitoring-summary > strong,
+          body.dark-mode .dashboard-page .map-live-zone-monitoring-summary > strong {
+            color: #e2e8f0 !important;
+          }
+
+          @media (max-width: 900px) {
+            .dashboard-page .map-live-zone-grid {
+              grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+          }
+
+          @media (max-width: 560px) {
+            .dashboard-page .map-live-zone-grid {
+              grid-template-columns: 1fr !important;
+            }
+
+            .dashboard-page .map-live-zone-monitoring-summary {
+              justify-content: flex-start !important;
+              flex-wrap: wrap !important;
+              gap: 8px 12px !important;
+            }
+          }
+
+          .dashboard-page .ai-operational-impact-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .dashboard-page .ai-response-priority-row {
+            grid-template-columns: 1fr;
+            align-items: stretch;
+          }
+
+          .dashboard-page .ai-response-priority-row > div {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+
+          .dashboard-page .ai-operational-impact {
+            min-height: auto;
+          }
+        }
+
+
+        .dashboard-page .panel-header p,
+        .dashboard-page .demand-intelligence-header p,
+        .dashboard-page .scenario-analysis-header p {
+          font-size: 13.5px;
+          line-height: 1.5;
+        }
+
+        .dashboard-page .panel-label {
+          font-size: 10.5px;
+          font-weight: 850;
+          letter-spacing: 1.15px;
+        }
+
+        .dashboard-command-strip {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          margin: 0 0 18px;
+          padding: 13px 15px;
+          border: 1px solid #dbe3ef;
+          border-radius: 14px;
+          background: linear-gradient(135deg, #ffffff, #f8fbff);
+          box-shadow: 0 7px 22px rgba(15, 23, 42, .055);
+        }
+
+        .dashboard-command-context {
+          min-width: 0;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .dashboard-command-kicker {
+          color: #2563eb;
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 1px;
+        }
+
+        .dashboard-command-context strong {
+          color: #0f172a;
+          font-size: 14px;
+          font-weight: 850;
+        }
+
+        .dashboard-command-context > span:last-child {
+          color: #64748b;
+          font-size: 12px;
+          font-weight: 650;
+        }
+
+        .dashboard-command-actions {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          flex-shrink: 0;
+        }
+
+        .dashboard-command-button {
+          min-height: 34px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0 11px;
+          border: 1px solid #d5dfed;
+          border-radius: 8px;
+          background: #ffffff;
+          color: #334155;
+          text-decoration: none;
+          font-size: 11.5px;
+          font-weight: 800;
+          cursor: pointer;
+          transition: all .18s ease;
+        }
+
+        .dashboard-command-button:hover {
+          border-color: #93c5fd;
+          color: #1d4ed8;
+          background: #eff6ff;
+          transform: translateY(-1px);
+        }
+
+        .dashboard-command-button.primary {
+          border-color: #2563eb;
+          background: #2563eb;
+          color: #ffffff;
+        }
+
+        .dashboard-command-button.primary:hover {
+          background: #1d4ed8;
+          color: #ffffff;
+          box-shadow: 0 7px 16px rgba(37, 99, 235, .18);
+        }
+
+        /* LIGHT THEME — keep clicked/focused command buttons light.
+           Prevent browser/global focus styles from applying a dark background. */
+        body.light-theme .dashboard-page .dashboard-command-button:not(.primary):focus,
+        html.light-theme .dashboard-page .dashboard-command-button:not(.primary):focus,
+        body.light-mode .dashboard-page .dashboard-command-button:not(.primary):focus,
+        html.light-mode .dashboard-page .dashboard-command-button:not(.primary):focus,
+        body.light-theme .dashboard-page .dashboard-command-button:not(.primary):active,
+        html.light-theme .dashboard-page .dashboard-command-button:not(.primary):active,
+        body.light-mode .dashboard-page .dashboard-command-button:not(.primary):active,
+        html.light-mode .dashboard-page .dashboard-command-button:not(.primary):active {
+          border-color: #93c5fd !important;
+          background: #ffffff !important;
+          color: #334155 !important;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+          outline: none;
+        }
+
+        body.light-theme .dashboard-page .dashboard-command-button:not(.primary):focus-visible,
+        html.light-theme .dashboard-page .dashboard-command-button:not(.primary):focus-visible,
+        body.light-mode .dashboard-page .dashboard-command-button:not(.primary):focus-visible,
+        html.light-mode .dashboard-page .dashboard-command-button:not(.primary):focus-visible {
+          border-color: #60a5fa !important;
+          background: #eff6ff !important;
+          color: #1d4ed8 !important;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, .14);
+          outline: none;
+        }
+
+        /* LIGHT THEME — Demand Intelligence uses the same neutral button style. */
+        body.light-theme .dashboard-page .dashboard-command-button.primary,
+        html.light-theme .dashboard-page .dashboard-command-button.primary,
+        body.light-mode .dashboard-page .dashboard-command-button.primary,
+        html.light-mode .dashboard-page .dashboard-command-button.primary {
+          border-color: #d5dfed !important;
+          background: #ffffff !important;
+          color: #334155 !important;
+          box-shadow: none;
+        }
+
+        body.light-theme .dashboard-page .dashboard-command-button.primary:hover,
+        html.light-theme .dashboard-page .dashboard-command-button.primary:hover,
+        body.light-mode .dashboard-page .dashboard-command-button.primary:hover,
+        html.light-mode .dashboard-page .dashboard-command-button.primary:hover {
+          border-color: #93c5fd !important;
+          background: #eff6ff !important;
+          color: #1d4ed8 !important;
+          box-shadow: 0 7px 16px rgba(37, 99, 235, .10);
+        }
+
+        body.light-theme .dashboard-page .dashboard-command-button.primary:focus,
+        html.light-theme .dashboard-page .dashboard-command-button.primary:focus,
+        body.light-mode .dashboard-page .dashboard-command-button.primary:focus,
+        html.light-mode .dashboard-page .dashboard-command-button.primary:focus,
+        body.light-theme .dashboard-page .dashboard-command-button.primary:active,
+        html.light-theme .dashboard-page .dashboard-command-button.primary:active,
+        body.light-mode .dashboard-page .dashboard-command-button.primary:active,
+        html.light-mode .dashboard-page .dashboard-command-button.primary:active {
+          border-color: #93c5fd !important;
+          background: #ffffff !important;
+          color: #334155 !important;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+          outline: none;
+        }
+
+        body.light-theme .dashboard-page .dashboard-command-button.primary:focus-visible,
+        html.light-theme .dashboard-page .dashboard-command-button.primary:focus-visible,
+        body.light-mode .dashboard-page .dashboard-command-button.primary:focus-visible,
+        html.light-mode .dashboard-page .dashboard-command-button.primary:focus-visible {
+          border-color: #60a5fa !important;
+          background: #eff6ff !important;
+          color: #1d4ed8 !important;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, .14);
+          outline: none;
+        }
+
+        .dashboard-page .map-preview-container {
+          height: 400px !important;
+          border-radius: 14px !important;
+        }
+
+        .dashboard-page .map-operation-metric strong {
+          font-size: 24px;
+          line-height: 1;
+        }
+
+        .dashboard-page .map-operation-metric span {
+          font-size: 10px;
+          letter-spacing: .9px;
+          font-weight: 850;
+        }
+
+        .dashboard-page .map-operation-metric small {
+          font-size: 11px;
+        }
+
+        .dashboard-page .ai-zone-score-card,
+        .dashboard-page .map-live-zone-chip,
+        .dashboard-page .ai-recommendation-item {
+          cursor: pointer;
+          transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .dashboard-page .ai-zone-score-card:hover,
+        .dashboard-page .map-live-zone-chip:hover,
+        .dashboard-page .ai-recommendation-item:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 7px 18px rgba(15, 23, 42, .10);
+        }
+
+        .dashboard-page .ai-zone-score-card.selected {
+          box-shadow: 0 0 0 2px rgba(37, 99, 235, .20), 0 9px 22px rgba(37, 99, 235, .10);
+        }
+
+        .dashboard-page .demand-intelligence-panel,
+        .dashboard-page .demand-recalibration-panel,
+        .dashboard-page .vulnerability-impact-panel,
+        .dashboard-page .scenario-analysis-panel,
+        .dashboard-page .zone-resource-forecast-panel,
+        .dashboard-page .allocation-intelligence-panel,
+        .dashboard-page .disaster-distribution-panel,
+        .dashboard-page .ai-recommendations-panel {
+          scroll-margin-top: 18px;
+        }
+
+        .dashboard-page table th {
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: .75px;
+        }
+
+        .dashboard-page table td {
+          font-size: 13px;
+        }
+
+        .dashboard-page .zone-resource-forecast-table tbody tr {
+          transition: background .16s ease;
+        }
+
+        .dashboard-page .zone-resource-forecast-table tbody tr:hover {
+          background: rgba(37, 99, 235, .035);
+        }
+
+        .dashboard-page .resource-row {
+          transition: transform .16s ease, background .16s ease;
+          border-radius: 9px;
+          padding: 8px 6px;
+        }
+
+        .dashboard-page .resource-row:hover {
+          transform: translateX(2px);
+          background: rgba(37, 99, 235, .035);
+        }
+
+        .dashboard-page .priority-row,
+        .dashboard-page .recent-alert-row {
+          transition: transform .16s ease, background .16s ease, border-color .16s ease;
+        }
+
+        .dashboard-page .priority-row:hover,
+        .dashboard-page .recent-alert-row:hover {
+          transform: translateX(2px);
+        }
+
+        .dashboard-page button:focus-visible,
+        .dashboard-page a:focus-visible,
+        .dashboard-page select:focus-visible,
+        .dashboard-page input:focus-visible {
+          outline: 3px solid rgba(37, 99, 235, .22);
+          outline-offset: 2px;
+        }
+
+        /* Dark theme */
+        body.dark-theme .dashboard-page,
+        html.dark-theme .dashboard-page,
+        body.dark-mode .dashboard-page,
+        html.dark-mode .dashboard-page {
+          --dash-text: #f8fafc;
+          --dash-muted: #94a3b8;
+          --dash-border: #243247;
+          --dash-surface: #0f172a;
+          --dash-surface-soft: #111c2e;
+          --dash-blue: #60a5fa;
+        }
+
+        body.dark-theme .dashboard-sync-meta > small,
+        html.dark-theme .dashboard-sync-meta > small,
+        body.dark-mode .dashboard-sync-meta > small,
+        html.dark-mode .dashboard-sync-meta > small {
+          color: #94a3b8;
+        }
+
+        body.dark-theme .dashboard-refresh-button,
+        html.dark-theme .dashboard-refresh-button,
+        body.dark-mode .dashboard-refresh-button,
+        html.dark-mode .dashboard-refresh-button {
+          border-color: rgba(96, 165, 250, .30);
+          background: rgba(37, 99, 235, .12);
+          color: #93c5fd;
+        }
+
+        body.dark-theme .dashboard-refresh-button svg,
+        html.dark-theme .dashboard-refresh-button svg,
+        body.dark-mode .dashboard-refresh-button svg,
+        html.dark-mode .dashboard-refresh-button svg {
+          color: #38bdf8;
+          stroke: currentColor;
+        }
+
+        body.dark-theme .dashboard-refresh-button:hover:not(:disabled) svg,
+        html.dark-theme .dashboard-refresh-button:hover:not(:disabled) svg,
+        body.dark-mode .dashboard-refresh-button:hover:not(:disabled) svg,
+        html.dark-mode .dashboard-refresh-button:hover:not(:disabled) svg {
+          color: #7dd3fc;
+        }
+
+        body.dark-theme .dashboard-refresh-button:hover:not(:disabled),
+        html.dark-theme .dashboard-refresh-button:hover:not(:disabled),
+        body.dark-mode .dashboard-refresh-button:hover:not(:disabled),
+        html.dark-mode .dashboard-refresh-button:hover:not(:disabled) {
+          background: rgba(37, 99, 235, .20);
+          border-color: rgba(96, 165, 250, .55);
+        }
+
+        body.dark-theme .dashboard-command-strip,
+        html.dark-theme .dashboard-command-strip,
+        body.dark-mode .dashboard-command-strip,
+        html.dark-mode .dashboard-command-strip {
+          border-color: #243247;
+          background: linear-gradient(135deg, #0f172a, #111c2e);
+          box-shadow: 0 10px 26px rgba(2, 6, 23, .22);
+        }
+
+        body.dark-theme .dashboard-command-context strong,
+        html.dark-theme .dashboard-command-context strong,
+        body.dark-mode .dashboard-command-context strong,
+        html.dark-mode .dashboard-command-context strong {
+          color: #f8fafc;
+        }
+
+        body.dark-theme .dashboard-command-context > span:last-child,
+        html.dark-theme .dashboard-command-context > span:last-child,
+        body.dark-mode .dashboard-command-context > span:last-child,
+        html.dark-mode .dashboard-command-context > span:last-child {
+          color: #94a3b8;
+        }
+
+        body.dark-theme .dashboard-command-button,
+        html.dark-theme .dashboard-command-button,
+        body.dark-mode .dashboard-command-button,
+        html.dark-mode .dashboard-command-button {
+          border-color: #334155;
+          background: #111c2e;
+          color: #cbd5e1;
+        }
+
+        body.dark-theme .dashboard-command-button:hover,
+        html.dark-theme .dashboard-command-button:hover,
+        body.dark-mode .dashboard-command-button:hover,
+        html.dark-mode .dashboard-command-button:hover {
+          border-color: #60a5fa;
+          background: rgba(37, 99, 235, .14);
+          color: #93c5fd;
+        }
+
+        body.dark-theme .dashboard-command-button.primary,
+        html.dark-theme .dashboard-command-button.primary,
+        body.dark-mode .dashboard-command-button.primary,
+        html.dark-mode .dashboard-command-button.primary {
+          border-color: #2563eb;
+          background: #2563eb;
+          color: #ffffff;
+        }
+
+        body.dark-theme .dashboard-command-button.primary:hover,
+        html.dark-theme .dashboard-command-button.primary:hover,
+        body.dark-mode .dashboard-command-button.primary:hover,
+        html.dark-mode .dashboard-command-button.primary:hover {
+          background: #3b82f6;
+          color: #ffffff;
+        }
+
+        body.dark-theme .dashboard-page .dashboard-kpis > *:hover,
+        html.dark-theme .dashboard-page .dashboard-kpis > *:hover,
+        body.dark-mode .dashboard-page .dashboard-kpis > *:hover,
+        html.dark-mode .dashboard-page .dashboard-kpis > *:hover {
+          box-shadow: 0 14px 30px rgba(2, 6, 23, .30);
+        }
+
+        @media (max-width: 900px) {
+          .dashboard-heading-actions {
+            align-items: flex-start;
+          }
+
+          .dashboard-command-strip {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+
+          .dashboard-command-actions {
+            width: 100%;
+            flex-wrap: wrap;
+          }
+        }
+
+        @media (max-width: 620px) {
+          .dashboard-page .dashboard-heading {
+            gap: 14px;
+          }
+
+          .dashboard-heading-actions {
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .dashboard-sync-meta {
+            align-items: flex-start;
+          }
+
+          .dashboard-page .dashboard-heading h1 {
+            font-size: 30px;
+          }
+
+          .dashboard-page .panel-header h2,
+          .dashboard-page .demand-intelligence-header h2,
+          .dashboard-page .scenario-analysis-header h2 {
+            font-size: 19px;
+          }
+
+          .dashboard-page .ai-panel .panel-header h2 {
+            font-size: 24px !important;
+          }
+
+          .dashboard-command-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+          }
+
+          .dashboard-command-button.primary {
+            grid-column: 1 / -1;
+          }
+
+          .dashboard-page .map-preview-container {
+            height: 330px !important;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .dashboard-page *,
+          .dashboard-page *::before,
+          .dashboard-page *::after {
+            scroll-behavior: auto !important;
+            animation-duration: .001ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .001ms !important;
+          }
+        }
+
+
+
+        /* =========================================================
+           AI INTELLIGENCE — REFERENCE UI POLISH
+           Matches the requested India Risk Overview layout.
+           ========================================================= */
+        .dashboard-page .dashboard-map-grid {
+          align-items: stretch !important;
+        }
+
+        .dashboard-page .dashboard-map-grid > .ai-panel {
+          align-self: stretch !important;
+          height: 100% !important;
+          min-height: 100% !important;
+          box-sizing: border-box;
+        }
+
+        .dashboard-page .ai-panel {
+          padding: 14px !important;
+          gap: 0 !important;
+          overflow: hidden;
+        }
+
+        .dashboard-page .ai-panel .panel-header {
+          margin-bottom: 9px !important;
+          padding: 0 1px !important;
+        }
+
+        .dashboard-page .ai-panel .panel-header .panel-label {
+          font-size: 10px !important;
+          letter-spacing: 1.05px !important;
+          line-height: 1.2 !important;
+          margin-bottom: 3px !important;
+        }
+
+        .dashboard-page .ai-panel .panel-header h2 {
+          font-size: 21px !important;
+          line-height: 1.12 !important;
+          letter-spacing: -0.025em !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-badge {
+          min-width: 30px;
+          height: 30px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0 7px;
+          border: 1px solid #c4b5fd;
+          border-radius: 7px;
+          color: #7c3aed;
+          background: #f5f3ff;
+          font-size: 10px;
+          font-weight: 900;
+        }
+
+        .dashboard-page .ai-panel .risk-summary {
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 7px !important;
+          margin-bottom: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .risk-item {
+          min-width: 0 !important;
+          min-height: 43px !important;
+          padding: 7px 9px !important;
+          border: 1px solid #dbe3ef !important;
+          border-radius: 7px !important;
+          background: #f8fafc !important;
+          display: flex !important;
+          align-items: center !important;
+          gap: 7px !important;
+        }
+
+        .dashboard-page .ai-panel .risk-item:last-child {
+          grid-column: auto !important;
+          grid-row: auto !important;
+        }
+
+        .dashboard-page .ai-panel .risk-item strong {
+          display: block !important;
+          margin: 0 !important;
+          color: #0f172a !important;
+          font-size: 14px !important;
+          line-height: 1 !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .risk-item > div > span {
+          display: block !important;
+          margin-top: 3px !important;
+          color: #64748b !important;
+          font-size: 7px !important;
+          line-height: 1.1 !important;
+          white-space: nowrap;
+        }
+
+        .dashboard-page .ai-panel .risk-dot {
+          width: 7px !important;
+          height: 7px !important;
+          flex: 0 0 7px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence {
+          flex: 1 1 auto !important;
+          min-height: 0 !important;
+          display: flex !important;
+          flex-direction: column !important;
+          padding: 10px !important;
+          border: 1px solid #ddd6fe !important;
+          border-radius: 10px !important;
+          background: linear-gradient(145deg, #faf5ff 0%, #ffffff 100%) !important;
+          overflow: hidden !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence-header {
+          display: flex !important;
+          align-items: flex-start !important;
+          justify-content: space-between !important;
+          gap: 8px !important;
+          padding-bottom: 7px !important;
+          border-bottom: 1px solid #ddd6fe !important;
+        }
+
+        .dashboard-page .ai-panel .ai-section-kicker {
+          display: block !important;
+          color: #7c3aed !important;
+          font-size: 8px !important;
+          line-height: 1.2 !important;
+          font-weight: 900 !important;
+          letter-spacing: .8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence-header h3 {
+          margin: 3px 0 4px !important;
+          color: #0f172a !important;
+          font-size: 14px !important;
+          line-height: 1.15 !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-level {
+          display: inline-flex !important;
+          align-items: center !important;
+          padding: 3px 6px !important;
+          border: 1px solid #fca5a5 !important;
+          border-radius: 5px !important;
+          color: #dc2626 !important;
+          background: #fff1f2 !important;
+          font-size: 7px !important;
+          line-height: 1 !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-live-map-link {
+          flex: 0 0 auto !important;
+          padding: 4px 7px !important;
+          border: 1px solid #c4b5fd !important;
+          border-radius: 6px !important;
+          color: #7c3aed !important;
+          background: #ffffff !important;
+          text-decoration: none !important;
+          font-size: 7px !important;
+          font-weight: 850 !important;
+          white-space: nowrap !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list {
+          margin-top: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list-header {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 8px !important;
+          margin-bottom: 5px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list-header > span {
+          color: #7c3aed !important;
+          font-size: 8px !important;
+          font-weight: 900 !important;
+          letter-spacing: .75px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list-header small {
+          color: #64748b !important;
+          font-size: 7px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 6px !important;
+          max-height: 112px !important;
+          overflow-y: auto !important;
+          padding-right: 2px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card {
+          min-width: 0 !important;
+          padding: 7px !important;
+          border: 1px solid #e2e8f0 !important;
+          border-radius: 7px !important;
+          background: #ffffff !important;
+          color: #0f172a !important;
+          box-shadow: none !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card.selected {
+          border-color: #c4b5fd !important;
+          box-shadow: inset 0 0 0 1px rgba(124, 58, 237, .12) !important;
+          background: #faf5ff !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card-top,
+        .dashboard-page .ai-panel .ai-zone-score-card-bottom {
+          gap: 5px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card-top > span {
+          color: #1e293b !important;
+          font-size: 8px !important;
+          font-weight: 850 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-value {
+          font-size: 10px !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-bar {
+          height: 3px !important;
+          margin: 5px 0 !important;
+          border-radius: 99px !important;
+          background: #e2e8f0 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card-bottom small,
+        .dashboard-page .ai-panel .ai-zone-score-card-bottom em {
+          font-size: 6.5px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-block {
+          margin-top: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-header {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-header span {
+          color: #475569 !important;
+          font-size: 8px !important;
+          font-weight: 900 !important;
+          letter-spacing: .7px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-header strong {
+          color: #7c3aed !important;
+          font-size: 15px !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-track {
+          height: 4px !important;
+          margin-top: 5px !important;
+          border-radius: 99px !important;
+          background: #e2e8f0 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-fill {
+          border-radius: inherit !important;
+          background: linear-gradient(90deg, #6366f1, #a855f7) !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-reasons {
+          margin-top: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reasons-title {
+          margin-bottom: 5px !important;
+          color: #7c3aed !important;
+          font-size: 8px !important;
+          font-weight: 900 !important;
+          letter-spacing: .8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-grid {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 6px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-item {
+          min-width: 0 !important;
+          padding: 7px 8px !important;
+          border: 1px solid #e2e8f0 !important;
+          border-radius: 7px !important;
+          background: #ffffff !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-item span {
+          display: block !important;
+          color: #64748b !important;
+          font-size: 6.5px !important;
+          line-height: 1.1 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-item strong {
+          display: block !important;
+          margin-top: 3px !important;
+          color: #0f172a !important;
+          font-size: 11px !important;
+          line-height: 1 !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-analysis-box {
+          margin-top: 7px !important;
+          padding: 8px 9px !important;
+          border: 1px solid #ddd6fe !important;
+          border-radius: 7px !important;
+          background: #faf5ff !important;
+        }
+
+        .dashboard-page .ai-panel .ai-analysis-label {
+          color: #7c3aed !important;
+          font-size: 7px !important;
+          font-weight: 900 !important;
+          letter-spacing: .75px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-analysis-box p {
+          margin: 4px 0 0 !important;
+          color: #334155 !important;
+          font-size: 8px !important;
+          line-height: 1.35 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact {
+          flex: 0 0 auto !important;
+          min-height: 0 !important;
+          margin-top: 7px !important;
+          padding: 9px !important;
+          gap: 8px !important;
+          border: 1px solid #ddd6fe !important;
+          border-radius: 9px !important;
+          background: linear-gradient(145deg, #faf5ff, #f8fbff) !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-header span,
+        .dashboard-page .ai-panel .ai-response-priority-row > span {
+          font-size: 7px !important;
+          letter-spacing: .75px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-header strong {
+          margin-top: 3px !important;
+          font-size: 12px !important;
+          line-height: 1.15 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-header em {
+          padding: 5px 7px !important;
+          font-size: 7px !important;
+          border-radius: 6px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 6px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card {
+          min-width: 0 !important;
+          min-height: 92px !important;
+          padding: 8px !important;
+          border: 1px solid #e2e8f0 !important;
+          border-radius: 8px !important;
+          background: #ffffff !important;
+          justify-content: flex-start !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card span {
+          font-size: 7px !important;
+          line-height: 1.2 !important;
+          letter-spacing: .45px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card strong {
+          margin-top: 6px !important;
+          font-size: 15px !important;
+          line-height: 1.05 !important;
+          overflow-wrap: anywhere !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card small {
+          margin-top: 5px !important;
+          font-size: 7.5px !important;
+          line-height: 1.3 !important;
+          overflow-wrap: anywhere !important;
+        }
+
+        .dashboard-page .ai-panel .ai-response-priority-row {
+          grid-template-columns: 70px minmax(0, 1fr) !important;
+          gap: 6px !important;
+          padding-top: 7px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-response-priority-row > div {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 5px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-response-priority-row b {
+          min-width: 0 !important;
+          min-height: 27px !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          padding: 4px 3px !important;
+          border: 1px solid #bfdbfe !important;
+          border-radius: 6px !important;
+          color: #2563eb !important;
+          background: #eff6ff !important;
+          font-size: 7px !important;
+          line-height: 1.15 !important;
+          font-weight: 850 !important;
+          text-align: center !important;
+          white-space: normal !important;
+          overflow: visible !important;
+          text-overflow: clip !important;
+        }
+
+        .dashboard-page .ai-panel .ai-recommendation {
+          flex: 0 0 auto !important;
+          margin-top: 8px !important;
+          padding: 10px !important;
+          border: 1px solid #c7d2fe !important;
+          border-radius: 8px !important;
+          background: #eff6ff !important;
+        }
+
+        .dashboard-page .ai-panel .ai-recommendation > span {
+          color: #6366f1 !important;
+          font-size: 7px !important;
+          font-weight: 900 !important;
+          letter-spacing: .75px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-recommendation p {
+          margin: 5px 0 0 !important;
+          color: #334155 !important;
+          font-size: 8px !important;
+          line-height: 1.35 !important;
+        }
+
+        /* Dark theme counterpart */
+        body.dark-theme .dashboard-page .ai-panel .risk-item,
+        body.dark-mode .dashboard-page .ai-panel .risk-item {
+          border-color: rgba(71, 105, 155, .28) !important;
+          background: rgba(15, 23, 42, .72) !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .risk-item strong,
+        body.dark-mode .dashboard-page .ai-panel .risk-item strong,
+        body.dark-theme .dashboard-page .ai-panel .ai-risk-intelligence-header h3,
+        body.dark-mode .dashboard-page .ai-panel .ai-risk-intelligence-header h3,
+        body.dark-theme .dashboard-page .ai-panel .ai-operational-impact-header strong,
+        body.dark-mode .dashboard-page .ai-panel .ai-operational-impact-header strong,
+        body.dark-theme .dashboard-page .ai-panel .ai-operational-impact-card strong,
+        body.dark-mode .dashboard-page .ai-panel .ai-operational-impact-card strong,
+        body.dark-theme .dashboard-page .ai-panel .ai-reason-item strong,
+        body.dark-mode .dashboard-page .ai-panel .ai-reason-item strong {
+          color: #f8fafc !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .ai-risk-intelligence,
+        body.dark-mode .dashboard-page .ai-panel .ai-risk-intelligence,
+        body.dark-theme .dashboard-page .ai-panel .ai-operational-impact,
+        body.dark-mode .dashboard-page .ai-panel .ai-operational-impact {
+          border-color: rgba(167, 139, 250, .28) !important;
+          background: linear-gradient(145deg, rgba(91, 33, 182, .10), rgba(15, 23, 42, .82)) !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .ai-zone-score-card,
+        body.dark-mode .dashboard-page .ai-panel .ai-zone-score-card,
+        body.dark-theme .dashboard-page .ai-panel .ai-reason-item,
+        body.dark-mode .dashboard-page .ai-panel .ai-reason-item,
+        body.dark-theme .dashboard-page .ai-panel .ai-operational-impact-card,
+        body.dark-mode .dashboard-page .ai-panel .ai-operational-impact-card {
+          border-color: rgba(71, 105, 155, .28) !important;
+          background: rgba(15, 23, 42, .72) !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .ai-zone-score-card-top > span,
+        body.dark-mode .dashboard-page .ai-panel .ai-zone-score-card-top > span,
+        body.dark-theme .dashboard-page .ai-panel .ai-reason-item span,
+        body.dark-mode .dashboard-page .ai-panel .ai-reason-item span,
+        body.dark-theme .dashboard-page .ai-panel .ai-operational-impact-card span,
+        body.dark-mode .dashboard-page .ai-panel .ai-operational-impact-card span,
+        body.dark-theme .dashboard-page .ai-panel .ai-operational-impact-card small,
+        body.dark-mode .dashboard-page .ai-panel .ai-operational-impact-card small {
+          color: #94a3b8 !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .ai-analysis-box,
+        body.dark-mode .dashboard-page .ai-panel .ai-analysis-box {
+          border-color: rgba(167, 139, 250, .28) !important;
+          background: rgba(91, 33, 182, .10) !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .ai-analysis-box p,
+        body.dark-mode .dashboard-page .ai-panel .ai-analysis-box p,
+        body.dark-theme .dashboard-page .ai-panel .ai-recommendation p,
+        body.dark-mode .dashboard-page .ai-panel .ai-recommendation p {
+          color: #cbd5e1 !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .ai-recommendation,
+        body.dark-mode .dashboard-page .ai-panel .ai-recommendation {
+          border-color: rgba(96, 165, 250, .28) !important;
+          background: rgba(30, 64, 175, .14) !important;
+        }
+
+        body.dark-theme .dashboard-page .ai-panel .ai-response-priority-row b,
+        body.dark-mode .dashboard-page .ai-panel .ai-response-priority-row b {
+          border-color: rgba(96, 165, 250, .30) !important;
+          color: #60a5fa !important;
+          background: rgba(37, 99, 235, .10) !important;
+        }
+
+        @media (max-width: 900px) {
+          .dashboard-page .dashboard-map-grid {
+            align-items: stretch !important;
+          }
+
+          .dashboard-page .dashboard-map-grid > .ai-panel {
+            height: auto !important;
+            min-height: 0 !important;
+          }
+        }
+
+        @media (max-width: 600px) {
+          .dashboard-page .ai-panel .risk-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          }
+
+          .dashboard-page .ai-panel .risk-item:last-child {
+            grid-column: auto;
+          }
+
+          .dashboard-page .ai-panel .ai-zone-score-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-grid,
+          .dashboard-page .ai-panel .ai-response-priority-row > div {
+            grid-template-columns: 1fr !important;
+          }
+
+          .dashboard-page .ai-panel .ai-response-priority-row {
+            grid-template-columns: 1fr !important;
+          }
+        }
+
+        /* FINAL AI INTELLIGENCE TYPOGRAPHY / SPACING PASS - reference match */
+        .dashboard-page .ai-panel {
+          padding: 18px !important;
+          min-height: 780px !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence {
+          overflow: visible !important;
+        }
+
+        .dashboard-page .ai-panel .panel-header {
+          margin-bottom: 13px !important;
+          padding: 0 2px !important;
+        }
+
+        .dashboard-page .ai-panel .panel-header .panel-label {
+          font-size: 12px !important;
+          letter-spacing: 1.25px !important;
+          line-height: 1.25 !important;
+          margin-bottom: 5px !important;
+        }
+
+        .dashboard-page .ai-panel .panel-header h2 {
+          font-size: 28px !important;
+          line-height: 1.08 !important;
+          letter-spacing: -0.035em !important;
+          font-weight: 900 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-badge {
+          min-width: 34px !important;
+          height: 34px !important;
+          font-size: 12px !important;
+        }
+
+        .dashboard-page .ai-panel .risk-summary {
+          gap: 9px !important;
+          margin-bottom: 12px !important;
+        }
+
+        .dashboard-page .ai-panel .risk-item {
+          min-height: 54px !important;
+          padding: 9px 11px !important;
+          gap: 9px !important;
+          border-radius: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .risk-item strong {
+          font-size: 19px !important;
+        }
+
+        .dashboard-page .ai-panel .risk-item > div > span {
+          margin-top: 4px !important;
+          font-size: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .risk-dot {
+          width: 9px !important;
+          height: 9px !important;
+          flex-basis: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence {
+          padding: 15px !important;
+          border-radius: 12px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence-header {
+          gap: 12px !important;
+          padding-bottom: 11px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-section-kicker {
+          font-size: 11px !important;
+          letter-spacing: 1px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-intelligence-header h3 {
+          margin: 5px 0 6px !important;
+          font-size: 22px !important;
+          line-height: 1.12 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-level {
+          padding: 5px 8px !important;
+          border-radius: 6px !important;
+          font-size: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-live-map-link {
+          padding: 7px 10px !important;
+          border-radius: 7px !important;
+          font-size: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list {
+          margin-top: 12px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list-header {
+          margin-bottom: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list-header > span {
+          font-size: 10px !important;
+          letter-spacing: .95px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-list-header small {
+          font-size: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-grid {
+          gap: 8px !important;
+          max-height: 150px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card {
+          padding: 10px !important;
+          border-radius: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card-top > span {
+          font-size: 10px !important;
+          line-height: 1.2 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-value {
+          font-size: 15px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-bar {
+          height: 4px !important;
+          margin: 7px 0 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-zone-score-card-bottom small,
+        .dashboard-page .ai-panel .ai-zone-score-card-bottom em {
+          font-size: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-block {
+          margin-top: 12px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-header span {
+          font-size: 10px !important;
+          letter-spacing: .9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-header strong {
+          font-size: 20px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-score-track {
+          height: 5px !important;
+          margin-top: 7px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-risk-reasons {
+          margin-top: 12px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reasons-title {
+          margin-bottom: 8px !important;
+          font-size: 10px !important;
+          letter-spacing: .95px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-grid {
+          gap: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-item {
+          padding: 10px !important;
+          border-radius: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-item span {
+          font-size: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-reason-item strong {
+          margin-top: 4px !important;
+          font-size: 15px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-analysis-box {
+          margin-top: 10px !important;
+          padding: 11px 12px !important;
+          border-radius: 9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-analysis-label {
+          font-size: 9px !important;
+          letter-spacing: .9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-analysis-box p {
+          margin-top: 6px !important;
+          font-size: 12px !important;
+          line-height: 1.45 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact {
+          margin-top: 10px !important;
+          padding: 13px !important;
+          gap: 11px !important;
+          border-radius: 11px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-header span,
+        .dashboard-page .ai-panel .ai-response-priority-row > span {
+          font-size: 9px !important;
+          letter-spacing: .9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-header strong {
+          margin-top: 4px !important;
+          font-size: 21px !important;
+          line-height: 1.12 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-header em {
+          padding: 7px 10px !important;
+          font-size: 9px !important;
+          border-radius: 7px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-grid {
+          gap: 8px !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card {
+          min-height: 145px !important;
+          padding: 12px !important;
+          border-radius: 10px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card span {
+          font-size: 10px !important;
+          line-height: 1.25 !important;
+          letter-spacing: .55px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card strong {
+          display: block !important;
+          margin-top: 8px !important;
+          font-size: 19px !important;
+          line-height: 1.05 !important;
+          white-space: nowrap !important;
+          word-break: normal !important;
+          overflow-wrap: normal !important;
+          letter-spacing: -0.45px !important;
+          max-width: 100% !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card {
+          min-width: 0 !important;
+          overflow: hidden !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card small {
+          white-space: normal !important;
+          overflow-wrap: normal !important;
+          word-break: normal !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card small {
+          margin-top: 7px !important;
+          font-size: 10px !important;
+          line-height: 1.35 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-response-priority-row {
+          grid-template-columns: 92px minmax(0, 1fr) !important;
+          gap: 9px !important;
+          padding-top: 10px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-response-priority-row > div {
+          gap: 8px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-response-priority-row b {
+          min-height: 52px !important;
+          padding: 7px 5px !important;
+          border-radius: 8px !important;
+          font-size: 11px !important;
+          line-height: 1.2 !important;
+        }
+
+        .dashboard-page .ai-panel .ai-recommendation {
+          margin-top: 10px !important;
+          padding: 13px !important;
+          border-radius: 10px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-recommendation > span {
+          font-size: 9px !important;
+          letter-spacing: .9px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-recommendation p {
+          margin-top: 6px !important;
+          font-size: 12px !important;
+          line-height: 1.4 !important;
+        }
+
+        @media (max-width: 1100px) {
+          .dashboard-page .ai-panel .panel-header h2 {
+            font-size: 24px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-risk-intelligence-header h3 {
+            font-size: 19px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-card strong {
+            font-size: 19px !important;
+            white-space: nowrap !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+          }
+        }
+
+        @media (max-width: 900px) {
+          .dashboard-page .ai-panel .ai-operational-impact-grid,
+          .dashboard-page .ai-panel .ai-response-priority-row > div {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-card {
+            min-height: 125px !important;
+          }
+        }
+
+        /* OPERATIONAL IMPACT — full-width horizontal rows */
+        .dashboard-page .ai-panel .ai-operational-impact-grid {
+          display: grid !important;
+          grid-template-columns: 1fr !important;
+          gap: 10px !important;
+          width: 100% !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card {
+          width: 100% !important;
+          min-width: 0 !important;
+          min-height: 78px !important;
+          box-sizing: border-box !important;
+          padding: 13px 15px !important;
+          display: grid !important;
+          grid-template-columns: minmax(135px, 1fr) minmax(125px, 0.9fr) minmax(150px, 1.35fr) !important;
+          align-items: center !important;
+          column-gap: 14px !important;
+          row-gap: 4px !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card span {
+          min-width: 0 !important;
+          margin: 0 !important;
+          font-size: 10px !important;
+          line-height: 1.25 !important;
+          letter-spacing: .55px !important;
+          overflow-wrap: normal !important;
+          white-space: normal !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card strong {
+          min-width: 0 !important;
+          margin: 0 !important;
+          font-size: 22px !important;
+          line-height: 1.05 !important;
+          white-space: nowrap !important;
+          overflow: visible !important;
+          word-break: normal !important;
+        }
+
+        .dashboard-page .ai-panel .ai-operational-impact-card small {
+          min-width: 0 !important;
+          margin: 0 !important;
+          font-size: 10px !important;
+          line-height: 1.35 !important;
+          overflow-wrap: normal !important;
+        }
+
+        @media (max-width: 900px) {
+          .dashboard-page .ai-panel .ai-operational-impact-card {
+            grid-template-columns: minmax(120px, 1fr) minmax(115px, .9fr) minmax(130px, 1.2fr) !important;
+            column-gap: 10px !important;
+            padding: 11px 12px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-card strong {
+            font-size: 19px !important;
+          }
+        }
+
+        @media (max-width: 600px) {
+          .dashboard-page .ai-panel .ai-operational-impact-card {
+            grid-template-columns: 1fr !important;
+            gap: 5px !important;
+            min-height: 0 !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-card strong {
+            font-size: 21px !important;
+          }
+        }
+      /* =========================================================
+           FINAL OPERATIONAL IMPACT + LIVE ZONE STATUS BALANCE
+           ========================================================= */
+        @media (min-width: 901px) {
+          .dashboard-page .dashboard-map-grid {
+            align-items: stretch !important;
+          }
+
+          .dashboard-page .dashboard-map-grid > .map-preview,
+          .dashboard-page .dashboard-map-grid > .ai-panel {
+            height: 100% !important;
+            min-height: 100% !important;
+          }
+
+          .dashboard-page .dashboard-map-grid > .map-preview {
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: 780px !important;
+          }
+
+          .dashboard-page .map-coverage-detail {
+            flex: 1 1 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: 0 !important;
+          }
+
+          .dashboard-page .map-live-zone-status {
+            flex: 1 1 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-start !important;
+            min-height: 0 !important;
+          }
+
+          .dashboard-page .map-live-zone-grid {
+            flex: 0 0 auto !important;
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+            align-content: stretch !important;
+            min-height: 0 !important;
+          }
+
+          .dashboard-page .map-live-zone-chip {
+            height: 112px !important;
+            min-height: 112px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            padding: 12px 13px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > span {
+            font-size: 11px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > strong {
+            font-size: 16px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom {
+            margin-top: auto !important;
+            padding-top: 18px !important;
+            font-size: 10px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom em {
+            font-size: 10px !important;
+          }
+
+          .dashboard-page .ai-operational-impact-grid {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            gap: 10px !important;
+          }
+
+          .dashboard-page .ai-operational-impact-card {
+            min-height: 72px !important;
+            height: 72px !important;
+            padding: 12px 16px !important;
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto !important;
+            align-items: center !important;
+            gap: 16px !important;
+          }
+
+          .dashboard-page .ai-operational-impact-card span {
+            font-size: 11px !important;
+            line-height: 1.2 !important;
+            letter-spacing: .7px !important;
+          }
+
+          .dashboard-page .ai-operational-impact-card strong {
+            margin-top: 0 !important;
+            justify-self: end !important;
+            white-space: nowrap !important;
+            font-size: 22px !important;
+            line-height: 1 !important;
+          }
+
+          .dashboard-page .ai-operational-impact-card small {
+            display: none !important;
+          }
+        }
+
+        @media (max-width: 900px) {
+          .dashboard-page .ai-operational-impact-card small {
+            display: none !important;
+          }
+
+          .dashboard-page .ai-operational-impact-grid {
+            grid-template-columns: 1fr !important;
+          }
+
+          .dashboard-page .ai-operational-impact-card {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto !important;
+            align-items: center !important;
+            gap: 12px !important;
+          }
+
+          .dashboard-page .ai-operational-impact-card strong {
+            margin-top: 0 !important;
+            white-space: nowrap !important;
+          }
+        }
+        /* FINAL LIVE ZONE STATUS CLEAN COMPACT LAYOUT */
+        @media (min-width: 901px) {
+          .dashboard-page .dashboard-map-grid {
+            align-items: start !important;
+          }
+
+          .dashboard-page .dashboard-map-grid > .map-preview {
+            height: auto !important;
+            min-height: 0 !important;
+            display: block !important;
+          }
+
+          .dashboard-page .map-coverage-detail {
+            display: block !important;
+            min-height: 0 !important;
+          }
+
+          .dashboard-page .map-live-zone-status {
+            display: block !important;
+            flex: none !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin-top: 12px !important;
+            padding-top: 12px !important;
+          }
+
+          .dashboard-page .map-live-zone-status-header {
+            margin-bottom: 10px !important;
+          }
+
+          .dashboard-page .map-live-zone-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            grid-template-rows: repeat(2, auto) !important;
+            gap: 9px !important;
+            min-height: 0 !important;
+            height: auto !important;
+          }
+
+          .dashboard-page .map-live-zone-chip {
+            height: 72px !important;
+            min-height: 72px !important;
+            padding: 11px 12px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > span {
+            font-size: 11px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > strong {
+            font-size: 15px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom {
+            margin-top: 6px !important;
+            padding-top: 0 !important;
+            font-size: 9px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom em {
+            font-size: 9px !important;
+          }
+
+          .dashboard-page .map-live-zone-status::after {
+            display: none !important;
+            content: none !important;
+          }
+        }
+
+        @media (max-width: 900px) {
+          .dashboard-page .map-live-zone-status::after {
+            display: none !important;
+            content: none !important;
+          }
+        }
+
+
+        /* FINAL LIVE ZONE STATUS EXPANDED MONITORING PANEL */
+        @media (min-width: 901px) {
+          .dashboard-page .map-live-zone-status {
+            min-height: 360px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            box-sizing: border-box !important;
+          }
+
+          .dashboard-page .map-live-zone-status-header {
+            margin-bottom: 14px !important;
+          }
+
+          .dashboard-page .map-live-zone-status-header > div > span {
+            font-size: 16px !important;
+            font-weight: 900 !important;
+            letter-spacing: 1.2px !important;
+          }
+
+          .dashboard-page .map-live-zone-status-header > div > strong {
+            font-size: 15px !important;
+            margin-top: 4px !important;
+          }
+
+          .dashboard-page .map-live-zone-status-header > span {
+            font-size: 11px !important;
+            font-weight: 800 !important;
+          }
+
+          .dashboard-page .map-live-zone-grid {
+            grid-template-rows: repeat(2, minmax(92px, auto)) !important;
+            gap: 10px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip {
+            height: 92px !important;
+            min-height: 92px !important;
+            padding: 14px !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > span {
+            font-size: 13px !important;
+            font-weight: 800 !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-top > strong {
+            font-size: 19px !important;
+            font-weight: 900 !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom {
+            font-size: 11px !important;
+            font-weight: 600 !important;
+          }
+
+          .dashboard-page .map-live-zone-chip-bottom em {
+            font-size: 11px !important;
+            font-weight: 900 !important;
+          }
+
+          .dashboard-page .map-live-zone-monitoring-summary {
+            margin-top: 14px !important;
+            padding-top: 14px !important;
+            border-top: 1px solid rgba(148, 163, 184, .24) !important;
+            display: block !important;
+            width: 100% !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-heading {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            width: 100% !important;
+            margin-bottom: 10px !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-heading span {
+            font-size: 11px !important;
+            font-weight: 900 !important;
+            letter-spacing: 1px !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-heading small {
+            font-size: 10px !important;
+            font-weight: 700 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stats {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 9px !important;
+            width: 100% !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat {
+            min-width: 0 !important;
+            min-height: 64px !important;
+            padding: 10px 12px !important;
+            border: 1px solid rgba(96, 165, 250, .18) !important;
+            border-radius: 9px !important;
+            background: rgba(255, 255, 255, .72) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            gap: 4px !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat strong {
+            font-size: 19px !important;
+            line-height: 1 !important;
+            font-weight: 900 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat span {
+            font-size: 9px !important;
+            line-height: 1.2 !important;
+            font-weight: 850 !important;
+            letter-spacing: .65px !important;
+            white-space: nowrap !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat.total strong,
+          .dashboard-page .map-live-zone-summary-stat.total span {
+            color: #0f172a !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat.high strong,
+          .dashboard-page .map-live-zone-summary-stat.high span {
+            color: #ef4444 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat.medium strong,
+          .dashboard-page .map-live-zone-summary-stat.medium span {
+            color: #f97316 !important;
+          }
+
+          .dashboard-page .map-live-zone-summary-stat.low strong,
+          .dashboard-page .map-live-zone-summary-stat.low span {
+            color: #16a34a !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-stat,
+          body.dark-mode .dashboard-page .map-live-zone-summary-stat,
+          html.dark-theme .dashboard-page .map-live-zone-summary-stat {
+            background: rgba(15, 23, 42, .68) !important;
+            border-color: rgba(96, 165, 250, .25) !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-stat.total strong,
+          body.dark-mode .dashboard-page .map-live-zone-summary-stat.total strong,
+          html.dark-theme .dashboard-page .map-live-zone-summary-stat.total strong {
+            color: #f8fafc !important;
+          }
+
+          body.dark-theme .dashboard-page .map-live-zone-summary-stat.total span,
+          body.dark-mode .dashboard-page .map-live-zone-summary-stat.total span,
+          html.dark-theme .dashboard-page .map-live-zone-summary-stat.total span {
+            color: #94a3b8 !important;
+          }
+
+        @media (max-width: 900px) {
+          .dashboard-page .map-live-zone-summary-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          }
+        }
+
+
+
+/* =========================================================
+           FINAL AI PANEL THEME PARITY — STATE-BASED
+           Uses the dashboard's detected theme directly so the AI
+           Intelligence panel cannot fall back to Light Theme colors.
+           ========================================================= */
+        .dashboard-page .ai-panel.theme-dark .risk-item {
+          border-color: rgba(71, 105, 155, .32) !important;
+          background: #0f172a !important;
+          color: #f8fafc !important;
+          box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .035) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .risk-item strong,
+        .dashboard-page .ai-panel.theme-dark .ai-risk-intelligence-header h3,
+        .dashboard-page .ai-panel.theme-dark .ai-operational-impact-header strong,
+        .dashboard-page .ai-panel.theme-dark .ai-operational-impact-card strong,
+        .dashboard-page .ai-panel.theme-dark .ai-reason-item strong {
+          color: #f8fafc !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .risk-item > div > span,
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-card-top > span,
+        .dashboard-page .ai-panel.theme-dark .ai-reason-item span,
+        .dashboard-page .ai-panel.theme-dark .ai-operational-impact-card span,
+        .dashboard-page .ai-panel.theme-dark .ai-operational-impact-card small,
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-card-bottom small,
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-list-header small,
+        .dashboard-page .ai-panel.theme-dark .ai-score-header span {
+          color: #94a3b8 !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-risk-intelligence {
+          border-color: rgba(167, 139, 250, .30) !important;
+          background: linear-gradient(145deg, #111827 0%, #0f172a 58%, #111827 100%) !important;
+          color: #f8fafc !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-risk-intelligence-header {
+          border-bottom-color: rgba(167, 139, 250, .25) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-list {
+          border-color: rgba(167, 139, 250, .22) !important;
+          background: #0b1220 !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-card,
+        .dashboard-page .ai-panel.theme-dark .ai-reason-item,
+        .dashboard-page .ai-panel.theme-dark .ai-operational-impact-card {
+          border-color: rgba(71, 105, 155, .30) !important;
+          background: #111c2e !important;
+          color: #f8fafc !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-card:hover {
+          border-color: rgba(56, 189, 248, .42) !important;
+          background: #17243a !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-card.selected {
+          border-color: rgba(167, 139, 250, .62) !important;
+          background: linear-gradient(135deg, rgba(91, 33, 182, .22), #17243a) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-zone-score-bar,
+        .dashboard-page .ai-panel.theme-dark .ai-score-track {
+          background: #1e293b !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-score-header strong {
+          color: #c4b5fd !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-analysis-box {
+          border-color: rgba(167, 139, 250, .28) !important;
+          background: rgba(91, 33, 182, .13) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-analysis-box p,
+        .dashboard-page .ai-panel.theme-dark .ai-recommendation p {
+          color: #cbd5e1 !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-operational-impact {
+          border-color: rgba(167, 139, 250, .28) !important;
+          background: linear-gradient(145deg, rgba(91, 33, 182, .13), rgba(15, 23, 42, .90)) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-response-priority-row {
+          border-top-color: rgba(148, 163, 184, .20) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-response-priority-row b {
+          border-color: rgba(96, 165, 250, .32) !important;
+          color: #60a5fa !important;
+          background: rgba(37, 99, 235, .12) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-recommendation {
+          border-color: rgba(96, 165, 250, .30) !important;
+          background: rgba(30, 64, 175, .16) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-live-map-link {
+          border-color: rgba(167, 139, 250, .38) !important;
+          color: #c4b5fd !important;
+          background: #111827 !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-badge {
+          border-color: rgba(167, 139, 250, .45) !important;
+          color: #c4b5fd !important;
+          background: rgba(91, 33, 182, .18) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-dark .ai-zone-level.high {
+          color: #fca5a5 !important;
+          border-color: rgba(248, 113, 113, .38) !important;
+          background: rgba(127, 29, 29, .24) !important;
+        }
+
+        /* Light theme remains explicitly clean and bright. */
+        .dashboard-page .ai-panel.theme-light .risk-item {
+          border-color: #dbe3ef !important;
+          background: #f8fafc !important;
+          color: #0f172a !important;
+        }
+
+        .dashboard-page .ai-panel.theme-light .ai-risk-intelligence {
+          border-color: #ddd6fe !important;
+          background: linear-gradient(145deg, #faf5ff 0%, #ffffff 100%) !important;
+        }
+
+        .dashboard-page .ai-panel.theme-light .ai-zone-score-card,
+        .dashboard-page .ai-panel.theme-light .ai-reason-item,
+        .dashboard-page .ai-panel.theme-light .ai-operational-impact-card {
+          border-color: #e2e8f0 !important;
+          background: #ffffff !important;
+        }
+
+
+        /* FINAL THEME PARITY: derive dashboard theme from the rendered AI panel.
+           This prevents sibling sections from staying light when the body/html theme
+           class is not updated by the global theme provider. */
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-strip {
+          background: linear-gradient(145deg, rgba(15, 23, 42, .96), rgba(10, 18, 34, .96)) !important;
+          border-color: rgba(71, 105, 155, .42) !important;
+          box-shadow: 0 12px 28px rgba(0, 0, 0, .18) !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-context,
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-context strong {
+          color: #f8fafc !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-context > span:last-child {
+          color: #94a3b8 !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-button {
+          border-color: rgba(96, 165, 250, .30) !important;
+          background: rgba(15, 23, 42, .82) !important;
+          color: #cbd5e1 !important;
+          box-shadow: none !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-button:hover,
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-button:focus-visible {
+          border-color: rgba(96, 165, 250, .55) !important;
+          background: rgba(30, 64, 175, .18) !important;
+          color: #60a5fa !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .dashboard-command-button.primary {
+          border-color: rgba(96, 165, 250, .40) !important;
+          background: #2563eb !important;
+          color: #ffffff !important;
+        }
+
+        /* LIVE COVERAGE cards — dark in Dark Theme, light in Light Theme. */
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-monitoring-summary {
+          border-color: rgba(71, 105, 155, .30) !important;
+          background: rgba(15, 23, 42, .38) !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-heading span {
+          color: #f8fafc !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-heading small {
+          color: #94a3b8 !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat {
+          border-color: rgba(71, 105, 155, .34) !important;
+          background: rgba(15, 23, 42, .78) !important;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025) !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.total strong {
+          color: #f8fafc !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.total span {
+          color: #94a3b8 !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.high strong,
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.high span {
+          color: #f87171 !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.medium strong,
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.medium span {
+          color: #fb923c !important;
+        }
+
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.low strong,
+        .dashboard-page:has(.ai-panel.theme-dark) .map-live-zone-summary-stat.low span {
+          color: #4ade80 !important;
+        }
+
+        /* Keep Light Theme exactly light even if another global selector is present. */
+        .dashboard-page:has(.ai-panel.theme-light) .map-live-zone-summary-stat {
+          background: #ffffff !important;
+          border-color: #dbe5f0 !important;
+        }
+
+
+        /* =========================================================
+           FINAL — AI PANEL FULL-HEIGHT + READABLE DESKTOP UI
+           The previous override was shrinking the right panel and
+           creating the large empty area below it.
+           ========================================================= */
+        @media (min-width: 901px) {
+          .dashboard-page .dashboard-map-grid {
+            align-items: stretch !important;
+            grid-auto-rows: auto !important;
+          }
+
+          .dashboard-page .dashboard-map-grid > .map-preview,
+          .dashboard-page .dashboard-map-grid > .ai-panel {
+            align-self: stretch !important;
+            height: auto !important;
+            min-height: 0 !important;
+            box-sizing: border-box !important;
+          }
+
+          .dashboard-page .dashboard-map-grid > .ai-panel {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-self: stretch !important;
+          }
+
+          .dashboard-page .ai-panel .panel-header {
+            margin-bottom: 12px !important;
+          }
+
+          .dashboard-page .ai-panel .panel-header .panel-label {
+            font-size: 11px !important;
+            letter-spacing: 1.15px !important;
+          }
+
+          .dashboard-page .ai-panel .panel-header h2 {
+            font-size: 24px !important;
+            line-height: 1.08 !important;
+            font-weight: 900 !important;
+          }
+
+          .dashboard-page .ai-panel .risk-summary {
+            gap: 9px !important;
+            margin-bottom: 12px !important;
+          }
+
+          .dashboard-page .ai-panel .risk-item {
+            min-height: 58px !important;
+            padding: 10px 12px !important;
+          }
+
+          .dashboard-page .ai-panel .risk-item strong {
+            font-size: 17px !important;
+            line-height: 1 !important;
+          }
+
+          .dashboard-page .ai-panel .risk-item > div > span {
+            margin-top: 5px !important;
+            font-size: 9px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-risk-intelligence {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 14px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-risk-intelligence-header h3 {
+            font-size: 17px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-section-kicker {
+            font-size: 10px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            justify-content: flex-start !important;
+            gap: 12px !important;
+            padding: 16px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-header span,
+          .dashboard-page .ai-panel .ai-response-priority-row > span {
+            font-size: 10px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-header strong {
+            font-size: 17px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-card {
+            min-height: 78px !important;
+            padding: 14px 16px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-card span {
+            font-size: 10px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-card strong {
+            font-size: 24px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-operational-impact-grid {
+            flex: 0 0 auto !important;
+            height: auto !important;
+            gap: 10px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-response-priority-row {
+            margin-top: auto !important;
+            padding-top: 12px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-response-priority-row > div b {
+            font-size: 11px !important;
+            padding: 10px 13px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-recommendation {
+            flex: 0 0 auto !important;
+            margin-top: 12px !important;
+            padding: 14px 16px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-recommendation span {
+            font-size: 10px !important;
+          }
+
+          .dashboard-page .ai-panel .ai-recommendation p {
+            font-size: 12px !important;
+            line-height: 1.45 !important;
+          }
+        }
+
+        @media (max-width: 900px) {
+          .dashboard-page .dashboard-map-grid {
+            align-items: stretch !important;
+          }
+
+          .dashboard-page .dashboard-map-grid > .ai-panel {
+            height: auto !important;
+            min-height: 0 !important;
+            align-self: stretch !important;
+          }
+        }
+
+
+        /* =========================================================
+           AI RESOURCE ALLOCATION — READABILITY / LIGHT THEME FIX
+           Scoped only to the allocation intelligence panel.
+           ========================================================= */
+        .dashboard-page .allocation-intelligence-panel .allocation-label {
+          font-size: 15px;
+          font-weight: 900;
+          letter-spacing: 1.1px;
+        }
+
+        .dashboard-page .allocation-intelligence-panel h2 {
+          font-size: 34px;
+          font-weight: 900;
+          line-height: 1.18;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-subtitle {
+          font-size: 16px;
+          font-weight: 600;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-action {
+          min-height: 48px;
+          padding: 0 20px;
+          font-size: 16px;
+          font-weight: 900;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-metric span {
+          font-size: 15px;
+          font-weight: 900;
+          letter-spacing: 1px;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-metric strong {
+          font-size: 32px;
+          font-weight: 900;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-metric small {
+          font-size: 15px;
+          font-weight: 600;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-area {
+          margin-top: 18px;
+          padding: 15px 16px 16px;
+          border: 1px solid rgba(148, 163, 184, 0.30);
+          border-radius: 12px;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 10px;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > div {
+          display: flex;
+          align-items: baseline;
+          gap: 9px;
+          min-width: 0;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > div span {
+          color: #64748b;
+          font-size: 13px;
+          font-weight: 900;
+          letter-spacing: 1px;
+          white-space: nowrap;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > div strong {
+          color: #7c3aed;
+          font-size: 24px;
+          font-weight: 900;
+          line-height: 1;
+          white-space: nowrap;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > span {
+          color: #334155;
+          font-size: 17px;
+          font-weight: 800;
+          line-height: 1.35;
+          text-align: right;
+          white-space: nowrap;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-track {
+          position: relative;
+          width: 100%;
+          height: 14px;
+          min-height: 14px;
+          overflow: hidden;
+          border-radius: 999px;
+          background: #cbd5e1;
+          border: 1px solid #94a3b8;
+        }
+
+        .dashboard-page .allocation-intelligence-panel .allocation-progress-fill {
+          display: block;
+          height: 100%;
+          min-width: 0;
+          border-radius: inherit;
+          background: #7c3aed !important;
+          box-shadow: 0 0 8px rgba(124, 58, 237, 0.35);
+        }
+
+        body.light-theme .dashboard-page .allocation-intelligence-panel .allocation-progress-area {
+          border-color: #cbd5e1;
+          background: #f8fafc;
+        }
+
+        body.light-theme .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > div span {
+          color: #475569;
+        }
+
+        body.light-theme .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > div strong {
+          color: #6d28d9 !important;
+          font-size: 25px;
+          font-weight: 900;
+        }
+
+        body.light-theme .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > span {
+          color: #0f172a !important;
+          font-size: 17px;
+          font-weight: 850;
+        }
+
+        body.light-theme .dashboard-page .allocation-intelligence-panel .allocation-progress-track {
+          background: #cbd5e1 !important;
+          border: 1px solid #94a3b8 !important;
+        }
+
+        body.light-theme .dashboard-page .allocation-intelligence-panel .allocation-progress-fill {
+          background: #7c3aed !important;
+          box-shadow: 0 0 8px rgba(124, 58, 237, 0.35) !important;
+        }
+
+        @media (max-width: 800px) {
+          .dashboard-page .allocation-intelligence-panel h2 {
+            font-size: 27px;
+          }
+
+          .dashboard-page .allocation-intelligence-panel .allocation-progress-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 6px;
+          }
+
+          .dashboard-page .allocation-intelligence-panel .allocation-progress-heading > span {
+            text-align: left;
+            white-space: normal;
+          }
+        }
+
+        @media (max-width: 520px) {
+          .dashboard-page .allocation-intelligence-panel h2 {
+            font-size: 24px;
+          }
+
+          .dashboard-page .allocation-intelligence-panel .allocation-metric strong {
+            font-size: 27px;
+          }
+        }
+
+      `}</style>
 
       <div className="dashboard-page">
 
@@ -5837,9 +9268,24 @@ function Dashboard() {
             </p>
           </div>
 
-          <div className="system-status">
-            <span className="status-pulse"></span>
-            System Operational
+          <div className="dashboard-heading-actions">
+            <div className="dashboard-sync-meta">
+              <span className="system-status">
+                <span className="status-pulse"></span>
+                System Operational
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className={`dashboard-refresh-button ${refreshing ? "is-refreshing" : ""}`}
+              onClick={() => loadDashboard({ refresh: true })}
+              disabled={refreshing}
+              aria-label="Refresh dashboard data"
+            >
+              <RefreshCcwDot size={17} strokeWidth={2.4} color={isDarkTheme ? "#f8fafc" : "#2563eb"} />
+              <span>{refreshing ? "Refreshing…" : "Refresh Data"}</span>
+            </button>
           </div>
         </div>
 
@@ -5849,2211 +9295,2481 @@ function Dashboard() {
           </div>
         )}
 
-        <div className="dashboard-kpis">
+        {!isAnalyticsPage && (
+          <>
+            <div className="dashboard-kpis">
 
-          <DashboardCard
-            title="Active Disaster Zones"
-            value={formatNumber(activeZones)}
-            subtitle="Monitoring across India"
-          />
+              <DashboardCard
+                title="Active Disaster Zones"
+                value={formatNumber(activeZones)}
+                subtitle="Monitoring across India"
+              />
 
-          <DashboardCard
-            title="Affected Population"
-            value={formatNumber(
-              affectedPopulation
-            )}
-            subtitle="People currently affected"
-          />
+              <DashboardCard
+                title="Affected Population"
+                value={formatNumber(
+                  affectedPopulation
+                )}
+                subtitle="People currently affected"
+              />
 
-          <DashboardCard
-            title="Available Resources"
-            value={formatNumber(
-              totalResources
-            )}
-            subtitle="Tracked resource items"
-          />
+              <DashboardCard
+                title="Available Resource Records"
+                value={formatNumber(
+                  totalResources
+                )}
+                subtitle="Depot-wise inventory records"
+              />
 
-          <DashboardCard
-            title="Response Teams"
-            value={formatNumber(
-              totalTeams
-            )}
-            subtitle="Emergency teams"
-          />
+              <DashboardCard
+                title="Response Teams"
+                value={formatNumber(
+                  totalTeams
+                )}
+                subtitle="Emergency teams"
+              />
 
-          <DashboardCard
-            title="Relief Depots"
-            value={formatNumber(
-              totalDepots
-            )}
-            subtitle="Active operational depots"
-          />
-
-        </div>
-
-        <div className="dashboard-grid dashboard-map-grid">
-
-          <section className="dashboard-panel map-preview">
-
-            <div className="panel-header">
-
-              <div>
-                <span className="panel-label">
-                  LIVE OPERATIONS
-                </span>
-
-                <h2>
-                  India Satellite Map
-                </h2>
-              </div>
+              <DashboardCard
+                title="Relief Depots"
+                value={formatNumber(
+                  totalDepots
+                )}
+                subtitle="Active operational depots"
+              />
 
             </div>
 
-            <div
-              className="map-preview-container"
-              style={{
-                position: "relative",
-                width: "100%",
-                height: "420px",
-                overflow: "hidden",
-                borderRadius: "14px",
-                border: "1px solid #dbe5f2",
-                background: "#0b1220",
-              }}
-            >
-              <MapContainer
-                center={[22.5, 79.0]}
-                zoom={4.35}
-                minZoom={4.35}
-                maxZoom={4.35}
-                zoomControl={false}
-                dragging={false}
-                scrollWheelZoom={false}
-                doubleClickZoom={false}
-                touchZoom={false}
-                boxZoom={false}
-                keyboard={false}
-                attributionControl={true}
-                maxBounds={[
-                  [7.0, 68.0],
-                  [37.0, 97.5],
-                ]}
-                maxBoundsViscosity={1.0}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  cursor: "default",
-                }}
-              >
-                <TileLayer
-                  url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                  attribution="Tiles © Esri"
-                />
+            <div className="dashboard-command-strip">
+              <div className="dashboard-command-context">
+                <span className="dashboard-command-kicker">ACTIVE DECISION CONTEXT</span>
+                <strong>{aiZoneName}, {aiZoneState}</strong>
+                <span>
+                  {aiRiskLevel} risk · {aiRiskScore}% AI score · {formatNumber(aiPopulation)} affected
+                </span>
+              </div>
 
-                {mapZones.map((zone, index) => {
-                  const color = mapRiskColors[zone.severity];
-
-                  return (
-                    <CircleMarker
-                      key={index}
-                      center={[zone.lat, zone.lng]}
-                      radius={7}
-                      pathOptions={{
-                        color: "#ffffff",
-                        fillColor: color,
-                        fillOpacity: 1,
-                        weight: 3,
-                      }}
-                    />
-                  );
-                })}
-              </MapContainer>
-
-              <div
-                style={{
-                  position: "absolute",
-                  right: "18px",
-                  bottom: "18px",
-                  zIndex: 1000,
-                  minWidth: "125px",
-                  padding: "12px 14px",
-                  borderRadius: "10px",
-                  background: "rgba(15, 23, 42, 0.90)",
-                  border: "1px solid rgba(255,255,255,0.22)",
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
-                  color: "#ffffff",
-                  backdropFilter: "blur(6px)",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "10px",
-                    fontWeight: 800,
-                    letterSpacing: "0.08em",
-                    marginBottom: "9px",
-                    color: "#cbd5e1",
+              <div className="dashboard-command-actions">
+                <button
+                  type="button"
+                  className="dashboard-command-button primary"
+                  onClick={() => {
+                    const target = document.querySelector(".demand-intelligence-panel");
+                    target?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
                 >
-                  ZONE RISK
-                </div>
-
-                <div style={{ display: "grid", gap: "7px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 700 }}>
-                    <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#ef4444", display: "inline-block", boxShadow: "0 0 0 3px rgba(239,68,68,0.18)" }} />
-                    HIGH
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 700 }}>
-                    <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#f97316", display: "inline-block", boxShadow: "0 0 0 3px rgba(249,115,22,0.18)" }} />
-                    MEDIUM
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 700 }}>
-                    <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#22c55e", display: "inline-block", boxShadow: "0 0 0 3px rgba(34,197,94,0.18)" }} />
-                    LOW
-                  </div>
-                </div>
+                  Demand Intelligence
+                </button>
+                <Link to="/map" className="dashboard-command-button">
+                  Live Map →
+                </Link>
+                <Link to="/allocation" className="dashboard-command-button">
+                  Allocation →
+                </Link>
               </div>
             </div>
 
-            <div className="map-operations-strip">
+            <div className="dashboard-grid dashboard-map-grid">
 
-              <div className="map-operations-header">
+              <section className="dashboard-panel map-preview">
 
-                <div>
-                  <span className="map-operations-label">
-                    LIVE MAP INTELLIGENCE
-                  </span>
+                <div className="panel-header">
 
-                  <strong>
-                    India Disaster Coverage
-                  </strong>
-                </div>
-
-                <span className="map-operations-status">
-                  <i />
-                  LIVE
-                </span>
-
-              </div>
-
-              <div className="map-operations-metrics">
-
-                <div className="map-operation-metric">
-                  <span>ACTIVE ZONES</span>
-
-                  <strong>
-                    {formatNumber(mapActiveZones)}
-                  </strong>
-
-                  <small>
-                    Currently monitored
-                  </small>
-                </div>
-
-                <div className="map-operation-metric">
-                  <span>HIGH RISK</span>
-
-                  <strong className="map-high-value">
-                    {formatNumber(mapHighRisk)}
-                  </strong>
-
-                  <small>
-                    Immediate attention
-                  </small>
-                </div>
-
-                <div className="map-operation-metric">
-                  <span>MEDIUM RISK</span>
-
-                  <strong className="map-medium-value">
-                    {formatNumber(mapMediumRisk)}
-                  </strong>
-
-                  <small>
-                    Under monitoring
-                  </small>
-                </div>
-
-                <div className="map-operation-metric">
-                  <span>LOW RISK</span>
-
-                  <strong className="map-low-value">
-                    {formatNumber(mapLowRisk)}
-                  </strong>
-
-                  <small>
-                    Stable zones
-                  </small>
-                </div>
-
-              </div>
-
-              <div className="map-operations-footer">
-
-                <span>
-                  ZONE MARKERS
-                </span>
-
-                <div className="map-zone-legend">
-
-                  <span>
-                    <i className="map-legend-dot high" />
-                    HIGH
-                  </span>
-
-                  <span>
-                    <i className="map-legend-dot medium" />
-                    MEDIUM
-                  </span>
-
-                  <span>
-                    <i className="map-legend-dot low" />
-                    LOW
-                  </span>
-
-                </div>
-
-                <span className="map-sync-status">
-                  Operational coverage · India
-                </span>
-
-              </div>
-
-            </div>
-
-            <div className="map-coverage-detail">
-
-              <div className="map-coverage-detail-header">
-                <div>
-                  <span>OPERATIONAL COVERAGE</span>
-                  <strong>Live Zone Risk Summary</strong>
-                </div>
-
-                <span className="map-coverage-count">
-                  {mapZones.length} zones tracked
-                </span>
-              </div>
-
-              <div className="map-coverage-body">
-
-                <div className="map-coverage-bars">
-
-                  <div className="map-coverage-bar-row">
-                    <div>
-                      <span>
-                        <i className="map-coverage-dot high" />
-                        HIGH RISK
-                      </span>
-                      <strong>{mapHighRiskPct}%</strong>
-                    </div>
-
-                    <div className="map-coverage-track">
-                      <span
-                        className="high"
-                        style={{ width: `${mapHighRiskPct}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="map-coverage-bar-row">
-                    <div>
-                      <span>
-                        <i className="map-coverage-dot medium" />
-                        MEDIUM RISK
-                      </span>
-                      <strong>{mapMediumRiskPct}%</strong>
-                    </div>
-
-                    <div className="map-coverage-track">
-                      <span
-                        className="medium"
-                        style={{ width: `${mapMediumRiskPct}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="map-coverage-bar-row">
-                    <div>
-                      <span>
-                        <i className="map-coverage-dot low" />
-                        LOW RISK
-                      </span>
-                      <strong>{mapLowRiskPct}%</strong>
-                    </div>
-
-                    <div className="map-coverage-track">
-                      <span
-                        className="low"
-                        style={{ width: `${mapLowRiskPct}%` }}
-                      />
-                    </div>
-                  </div>
-
-                </div>
-
-                <div className="map-selected-zone-card">
-
-                  <span>SELECTED AI ZONE</span>
-
-                  <strong>
-                    {aiZoneName}, {aiZoneState}
-                  </strong>
-
-                  <div className="map-selected-zone-meta">
-                    <em className={aiRiskLevel.toLowerCase()}>
-                      {aiRiskLevel} RISK
-                    </em>
-
-                    <b>{aiRiskScore}% AI SCORE</b>
-                  </div>
-
-                </div>
-
-              </div>
-
-              <div className="map-coverage-footer">
-                <span>
-                  Select a zone from AI Risk Intelligence to update the
-                  decision-support context.
-                </span>
-
-                <span className="map-coverage-live">
-                  <i />
-                  LIVE BACKEND DATA
-                </span>
-              </div>
-
-              <div className="map-live-zone-status">
-
-                <div className="map-live-zone-status-header">
                   <div>
-                    <span>LIVE ZONE STATUS</span>
-                    <strong>Active Zone Risk Signals</strong>
+                    <span className="panel-label">
+                      LIVE OPERATIONS
+                    </span>
+
+                    <h2>
+                      India Satellite Map
+                    </h2>
                   </div>
 
-                  <span>
-                    {mapLiveZoneSummary.length} priority signals
-                  </span>
                 </div>
 
-                <div className="map-live-zone-grid">
-                  {mapLiveZoneSummary.map((zone) => {
-                    const level = getZoneRiskLevel(zone);
-                    const riskClass = getRiskClassName(level);
-                    const score = getZoneScore(zone);
+                <div
+                  className="map-preview-container"
+                  style={{
+                    position: "relative",
+                    width: "100%",
+                    height: "420px",
+                    overflow: "hidden",
+                    borderRadius: "14px",
+                    border: "1px solid #dbe5f2",
+                    background: "#0b1220",
+                  }}
+                >
+                  <MapContainer
+                    center={[22.5, 79.0]}
+                    zoom={4.35}
+                    minZoom={4.35}
+                    maxZoom={4.35}
+                    zoomControl={false}
+                    dragging={false}
+                    scrollWheelZoom={false}
+                    doubleClickZoom={false}
+                    touchZoom={false}
+                    boxZoom={false}
+                    keyboard={false}
+                    attributionControl={true}
+                    maxBounds={[
+                      [7.0, 68.0],
+                      [37.0, 97.5],
+                    ]}
+                    maxBoundsViscosity={1.0}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      cursor: "default",
+                    }}
+                  >
+                    <TileLayer
+                      url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                      attribution="Tiles © Esri"
+                    />
 
-                    return (
-                      <button
-                        key={getAiZoneKey(zone)}
-                        type="button"
-                        className={`map-live-zone-chip ${riskClass}`}
-                        onClick={() => {
-                          setSelectedAiZoneKey(getAiZoneKey(zone));
-                        }}
-                        title={`Select ${getZoneDisplayName(zone)} for AI decision support`}
-                      >
-                        <span className="map-live-zone-chip-top">
+                    {mapZones.map((zone, index) => {
+                      const color = mapRiskColors[zone.severity];
+
+                      return (
+                        <CircleMarker
+                          key={index}
+                          center={[zone.lat, zone.lng]}
+                          radius={7}
+                          pathOptions={{
+                            color: "#ffffff",
+                            fillColor: color,
+                            fillOpacity: 1,
+                            weight: 3,
+                          }}
+                        />
+                      );
+                    })}
+                  </MapContainer>
+
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: "18px",
+                      bottom: "18px",
+                      zIndex: 1000,
+                      minWidth: "125px",
+                      padding: "12px 14px",
+                      borderRadius: "10px",
+                      background: "rgba(15, 23, 42, 0.90)",
+                      border: "1px solid rgba(255,255,255,0.22)",
+                      boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+                      color: "#ffffff",
+                      backdropFilter: "blur(6px)",
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: "13px",
+                        fontWeight: 800,
+                        letterSpacing: "0.08em",
+                        marginBottom: "9px",
+                        color: "#cbd5e1",
+                      }}
+                    >
+                      ZONE RISK
+                    </div>
+
+                    <div style={{ display: "grid", gap: "7px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 700 }}>
+                        <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#ef4444", display: "inline-block", boxShadow: "0 0 0 3px rgba(239,68,68,0.18)" }} />
+                        HIGH
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 700 }}>
+                        <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#f97316", display: "inline-block", boxShadow: "0 0 0 3px rgba(249,115,22,0.18)" }} />
+                        MEDIUM
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 700 }}>
+                        <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#22c55e", display: "inline-block", boxShadow: "0 0 0 3px rgba(34,197,94,0.18)" }} />
+                        LOW
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="map-operations-strip">
+
+                  <div className="map-operations-header">
+
+                    <div>
+                      <span className="map-operations-label">
+                        LIVE MAP INTELLIGENCE
+                      </span>
+
+                      <strong>
+                        India Disaster Coverage
+                      </strong>
+                    </div>
+
+                    <span className="map-operations-status">
+                      <i />
+                      LIVE
+                    </span>
+
+                  </div>
+
+                  <div className="map-operations-metrics">
+
+                    <div className="map-operation-metric">
+                      <span>ACTIVE ZONES</span>
+
+                      <strong>
+                        {formatNumber(mapActiveZones)}
+                      </strong>
+
+                      <small>
+                        Currently monitored
+                      </small>
+                    </div>
+
+                    <div className="map-operation-metric">
+                      <span>HIGH RISK</span>
+
+                      <strong className="map-high-value">
+                        {formatNumber(mapHighRisk)}
+                      </strong>
+
+                      <small>
+                        Immediate attention
+                      </small>
+                    </div>
+
+                    <div className="map-operation-metric">
+                      <span>MEDIUM RISK</span>
+
+                      <strong className="map-medium-value">
+                        {formatNumber(mapMediumRisk)}
+                      </strong>
+
+                      <small>
+                        Under monitoring
+                      </small>
+                    </div>
+
+                    <div className="map-operation-metric">
+                      <span>LOW RISK</span>
+
+                      <strong className="map-low-value">
+                        {formatNumber(mapLowRisk)}
+                      </strong>
+
+                      <small>
+                        Stable zones
+                      </small>
+                    </div>
+
+                  </div>
+
+                  <div className="map-operations-footer">
+
+                    <span>
+                      ZONE MARKERS
+                    </span>
+
+                    <div className="map-zone-legend">
+
+                      <span>
+                        <i className="map-legend-dot high" />
+                        HIGH
+                      </span>
+
+                      <span>
+                        <i className="map-legend-dot medium" />
+                        MEDIUM
+                      </span>
+
+                      <span>
+                        <i className="map-legend-dot low" />
+                        LOW
+                      </span>
+
+                    </div>
+
+                    <span className="map-sync-status">
+                      Operational coverage · India
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div className="map-coverage-detail">
+
+                  <div className="map-coverage-detail-header">
+                    <div>
+                      <span>OPERATIONAL COVERAGE</span>
+                      <strong>Live Zone Risk Summary</strong>
+                    </div>
+
+                    <span className="map-coverage-count">
+                      {mapZones.length} zones tracked
+                    </span>
+                  </div>
+
+                  <div className="map-coverage-body">
+
+                    <div className="map-coverage-bars">
+
+                      <div className="map-coverage-bar-row">
+                        <div>
                           <span>
-                            <i />
-                            {getZoneDisplayName(zone)}
+                            <i className="map-coverage-dot high" />
+                            HIGH RISK
+                          </span>
+                          <strong>{mapHighRiskPct}%</strong>
+                        </div>
+
+                        <div className="map-coverage-track">
+                          <span
+                            className="high"
+                            style={{ width: `${mapHighRiskPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="map-coverage-bar-row">
+                        <div>
+                          <span>
+                            <i className="map-coverage-dot medium" />
+                            MEDIUM RISK
+                          </span>
+                          <strong>{mapMediumRiskPct}%</strong>
+                        </div>
+
+                        <div className="map-coverage-track">
+                          <span
+                            className="medium"
+                            style={{ width: `${mapMediumRiskPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="map-coverage-bar-row">
+                        <div>
+                          <span>
+                            <i className="map-coverage-dot low" />
+                            LOW RISK
+                          </span>
+                          <strong>{mapLowRiskPct}%</strong>
+                        </div>
+
+                        <div className="map-coverage-track">
+                          <span
+                            className="low"
+                            style={{ width: `${mapLowRiskPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                    </div>
+
+                    <div className="map-selected-zone-card">
+
+                      <span>SELECTED AI ZONE</span>
+
+                      <strong>
+                        {aiZoneName}, {aiZoneState}
+                      </strong>
+
+                      <div className="map-selected-zone-meta">
+                        <em className={aiRiskLevel.toLowerCase()}>
+                          {aiRiskLevel} RISK
+                        </em>
+
+                        <b>{aiRiskScore}% AI SCORE</b>
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                  <div className="map-coverage-footer">
+                    <span>
+                      Select a zone from AI Risk Intelligence to update the
+                      decision-support context.
+                    </span>
+
+                    <span className="map-coverage-live">
+                      <i />
+                      LIVE BACKEND DATA
+                    </span>
+                  </div>
+
+                  <div className="map-live-zone-status">
+
+                    <div className="map-live-zone-status-header">
+                      <div>
+                        <span>LIVE ZONE STATUS</span>
+                        <strong>Active Zone Risk Signals</strong>
+                      </div>
+
+                      <span>
+                        {mapLiveZoneSummary.length} priority signals
+                      </span>
+                    </div>
+
+                    <div className="map-live-zone-grid">
+                      {mapLiveZoneSummary.map((zone) => {
+                        const level = getZoneRiskLevel(zone);
+                        const riskClass = getRiskClassName(level);
+                        const score = getZoneScore(zone);
+
+                        return (
+                          <button
+                            key={getAiZoneKey(zone)}
+                            type="button"
+                            className={`map-live-zone-chip ${riskClass}`}
+                            onClick={() => {
+                              setSelectedAiZoneKey(getAiZoneKey(zone));
+                            }}
+                            title={`Select ${getZoneDisplayName(zone)} for AI decision support`}
+                          >
+                            <span className="map-live-zone-chip-top">
+                              <span>
+                                <i />
+                                {getZoneDisplayName(zone)}
+                              </span>
+
+                              <strong>{score}%</strong>
+                            </span>
+
+                            <span className="map-live-zone-chip-bottom">
+                              {getZoneDisplayState(zone)}
+                              <em>{level}</em>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="map-live-zone-monitoring-summary">
+                      <div className="map-live-zone-summary-heading">
+                        <span>LIVE COVERAGE</span>
+                        <small>India-wide operational monitoring</small>
+                      </div>
+
+                      <div className="map-live-zone-summary-stats">
+                        <div className="map-live-zone-summary-stat total">
+                          <strong>{mapLiveZoneSummary.length}</strong>
+                          <span>ACTIVE ZONES</span>
+                        </div>
+                        <div className="map-live-zone-summary-stat high">
+                          <strong>{mapLiveZoneSummary.filter((zone) => getZoneRiskLevel(zone) === "HIGH").length}</strong>
+                          <span>HIGH RISK</span>
+                        </div>
+                        <div className="map-live-zone-summary-stat medium">
+                          <strong>{mapLiveZoneSummary.filter((zone) => getZoneRiskLevel(zone) === "MEDIUM").length}</strong>
+                          <span>MEDIUM RISK</span>
+                        </div>
+                        <div className="map-live-zone-summary-stat low">
+                          <strong>{mapLiveZoneSummary.filter((zone) => getZoneRiskLevel(zone) === "LOW").length}</strong>
+                          <span>LOW RISK</span>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </section>
+
+              <section className={`dashboard-panel ai-panel ${isDarkTheme ? "theme-dark" : "theme-light"}`}>
+
+                <div className="panel-header">
+
+                  <div>
+                    <span className="panel-label">
+                      AI INTELLIGENCE
+                    </span>
+
+                    <h2>
+                      India Risk Overview
+                    </h2>
+                  </div>
+
+                  <span className="ai-badge">
+                    AI
+                  </span>
+
+                </div>
+
+                <div className="risk-summary">
+
+                  <div className="risk-item">
+                    <span className="risk-dot high"></span>
+                    <div>
+                      <strong>{highRisk}</strong>
+                      <span>High Risk</span>
+                    </div>
+                  </div>
+
+                  <div className="risk-item">
+                    <span className="risk-dot medium"></span>
+                    <div>
+                      <strong>{mediumRisk}</strong>
+                      <span>Medium Risk</span>
+                    </div>
+                  </div>
+
+                  <div className="risk-item">
+                    <span className="risk-dot low"></span>
+                    <div>
+                      <strong>{lowRisk}</strong>
+                      <span>Low Risk</span>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div className="ai-risk-intelligence">
+
+                  <div className="ai-risk-intelligence-header">
+                    <div>
+                      <span className="ai-section-kicker">AI RISK INTELLIGENCE</span>
+                      <h3>
+                        {aiZoneName}, {aiZoneState}
+                      </h3>
+                      <span className={`ai-zone-level ${aiRiskLevel.toLowerCase()}`}>
+                        {aiRiskLevel} RISK
+                      </span>
+                    </div>
+
+                    <Link to="/map" className="ai-live-map-link">
+                      Live Map →
+                    </Link>
+                  </div>
+
+                  <div className="ai-zone-score-list">
+                    <div className="ai-zone-score-list-header">
+                      <span>ALL ACTIVE ZONE SCORES</span>
+                      <small>Click a zone to view its AI analysis</small>
+                    </div>
+
+                    <div className="ai-zone-score-grid">
+                      {activeAiZones.map((zone) => {
+                        const zoneKey = getAiZoneKey(zone);
+                        const zoneScore = Math.min(
+                          100,
+                          Math.max(
+                            0,
+                            Math.round(Number(zone?.severity_score ?? 0) * 10)
+                          )
+                        );
+
+                        const zoneLevel = String(
+                          zone?.severity || "LOW"
+                        ).toUpperCase();
+
+                        const isSelected = zoneKey === selectedAiZoneKey;
+
+                        return (
+                          <button
+                            type="button"
+                            key={zoneKey}
+                            className={`ai-zone-score-card ${isSelected ? "selected" : ""
+                              }`}
+                            onClick={() => {
+                              setSelectedAiZoneKey(zoneKey);
+                            }}
+                            aria-pressed={isSelected}
+                          >
+                            <div className="ai-zone-score-card-top">
+                              <span>
+                                {zone?.name || "Unnamed Zone"}
+                              </span>
+
+                              <strong className={`ai-zone-score-value ${zoneLevel.toLowerCase()}`}>
+                                {zoneScore}%
+                              </strong>
+                            </div>
+
+                            <div className="ai-zone-score-bar">
+                              <span
+                                className={zoneLevel.toLowerCase()}
+                                style={{ width: `${zoneScore}%` }}
+                              />
+                            </div>
+
+                            <div className="ai-zone-score-card-bottom">
+                              <small>
+                                {zone?.state || "Unknown State"}
+                              </small>
+
+                              <em className={zoneLevel.toLowerCase()}>
+                                {zoneLevel}
+                              </em>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="ai-score-block">
+                    <div className="ai-score-header">
+                      <span>AI RISK SCORE</span>
+                      <strong>{aiRiskScore}%</strong>
+                    </div>
+
+                    <div className="ai-score-track" aria-label={`AI risk score ${aiRiskScore}%`}>
+                      <span
+                        className="ai-score-fill"
+                        style={{ width: `${aiRiskScore}%` }}
+                      ></span>
+                    </div>
+                  </div>
+
+                  <div className="ai-risk-reasons">
+                    <div className="ai-reasons-title">
+                      WHY IS THIS ZONE RISKY?
+                    </div>
+
+                    <div className="ai-reason-grid">
+                      <div className="ai-reason-item">
+                        <span>Population</span>
+                        <strong>{formatNumber(aiPopulation)}</strong>
+                      </div>
+
+                      <div className="ai-reason-item">
+                        <span>Severity</span>
+                        <strong className="high-value">{aiRiskLevel}</strong>
+                      </div>
+
+                      <div className="ai-reason-item">
+                        <span>Historical Risk</span>
+                        <strong className={aiHistoricalRisk.toLowerCase() + "-value"}>
+                          {aiHistoricalRisk}
+                        </strong>
+                      </div>
+
+                      <div className="ai-reason-item">
+                        <span>Resource Shortage</span>
+                        <strong className={aiResourceShortage === "YES" ? "yes-value" : "no-value"}>
+                          {aiResourceShortage}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="ai-analysis-box">
+                    <div className="ai-analysis-label">AI ANALYSIS</div>
+                    <p>{aiRiskExplanation}</p>
+                  </div>
+
+                  <div className="ai-operational-impact">
+                    <div className="ai-operational-impact-header">
+                      <div>
+                        <span>OPERATIONAL IMPACT</span>
+                        <strong>Response Readiness Assessment</strong>
+                      </div>
+                      <em className={aiRiskLevel.toLowerCase()}>
+                        {aiRiskLevel} PRIORITY
+                      </em>
+                    </div>
+
+                    <div className="ai-operational-impact-grid">
+                      <div className="ai-operational-impact-card">
+                        <span>POPULATION EXPOSURE</span>
+                        <strong>{formatNumber(aiPopulation)}</strong>
+                      </div>
+
+                      <div className="ai-operational-impact-card">
+                        <span>RESOURCE READINESS</span>
+                        <strong className={aiResourceShortage === "YES" ? "alert" : "ready"}>
+                          {aiResourceShortage === "YES" ? "SHORTAGE" : "READY"}
+                        </strong>
+                      </div>
+
+                      <div className="ai-operational-impact-card">
+                        <span>RESPONSE PRIORITY</span>
+                        <strong>{aiRiskLevel === "HIGH" ? "IMMEDIATE" : "MONITOR"}</strong>
+                      </div>
+                    </div>
+
+                    <div className="ai-key-impact-areas">
+                      <span className="ai-key-impact-title">KEY IMPACT AREAS</span>
+
+                      <div className="ai-key-impact-list">
+                        <div className="ai-key-impact-item population">
+                          <div className="ai-key-impact-icon">
+                            <Users size={17} strokeWidth={2.2} />
+                          </div>
+
+                          <div className="ai-key-impact-content">
+                            <strong>High Population Density</strong>
+                          </div>
+                        </div>
+
+                        <div className="ai-key-impact-item resources">
+                          <div className="ai-key-impact-icon">
+                            <Package size={17} strokeWidth={2.2} />
+                          </div>
+
+                          <div className="ai-key-impact-content">
+                            <strong>Resource Constraints</strong>
+                          </div>
+                        </div>
+
+                        <div className="ai-key-impact-item infrastructure">
+                          <div className="ai-key-impact-icon">
+                            <Building2 size={17} strokeWidth={2.2} />
+                          </div>
+
+                          <div className="ai-key-impact-content">
+                            <strong>Infrastructure Risk</strong>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ai-response-priority-row">
+                      <span>RESPONSE FOCUS</span>
+                      <div>
+                        <b>Medical Support</b>
+                        <b>Shelter Capacity</b>
+                        <b>Rescue Readiness</b>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div className="ai-recommendation">
+                  <span>AI RECOMMENDATION</span>
+                  <p>
+                    Prioritize medical and shelter resources for high-risk zones.
+                  </p>
+                </div>
+
+              </section>
+
+            </div>
+
+          </>
+        )}
+
+        {isAnalyticsPage && (
+          <>
+            <section className="dashboard-panel demand-intelligence-panel">
+              <div className="demand-intelligence-header">
+                <div>
+                  <span className="panel-label">AI DEMAND FORECAST</span>
+                  <h2>Demand Intelligence</h2>
+                  <p>Live resource demand forecast for the selected disaster zone</p>
+                </div>
+
+                <span className="demand-intelligence-live">
+                  {demandPredictionLoading ? "UPDATING" : demandPrediction ? "LIVE" : "WAITING"}
+                </span>
+              </div>
+
+              <div className="demand-intelligence-zone-selector">
+                <div className="demand-zone-selector-copy">
+                  <span>SELECT ZONE</span>
+                  <strong>Choose a zone to view its demand forecast and vulnerability impact</strong>
+                </div>
+
+                <select
+                  value={selectedAiZoneKey || ""}
+                  onChange={(event) => setSelectedAiZoneKey(event.target.value || null)}
+                  className="demand-zone-selector"
+                  aria-label="Select zone for demand intelligence"
+                  disabled={activeAiZones.length === 0}
+                >
+                  {activeAiZones.length === 0 ? (
+                    <option value="">No active zones available</option>
+                  ) : (
+                    activeAiZones.map((zone) => (
+                      <option key={getAiZoneKey(zone)} value={getAiZoneKey(zone)}>
+                        {zone?.name || "Unnamed Zone"} — {zone?.state || "Unknown State"}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              {activeAiZones.length === 0 ? (
+                <div className="demand-zone-empty">No active zones available for demand forecasting.</div>
+              ) : (
+                <>
+                  <div className="demand-selected-zone-context">
+                    <strong>{aiZoneName}, {aiZoneState}</strong>
+                    <span>{String(aiRiskLevel).toUpperCase()} RISK</span>
+                  </div>
+
+                  <div className="demand-zone-metrics demand-selected-zone-metrics">
+                    <div>
+                      <span>FOOD PACKETS</span>
+                      <strong>
+                        {demandPrediction
+                          ? formatNumber(selectedDemand.food_needed)
+                          : demandPredictionLoading ? "Loading…" : "—"}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>WATER (LITERS)</span>
+                      <strong>
+                        {demandPrediction
+                          ? formatNumber(selectedDemand.water_needed)
+                          : demandPredictionLoading ? "Loading…" : "—"}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>MEDICAL KITS</span>
+                      <strong>
+                        {demandPrediction
+                          ? formatNumber(selectedDemand.medical_needed)
+                          : demandPredictionLoading ? "Loading…" : "—"}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>SHELTER CAPACITY</span>
+                      <strong>
+                        {demandPrediction
+                          ? formatNumber(selectedDemand.shelter_needed)
+                          : demandPredictionLoading ? "Loading…" : "—"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div
+                    className="demand-selected-zone-range"
+                    style={{
+                      marginTop: "12px",
+                      padding: "12px",
+                      border: isDarkTheme
+                        ? "1px solid #1e293b"
+                        : "1px solid #e2e8f0",
+                      borderRadius: "10px",
+                      background: isDarkTheme ? "rgba(15, 23, 42, 0.55)" : "#f8fafc",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "10px",
+                        marginBottom: "9px",
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: isDarkTheme ? "#94a3b8" : "#64748b",
+                          fontSize: "11px",
+                          fontWeight: 800,
+                          letterSpacing: "0.8px",
+                        }}
+                      >
+                        95% PREDICTION RANGE
+                      </span>
+                      <span
+                        style={{
+                          color: isDarkTheme ? "#60a5fa" : "#2563eb",
+                          fontSize: "11px",
+                          fontWeight: 800,
+                        }}
+                      >
+                        {predictionConfidence != null
+                          ? `${predictionConfidence}% CONFIDENCE`
+                          : "CONFIDENCE —"}
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                        gap: "8px",
+                      }}
+                    >
+                      {[
+                        ["Food", selectedPredictionInterval.food],
+                        ["Water", selectedPredictionInterval.water],
+                        ["Medical", selectedPredictionInterval.medical],
+                        ["Shelter", selectedPredictionInterval.shelter],
+                      ].map(([label, range]) => (
+                        <div
+                          key={label}
+                          style={{
+                            minWidth: 0,
+                            padding: "8px",
+                            borderRadius: "8px",
+                            background: isDarkTheme ? "rgba(2, 6, 23, 0.45)" : "#ffffff",
+                          }}
+                        >
+                          <span
+                            style={{
+                              display: "block",
+                              color: "#64748b",
+                              fontSize: "10px",
+                              fontWeight: 800,
+                              letterSpacing: "0.5px",
+                            }}
+                          >
+                            {label}
+                          </span>
+                          <strong
+                            style={{
+                              display: "block",
+                              marginTop: "4px",
+                              color: isDarkTheme ? "#e2e8f0" : "#1e293b",
+                              fontSize: "12px",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {range
+                              ? `${formatNumber(range.lower)} – ${formatNumber(range.upper)}`
+                              : "—"}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                </>
+              )}
+            </section>
+
+
+            <section className="dashboard-panel demand-recalibration-panel">
+              <div className="panel-header demand-recalibration-header">
+                <div>
+                  <span className="panel-label">LIVE DEMAND ENGINE</span>
+                  <h2>Live Demand Recalibration</h2>
+                </div>
+                <span className={`demand-recalibration-live ${String(recalculationStatus).toLowerCase()}`}>
+                  {demandPredictionLoading ? "RECALCULATING" : recalculationStatus === "UPDATED" ? "UPDATED" : recalculationStatus === "SCENARIOS_READY" ? "SCENARIO READY" : recalculationStatus === "INITIALIZED" ? "READY" : "WAITING"}
+                </span>
+              </div>
+
+              <div className="demand-recalibration-assessment">
+                <div>
+                  <span>LATEST ASSESSMENT</span>
+                  <strong>{aiZoneName}, {aiZoneState}</strong>
+                  <small>{aiRiskLevel} risk · {demandPrediction ? "Live demand forecast available" : "Waiting for forecast"}</small>
+                </div>
+                <div className="demand-recalibration-assessment-meta">
+                  <span>TRIGGER</span>
+                  <strong>{selectedRecalibrationScenario ? "Scenario change" : recalculationStatus === "UPDATED" ? "New assessment" : "Latest assessment"}</strong>
+                </div>
+              </div>
+
+              <div className="demand-recalibration-comparison">
+                <div className="demand-recalibration-demand-block previous">
+                  <div className="demand-recalibration-block-header">
+                    <div>
+                      <span
+                        style={{
+                          color: isDarkTheme ? "#e2e8f0" : "#334155",
+                          fontSize: "15px",
+                          fontWeight: 900,
+                          letterSpacing: "0.9px",
+                          opacity: 1,
+                        }}
+                      >
+                        PREVIOUS DEMAND
+                      </span>
+                      <small
+                        style={{
+                          color: isDarkTheme ? "#cbd5e1" : "#475569",
+                          fontSize: "13px",
+                          fontWeight: 650,
+                          opacity: 1,
+                        }}
+                      >
+                        Before recalculation
+                      </small>
+                    </div>
+                  </div>
+                  <div className="demand-recalibration-values">
+                    <div><span>FOOD</span><strong>{previousDemand ? formatNumber(previousDemand.food_needed) : "—"}</strong></div>
+                    <div><span>WATER</span><strong>{previousDemand ? formatNumber(previousDemand.water_needed) : "—"}</strong></div>
+                    <div><span>MEDICAL</span><strong>{previousDemand ? formatNumber(previousDemand.medical_needed) : "—"}</strong></div>
+                    <div><span>SHELTER</span><strong>{previousDemand ? formatNumber(previousDemand.shelter_needed) : "—"}</strong></div>
+                  </div>
+                </div>
+
+                <div className="demand-recalibration-arrow" aria-hidden="true">→</div>
+
+                <div className="demand-recalibration-demand-block updated">
+                  <div className="demand-recalibration-block-header">
+                    <div>
+                      <span
+                        style={{
+                          color: isDarkTheme ? "#38bdf8" : "#0284c7",
+                          fontSize: "15px",
+                          fontWeight: 900,
+                          letterSpacing: "0.9px",
+                          opacity: 1,
+                        }}
+                      >
+                        UPDATED DEMAND
+                      </span>
+                      <small
+                        style={{
+                          color: isDarkTheme ? "#cbd5e1" : "#475569",
+                          fontSize: "13px",
+                          fontWeight: 650,
+                          opacity: 1,
+                        }}
+                      >
+                        After recalculation
+                      </small>
+                    </div>
+                  </div>
+                  <div className="demand-recalibration-values">
+                    <div><span>FOOD</span><strong>{updatedDemand ? formatNumber(updatedDemand.food_needed) : "—"}</strong></div>
+                    <div><span>WATER</span><strong>{updatedDemand ? formatNumber(updatedDemand.water_needed) : "—"}</strong></div>
+                    <div><span>MEDICAL</span><strong>{updatedDemand ? formatNumber(updatedDemand.medical_needed) : "—"}</strong></div>
+                    <div><span>SHELTER</span><strong>{updatedDemand ? formatNumber(updatedDemand.shelter_needed) : "—"}</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="demand-recalibration-status">
+                <div><span>RECALCULATION STATUS</span><strong>{demandPredictionLoading ? "Demand recalculation in progress…" : recalculationStatus === "UPDATED" ? "Demand successfully updated" : recalculationStatus === "SCENARIOS_READY" ? "Scenario results ready for live-demand update" : recalculationStatus === "INITIALIZED" ? "Latest assessment loaded" : "Waiting for recalculation"}</strong></div>
+                <div><span>EVIDENCE</span><strong>{recalculationReason}</strong></div>
+              </div>
+
+              <div className="demand-recalibration-last-updated">
+                <span>LAST UPDATED</span>
+                <strong>{demandRecalculatedAt ? demandRecalculatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Waiting"}</strong>
+              </div>
+
+              <button type="button" className="demand-recalibration-action" disabled={demandPredictionLoading || !(aiZone?.id ?? aiZone?.zone_id)} onClick={async () => {
+                const zoneId = aiZone?.id ?? aiZone?.zone_id;
+                if (!zoneId) return;
+                try {
+                  setDemandPredictionLoading(true);
+                  setRecalculationStatus("RECALCULATING");
+                  setRecalculationReason("Refreshing the latest assessment from the prediction service");
+                  const currentDemand = normalizeDemand(demandPrediction);
+                  const response = await fetch(`http://127.0.0.1:8000/predict/demand/${zoneId}`, { method: "POST", headers: { Accept: "application/json" } });
+                  if (!response.ok) throw new Error(`Demand recalculation failed: ${response.status}`);
+                  const data = await response.json();
+                  setPreviousDemand(currentDemand);
+                  setUpdatedDemand(normalizeDemand(data));
+                  setDemandPrediction(data);
+                  setSelectedRecalibrationScenario(null);
+                  setRecalculationStatus("UPDATED");
+                  setRecalculationReason("Latest assessment refreshed from prediction service");
+                  setDemandRecalculatedAt(new Date());
+                } catch (error) {
+                  console.error("Demand recalculation error:", error);
+                  setRecalculationStatus("FAILED");
+                  setRecalculationReason(error?.message || "Demand recalculation failed");
+                } finally {
+                  setDemandPredictionLoading(false);
+                }
+              }}>
+                Recalculate Latest Assessment →
+              </button>
+            </section>
+
+            <section className="dashboard-panel vulnerability-impact-panel">
+              <div className="panel-header">
+                <div>
+                  <span className="panel-label">VULNERABILITY IMPACT</span>
+                  <h2>Vulnerability Impact</h2>
+                  <p>
+                    Vulnerability factors and their effect on resource demand for the selected zone
+                  </p>
+                </div>
+
+                <span className="demand-intelligence-live">
+                  {demandPrediction ? "ACTIVE" : "WAITING"}
+                </span>
+              </div>
+
+              <div className="vulnerability-flow">
+                <div className="vulnerability-flow-node">
+                  <strong>Vulnerability Factors</strong>
+                  <small>Population sensitivity indicators</small>
+                </div>
+
+                <div className="vulnerability-flow-arrow">→</div>
+
+                <div className="vulnerability-flow-node">
+                  <strong>Vulnerability Score</strong>
+                  <small>
+                    {demandPrediction?.vulnerability_score != null
+                      ? Number(demandPrediction.vulnerability_score).toFixed(4)
+                      : "—"}
+                  </small>
+                </div>
+
+                <div className="vulnerability-flow-arrow">→</div>
+
+                <div className="vulnerability-flow-node">
+                  <strong>Demand Adjustment</strong>
+                  <small>
+                    {vulnerabilityAdjustmentPercent != null
+                      ? `+${Number(vulnerabilityAdjustmentPercent).toFixed(2)}%`
+                      : "—"}
+                  </small>
+                </div>
+
+                <div className="vulnerability-flow-arrow">→</div>
+
+                <div className="vulnerability-flow-node">
+                  <strong>Adjusted Demand</strong>
+                  <small>Final AI resource requirement</small>
+                </div>
+              </div>
+
+              <div className="vulnerability-factor-grid">
+                <div className="vulnerability-factor-card">
+                  <span>CHILDREN</span>
+                  <strong>
+                    {vulnerabilityFactors.children_percent != null
+                      ? `${Number(vulnerabilityFactors.children_percent).toFixed(1)}%`
+                      : "—"}
+                  </strong>
+                </div>
+
+                <div className="vulnerability-factor-card">
+                  <span>ELDERLY</span>
+                  <strong>
+                    {vulnerabilityFactors.elderly_percent != null
+                      ? `${Number(vulnerabilityFactors.elderly_percent).toFixed(1)}%`
+                      : "—"}
+                  </strong>
+                </div>
+
+                <div className="vulnerability-factor-card">
+                  <span>MEDICALLY DEPENDENT</span>
+                  <strong>
+                    {vulnerabilityFactors.medical_dependency_percent != null
+                      ? `${Number(vulnerabilityFactors.medical_dependency_percent).toFixed(1)}%`
+                      : "—"}
+                  </strong>
+                </div>
+
+                <div className="vulnerability-factor-card">
+                  <span>DISABLED</span>
+                  <strong>
+                    {vulnerabilityFactors.disabled_percent != null
+                      ? `${Number(vulnerabilityFactors.disabled_percent).toFixed(1)}%`
+                      : "—"}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="vulnerability-demand-grid">
+                <div className="vulnerability-demand-column">
+                  <div className="vulnerability-demand-heading">
+                    <span>BASE DEMAND</span>
+                  </div>
+
+                  <div className="vulnerability-demand-row">
+                    <span>Food</span>
+                    <strong>{formatNumber(baseDemand.food_needed)}</strong>
+                  </div>
+                  <div className="vulnerability-demand-row">
+                    <span>Water</span>
+                    <strong>{formatNumber(baseDemand.water_needed)}</strong>
+                  </div>
+                  <div className="vulnerability-demand-row">
+                    <span>Medical</span>
+                    <strong>{formatNumber(baseDemand.medical_needed)}</strong>
+                  </div>
+                  <div className="vulnerability-demand-row">
+                    <span>Shelter</span>
+                    <strong>{formatNumber(baseDemand.shelter_needed)}</strong>
+                  </div>
+                </div>
+
+                <div className="vulnerability-adjustment-center">
+                  <span>DEMAND ADJUSTMENT</span>
+                  <strong>
+                    {vulnerabilityAdjustmentPercent != null
+                      ? `+${Number(vulnerabilityAdjustmentPercent).toFixed(2)}%`
+                      : "—"}
+                  </strong>
+                  <small>Vulnerability-weighted increase</small>
+                </div>
+
+                <div className="vulnerability-demand-column adjusted">
+                  <div className="vulnerability-demand-heading">
+                    <span>VULNERABILITY-ADJUSTED DEMAND</span>
+                  </div>
+
+                  <div className="vulnerability-demand-row">
+                    <span>Food</span>
+                    <strong>{formatNumber(adjustedDemand.food_needed)}</strong>
+                  </div>
+                  <div className="vulnerability-demand-row">
+                    <span>Water</span>
+                    <strong>{formatNumber(adjustedDemand.water_needed)}</strong>
+                  </div>
+                  <div className="vulnerability-demand-row">
+                    <span>Medical</span>
+                    <strong>{formatNumber(adjustedDemand.medical_needed)}</strong>
+                  </div>
+                  <div className="vulnerability-demand-row">
+                    <span>Shelter</span>
+                    <strong>{formatNumber(adjustedDemand.shelter_needed)}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div className="vulnerability-impact-footer">
+                <div>
+                  <span>VULNERABILITY SCORE</span>
+                  <strong>
+                    {demandPrediction?.vulnerability_score != null
+                      ? Number(demandPrediction.vulnerability_score).toFixed(4)
+                      : "—"}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>AFFECTED POPULATION</span>
+                  <strong>
+                    {formatNumber(demandPrediction?.affected_population_used)}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>POPULATION USED</span>
+                  <strong>
+                    {formatNumber(demandPrediction?.population_used)}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>PREDICTION CONFIDENCE</span>
+                  <strong>
+                    {predictionConfidence != null
+                      ? `${predictionConfidence}%`
+                      : "—"}
+                  </strong>
+                </div>
+              </div>
+            </section>
+
+            <section className="dashboard-panel scenario-analysis-panel step7-response-scenarios-panel">
+              <div className="scenario-analysis-header">
+                <div className="panel-header" style={{ margin: 0 }}>
+                  <div>
+                    <span className="panel-label">
+                      AI RESPONSE SIMULATION
+                    </span>
+
+                    <h2>
+                      Response Scenarios
+                    </h2>
+
+                    <p>
+                      Compare three operational response strategies for the selected zone
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="scenario-analysis-action"
+                  disabled={
+                    scenarioLoading ||
+                    demandPredictionLoading ||
+                    !demandPrediction ||
+                    !(aiZone?.id ?? aiZone?.zone_id)
+                  }
+                  onClick={runScenarioAnalysis}
+                >
+                  {scenarioLoading
+                    ? "CALCULATING SCENARIOS…"
+                    : "Run Response Scenarios →"}
+                </button>
+              </div>
+
+              <div className="scenario-analysis-status">
+                {scenarioError ? (
+                  <span className="scenario-analysis-error">
+                    {scenarioError}
+                  </span>
+                ) : scenarioLoading ? (
+                  <span>
+                    Calculating Normal Response, Limited Resources and Delayed Response for{" "}
+                    <strong>
+                      {aiZoneName}, {aiZoneState}
+                    </strong>
+                    …
+                  </span>
+                ) : Object.keys(scenarioResults).length === 3 ? (
+                  <span>
+                    Three response scenarios ready for{" "}
+                    <strong>
+                      {aiZoneName}, {aiZoneState}
+                    </strong>
+                    .
+                  </span>
+                ) : (
+                  <span>
+                    Select a zone, configure the response conditions and run the scenarios.
+                  </span>
+                )}
+              </div>
+
+              <div className="step7-scenario-controls">
+                <div className="scenario-control step7-scenario-control">
+                  <label htmlFor="step7-available-percent">
+                    Resource Availability
+                  </label>
+
+                  <div className="scenario-control-input">
+                    <input
+                      id="step7-available-percent"
+                      type="number"
+                      min="0"
+                      max="100"
+                      inputMode="decimal"
+                      value={scenarioInputs.availablePercent}
+                      onChange={(event) => {
+                        setScenarioInputs((current) => ({
+                          ...current,
+                          availablePercent: event.target.value,
+                        }));
+
+                        setScenarioResults({});
+                        setScenarioError("");
+                      }}
+                    />
+
+                    <span>%</span>
+                  </div>
+
+                  <small>
+                    Used by Limited Resources
+                  </small>
+                </div>
+
+                <div className="scenario-control step7-scenario-control">
+                  <label htmlFor="step7-delay-days">
+                    Response Delay
+                  </label>
+
+                  <div className="scenario-control-input">
+                    <input
+                      id="step7-delay-days"
+                      type="number"
+                      min="0"
+                      step="1"
+                      inputMode="numeric"
+                      value={scenarioInputs.delayDays}
+                      onChange={(event) => {
+                        setScenarioInputs((current) => ({
+                          ...current,
+                          delayDays: event.target.value,
+                        }));
+
+                        setScenarioResults({});
+                        setScenarioError("");
+                      }}
+                    />
+
+                    <span>days</span>
+                  </div>
+
+                  <small>
+                    Used by Delayed Response
+                  </small>
+                </div>
+
+              </div>
+
+              <div className="step7-response-scenario-grid">
+                {[
+                  {
+                    key: "normal_response",
+                    label: "Normal Response",
+                    description:
+                      "Current demand forecast",
+                    trigger:
+                      "Latest demand assessment",
+                  },
+                  {
+                    key: "limited_resources",
+                    label: "Limited Resources",
+                    description:
+                      `${scenarioInputs.availablePercent || "—"}% resources available`,
+                    trigger:
+                      "Resource availability constraint",
+                  },
+                  {
+                    key: "delayed_response",
+                    label: "Delayed Response",
+                    description:
+                      `${scenarioInputs.delayDays || "—"}-day response delay`,
+                    trigger:
+                      "Relief delay condition",
+                  },
+                ].map((scenario, index) => {
+                  const result = scenarioResults?.[scenario.key];
+
+                  return (
+                    <article
+                      className={`step7-response-scenario-card ${result ? "active" : ""
+                        }`}
+                      key={scenario.key}
+                    >
+                      <div className="step7-scenario-card-header">
+                        <div>
+                          <span className="step7-scenario-number">
+                            {String(index + 1).padStart(2, "0")}
                           </span>
 
-                          <strong>{score}%</strong>
+                          <div>
+                            <h3>
+                              {scenario.label}
+                            </h3>
+
+                            <p>
+                              {scenario.description}
+                            </p>
+                          </div>
+                        </div>
+
+                      </div>
+
+
+                      <div className="scenario-analysis-metrics step7-scenario-metrics">
+                        <div className="scenario-analysis-metric">
+                          <span>
+                            WATER
+                          </span>
+
+                          <strong>
+                            {result
+                              ? formatNumber(normalizeDemand(result).water_needed)
+                              : "—"}
+                          </strong>
+                        </div>
+
+                        <div className="scenario-analysis-metric">
+                          <span>
+                            FOOD
+                          </span>
+
+                          <strong>
+                            {result
+                              ? formatNumber(normalizeDemand(result).food_needed)
+                              : "—"}
+                          </strong>
+                        </div>
+
+                        <div className="scenario-analysis-metric">
+                          <span>
+                            MEDICAL
+                          </span>
+
+                          <strong>
+                            {result
+                              ? formatNumber(normalizeDemand(result).medical_needed)
+                              : "—"}
+                          </strong>
+                        </div>
+
+                        <div className="scenario-analysis-metric">
+                          <span>
+                            SHELTER
+                          </span>
+
+                          <strong>
+                            {result
+                              ? formatNumber(normalizeDemand(result).shelter_needed)
+                              : "—"}
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="step7-scenario-footer">
+                        <span>
+                          {result
+                            ? "Result ready"
+                            : "Run scenarios to calculate result"}
                         </span>
 
-                        <span className="map-live-zone-chip-bottom">
-                          {getZoneDisplayState(zone)}
-                          <em>{level}</em>
-                        </span>
-                      </button>
-                    );
-                  })}
+                        {result && (
+                          <button
+                            type="button"
+                            className="scenario-recalibrate-button"
+                            disabled={
+                              scenarioLoading ||
+                              !demandPrediction
+                            }
+                            onClick={() =>
+                              applyScenarioToLiveDemand(
+                                scenario.key,
+                                scenario.label
+                              )
+                            }
+                          >
+                            {selectedRecalibrationScenario === scenario.key &&
+                              recalculationStatus === "UPDATED"
+                              ? "Applied to Live Demand ✓"
+                              : "Apply to Live Demand →"}
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="dashboard-panel zone-resource-forecast-panel">
+              <div className="panel-header zone-resource-forecast-header">
+                <div>
+                  <span className="panel-label">AI RESOURCE FORECAST</span>
+                  <h2>Zone-wise Resource Forecast</h2>
                 </div>
 
-              </div>
-
-            </div>
-
-          </section>
-
-          <section className="dashboard-panel ai-panel">
-
-            <div className="panel-header">
-
-              <div>
-                <span className="panel-label">
-                  AI INTELLIGENCE
+                <span className="zone-resource-forecast-status">
+                  {zoneForecastLoading
+                    ? "UPDATING"
+                    : Object.keys(zoneForecasts).length > 0
+                      ? "LIVE"
+                      : "WAITING"}
                 </span>
-
-                <h2>
-                  India Risk Overview
-                </h2>
               </div>
 
-              <span className="ai-badge">
-                AI
-              </span>
-
-            </div>
-
-            <div className="risk-summary">
-
-              <div className="risk-item">
-                <span className="risk-dot critical"></span>
-                <div>
-                  <strong>{criticalRisk}</strong>
-                  <span>Critical Risk</span>
+              {activeAiZones.length === 0 ? (
+                <div className="zone-resource-forecast-loading">
+                  No active zones available for resource forecasting.
                 </div>
-              </div>
-
-              <div className="risk-item">
-                <span className="risk-dot high"></span>
-                <div>
-                  <strong>{highRisk}</strong>
-                  <span>High Risk</span>
+              ) : zoneForecastLoading && Object.keys(zoneForecasts).length === 0 ? (
+                <div className="zone-resource-forecast-loading">
+                  Loading live zone forecasts…
                 </div>
-              </div>
+              ) : (
+                <div className="zone-resource-forecast-table-wrap">
+                  <table className="zone-resource-forecast-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">ZONE</th>
+                        <th scope="col">FOOD</th>
+                        <th scope="col">WATER</th>
+                        <th scope="col">MEDICAL</th>
+                        <th scope="col">SHELTER</th>
+                        <th scope="col">CONFIDENCE</th>
+                        <th scope="col">95% PREDICTION RANGE</th>
+                      </tr>
+                    </thead>
 
-              <div className="risk-item">
-                <span className="risk-dot medium"></span>
-                <div>
-                  <strong>{mediumRisk}</strong>
-                  <span>Medium Risk</span>
+                    <tbody>
+                      {activeAiZones.map((zone) => {
+                        const zoneId = String(zone?.id ?? zone?.zone_id ?? "");
+                        const forecast = zoneForecasts[zoneId];
+                        const demand = forecast?.demand;
+                        const predictionInterval = forecast?.predictionInterval;
+                        const hasPredictionRange = Boolean(
+                          predictionInterval?.food ||
+                          predictionInterval?.water ||
+                          predictionInterval?.medical ||
+                          predictionInterval?.shelter
+                        );
+                        const hasPositiveForecast =
+                          demand &&
+                          [
+                            demand.food_needed,
+                            demand.water_needed,
+                            demand.medical_needed,
+                            demand.shelter_needed,
+                          ].some((value) => Number(value) > 0);
+
+                        return (
+                          <tr
+                            key={getAiZoneKey(zone)}
+                            className={!hasPositiveForecast ? "forecast-unavailable-row" : ""}
+                          >
+                            <td>
+                              <div className="zone-resource-forecast-zone">
+                                <strong>
+                                  {getZoneDisplayName(zone)}
+                                </strong>
+                                <span>
+                                  {getZoneDisplayState(zone)}
+                                </span>
+                              </div>
+                            </td>
+
+                            <td className="zone-resource-forecast-number">
+                              {demand && Number(demand.food_needed) > 0
+                                ? formatNumber(demand.food_needed)
+                                : "—"}
+                            </td>
+
+                            <td className="zone-resource-forecast-number">
+                              {demand && Number(demand.water_needed) > 0
+                                ? formatNumber(demand.water_needed)
+                                : "—"}
+                            </td>
+
+                            <td className="zone-resource-forecast-number">
+                              {demand && Number(demand.medical_needed) > 0
+                                ? formatNumber(demand.medical_needed)
+                                : "—"}
+                            </td>
+
+                            <td className="zone-resource-forecast-number">
+                              {demand && Number(demand.shelter_needed) > 0
+                                ? formatNumber(demand.shelter_needed)
+                                : "—"}
+                            </td>
+
+                            <td>
+                              <span className="zone-resource-forecast-confidence">
+                                {hasPositiveForecast && forecast?.confidence != null
+                                  ? `${forecast.confidence}%`
+                                  : "—"}
+                              </span>
+                            </td>
+
+                            <td>
+                              {hasPredictionRange ? (
+                                <div
+                                  className="zone-resource-forecast-range"
+                                >
+                                  {predictionInterval.food && (
+                                    <span>
+                                      <strong style={{ color: isDarkTheme ? "#f59e0b" : "#b45309" }}>Food</strong>{" "}
+                                      {formatNumber(predictionInterval.food.lower)} – {formatNumber(predictionInterval.food.upper)}
+                                    </span>
+                                  )}
+                                  {predictionInterval.water && (
+                                    <span>
+                                      <strong style={{ color: isDarkTheme ? "#38bdf8" : "#0369a1" }}>Water</strong>{" "}
+                                      {formatNumber(predictionInterval.water.lower)} – {formatNumber(predictionInterval.water.upper)}
+                                    </span>
+                                  )}
+                                  {predictionInterval.medical && (
+                                    <span>
+                                      <strong style={{ color: isDarkTheme ? "#34d399" : "#047857" }}>Medical</strong>{" "}
+                                      {formatNumber(predictionInterval.medical.lower)} – {formatNumber(predictionInterval.medical.upper)}
+                                    </span>
+                                  )}
+                                  {predictionInterval.shelter && (
+                                    <span>
+                                      <strong style={{ color: isDarkTheme ? "#a78bfa" : "#6d28d9" }}>Shelter</strong>{" "}
+                                      {formatNumber(predictionInterval.shelter.lower)} – {formatNumber(predictionInterval.shelter.upper)}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                "—"
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-              </div>
+              )}
 
-              <div className="risk-item">
-                <span className="risk-dot low"></span>
-                <div>
-                  <strong>{lowRisk}</strong>
-                  <span>Low Risk</span>
+              {zoneForecastError && (
+                <div className="zone-resource-forecast-error">
+                  {zoneForecastError}
                 </div>
-              </div>
+              )}
 
-            </div>
+            </section>
 
-            <div className="ai-risk-intelligence">
-
-              <div className="ai-risk-intelligence-header">
+            <section className="dashboard-panel allocation-intelligence-panel">
+              <div className="panel-header allocation-intelligence-header">
                 <div>
-                  <span className="ai-section-kicker">AI RISK INTELLIGENCE</span>
-                  <h3>
-                    {aiZoneName}, {aiZoneState}
-                  </h3>
-                  <span className={`ai-zone-level ${aiRiskLevel.toLowerCase()}`}>
-                    {aiRiskLevel} RISK
+                  <span className="panel-label allocation-label">
+                    AI RESOURCE ALLOCATION
                   </span>
+                  <h2>Resource Allocation Intelligence</h2>
+                  <p className="allocation-subtitle">
+                    Live resource availability, demand coverage and allocation status
+                  </p>
                 </div>
 
-                <Link to="/map" className="ai-live-map-link">
-                  Live Map →
+                <Link
+                  to="/allocation"
+                  className="allocation-action"
+                >
+                  Open Allocation →
                 </Link>
               </div>
 
-              <div className="ai-zone-score-list">
-                <div className="ai-zone-score-list-header">
-                  <span>ALL ACTIVE ZONE SCORES</span>
-                  <small>Click a zone to view its AI analysis</small>
-                </div>
-
-                <div className="ai-zone-score-grid">
-                  {activeAiZones.map((zone) => {
-                    const zoneKey = getAiZoneKey(zone);
-                    const zoneScore = Math.min(
-                      100,
-                      Math.max(
-                        0,
-                        Math.round(Number(zone?.severity_score ?? 0) * 10)
-                      )
-                    );
-
-                    const zoneLevel = String(
-                      zone?.severity || "LOW"
-                    ).toUpperCase();
-
-                    const isSelected = zoneKey === selectedAiZoneKey;
-
-                    return (
-                      <button
-                        type="button"
-                        key={zoneKey}
-                        className={`ai-zone-score-card ${isSelected ? "selected" : ""
-                          }`}
-                        onClick={() => {
-                          setSelectedAiZoneKey(zoneKey);
-                        }}
-                        aria-pressed={isSelected}
-                      >
-                        <div className="ai-zone-score-card-top">
-                          <span>
-                            {zone?.name || "Unnamed Zone"}
-                          </span>
-
-                          <strong className={`ai-zone-score-value ${zoneLevel.toLowerCase()}`}>
-                            {zoneScore}%
-                          </strong>
-                        </div>
-
-                        <div className="ai-zone-score-bar">
-                          <span
-                            className={zoneLevel.toLowerCase()}
-                            style={{ width: `${zoneScore}%` }}
-                          />
-                        </div>
-
-                        <div className="ai-zone-score-card-bottom">
-                          <small>
-                            {zone?.state || "Unknown State"}
-                          </small>
-
-                          <em className={zoneLevel.toLowerCase()}>
-                            {zoneLevel}
-                          </em>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="ai-score-block">
-                <div className="ai-score-header">
-                  <span>AI RISK SCORE</span>
-                  <strong>{aiRiskScore}%</strong>
-                </div>
-
-                <div className="ai-score-track" aria-label={`AI risk score ${aiRiskScore}%`}>
-                  <span
-                    className="ai-score-fill"
-                    style={{ width: `${aiRiskScore}%` }}
-                  ></span>
-                </div>
-              </div>
-
-              <div className="ai-risk-reasons">
-                <div className="ai-reasons-title">
-                  WHY IS THIS ZONE RISKY?
-                </div>
-
-                <div className="ai-reason-grid">
-                  <div className="ai-reason-item">
-                    <span>Population</span>
-                    <strong>{formatNumber(aiPopulation)}</strong>
+              <div className="allocation-metrics">
+                <div className="allocation-metric available">
+                  <div className="allocation-metric-icon" aria-hidden="true">📦</div>
+                  <div className="allocation-metric-content">
+                    <span>AVAILABLE</span>
+                    <strong>{formatNumber(allocationAvailable)}</strong>
+                    <small>Ready for deployment</small>
                   </div>
+                </div>
 
-                  <div className="ai-reason-item">
-                    <span>Severity</span>
-                    <strong className="high-value">{aiRiskLevel}</strong>
+                <div className="allocation-metric required">
+                  <div className="allocation-metric-icon" aria-hidden="true">📋</div>
+                  <div className="allocation-metric-content">
+                    <span>REQUIRED</span>
+                    <strong>{formatNumber(allocationRequired)}</strong>
+                    <small>Current estimated demand</small>
                   </div>
+                </div>
 
-                  <div className="ai-reason-item">
-                    <span>Historical Risk</span>
-                    <strong className={aiHistoricalRisk.toLowerCase() + "-value"}>
-                      {aiHistoricalRisk}
-                    </strong>
+                <div className="allocation-metric allocated">
+                  <div className="allocation-metric-icon" aria-hidden="true">🚚</div>
+                  <div className="allocation-metric-content">
+                    <span>ALLOCATED</span>
+                    <strong>{formatNumber(allocationAllocated)}</strong>
+                    <small>Already assigned</small>
                   </div>
+                </div>
 
-                  <div className="ai-reason-item">
-                    <span>Resource Shortage</span>
-                    <strong className={aiResourceShortage === "YES" ? "yes-value" : "no-value"}>
-                      {aiResourceShortage}
-                    </strong>
+                <div className="allocation-metric remaining">
+                  <div className="allocation-metric-icon" aria-hidden="true">◔</div>
+                  <div className="allocation-metric-content">
+                    <span>REMAINING</span>
+                    <strong>{formatNumber(allocationRemaining)}</strong>
+                    <small>Demand still uncovered</small>
                   </div>
                 </div>
               </div>
 
-              <div className="ai-analysis-box">
-                <div className="ai-analysis-label">AI ANALYSIS</div>
-                <p>{aiRiskExplanation}</p>
-              </div>
-
-            </div>
-
-            <div className="ai-recommendation">
-              <span>AI RECOMMENDATION</span>
-              <p>
-                Prioritize medical and shelter resources for high-risk zones.
-              </p>
-            </div>
-
-          </section>
-
-        </div>
-
-        <section className="dashboard-panel demand-intelligence-panel">
-          <div className="demand-intelligence-header">
-            <div>
-              <span className="panel-label">AI DEMAND FORECAST</span>
-              <h2>Demand Intelligence</h2>
-              <p>Live resource demand forecast for the selected disaster zone</p>
-            </div>
-
-            <span className="demand-intelligence-live">
-              {demandPredictionLoading ? "UPDATING" : demandPrediction ? "LIVE" : "WAITING"}
-            </span>
-          </div>
-
-          <div className="demand-intelligence-zone-selector">
-            <div className="demand-zone-selector-copy">
-              <span>SELECT ZONE</span>
-              <strong>Choose a zone to view its demand forecast and vulnerability impact</strong>
-            </div>
-
-            <select
-              value={selectedAiZoneKey || ""}
-              onChange={(event) => setSelectedAiZoneKey(event.target.value || null)}
-              className="demand-zone-selector"
-              aria-label="Select zone for demand intelligence"
-              disabled={activeAiZones.length === 0}
-            >
-              {activeAiZones.length === 0 ? (
-                <option value="">No active zones available</option>
-              ) : (
-                activeAiZones.map((zone) => (
-                  <option key={getAiZoneKey(zone)} value={getAiZoneKey(zone)}>
-                    {zone?.name || "Unnamed Zone"} — {zone?.state || "Unknown State"}
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
-
-          {activeAiZones.length === 0 ? (
-            <div className="demand-zone-empty">No active zones available for demand forecasting.</div>
-          ) : (
-            <>
-              <div className="demand-selected-zone-context">
-                <strong>{aiZoneName}, {aiZoneState}</strong>
-                <span>{String(aiRiskLevel).toUpperCase()} RISK</span>
-              </div>
-
-              <div className="demand-zone-metrics demand-selected-zone-metrics">
-                <div>
-                  <span>FOOD PACKETS</span>
-                  <strong>
-                    {demandPrediction
-                      ? formatNumber(demandPrediction?.food ?? demandPrediction?.prediction?.food_needed)
-                      : demandPredictionLoading ? "Loading…" : "—"}
-                  </strong>
-                </div>
-                <div>
-                  <span>WATER (LITERS)</span>
-                  <strong>
-                    {demandPrediction
-                      ? formatNumber(demandPrediction?.water ?? demandPrediction?.prediction?.water_needed)
-                      : demandPredictionLoading ? "Loading…" : "—"}
-                  </strong>
-                </div>
-                <div>
-                  <span>MEDICAL KITS</span>
-                  <strong>
-                    {demandPrediction
-                      ? formatNumber(demandPrediction?.medical ?? demandPrediction?.prediction?.medical_needed)
-                      : demandPredictionLoading ? "Loading…" : "—"}
-                  </strong>
-                </div>
-                <div>
-                  <span>SHELTER CAPACITY</span>
-                  <strong>
-                    {demandPrediction
-                      ? formatNumber(demandPrediction?.shelter ?? demandPrediction?.prediction?.shelter_needed)
-                      : demandPredictionLoading ? "Loading…" : "—"}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="demand-zone-card-footer demand-selected-zone-footer">
-                <span>
-                  Vulnerability {Number(aiZone?.vulnerability_index ?? demandPrediction?.vulnerability_score ?? 0).toFixed(2)}
-                </span>
-                <span>
-                  Prediction Confidence {demandPrediction
-                    ? `${Math.round(Number(demandPrediction?.confidence ?? 0) * 100)}%`
-                    : "—"}
-                </span>
-              </div>
-            </>
-          )}
-        </section>
-
-
-        <section className="dashboard-panel demand-recalibration-panel">
-          <div className="panel-header demand-recalibration-header">
-            <div>
-              <span className="panel-label">LIVE DEMAND ENGINE</span>
-              <h2>Live Demand Recalibration</h2>
-              <p>Compare previous demand with updated demand after new data or scenario changes</p>
-            </div>
-            <span className={`demand-recalibration-live ${String(recalculationStatus).toLowerCase()}`}>
-              {demandPredictionLoading ? "RECALCULATING" : recalculationStatus === "UPDATED" ? "UPDATED" : recalculationStatus === "SCENARIOS_READY" ? "SCENARIO READY" : recalculationStatus === "INITIALIZED" ? "READY" : "WAITING"}
-            </span>
-          </div>
-
-          <div className="demand-recalibration-assessment">
-            <div>
-              <span>LATEST ASSESSMENT</span>
-              <strong>{aiZoneName}, {aiZoneState}</strong>
-              <small>{aiRiskLevel} risk · {demandPrediction ? "Live demand forecast available" : "Waiting for forecast"}</small>
-            </div>
-            <div className="demand-recalibration-assessment-meta">
-              <span>TRIGGER</span>
-              <strong>{selectedRecalibrationScenario ? "Scenario change" : recalculationStatus === "UPDATED" ? "New assessment" : "Latest assessment"}</strong>
-            </div>
-          </div>
-
-          <div className="demand-recalibration-comparison">
-            <div className="demand-recalibration-demand-block previous">
-              <div className="demand-recalibration-block-header"><div><span>PREVIOUS DEMAND</span><small>Before recalculation</small></div></div>
-              <div className="demand-recalibration-values">
-                <div><span>FOOD</span><strong>{previousDemand ? formatNumber(previousDemand.food_needed) : "—"}</strong></div>
-                <div><span>WATER</span><strong>{previousDemand ? formatNumber(previousDemand.water_needed) : "—"}</strong></div>
-                <div><span>MEDICAL</span><strong>{previousDemand ? formatNumber(previousDemand.medical_needed) : "—"}</strong></div>
-                <div><span>SHELTER</span><strong>{previousDemand ? formatNumber(previousDemand.shelter_needed) : "—"}</strong></div>
-              </div>
-            </div>
-
-            <div className="demand-recalibration-arrow" aria-hidden="true">→</div>
-
-            <div className="demand-recalibration-demand-block updated">
-              <div className="demand-recalibration-block-header"><div><span>UPDATED DEMAND</span><small>After recalculation</small></div></div>
-              <div className="demand-recalibration-values">
-                <div><span>FOOD</span><strong>{updatedDemand ? formatNumber(updatedDemand.food_needed) : "—"}</strong></div>
-                <div><span>WATER</span><strong>{updatedDemand ? formatNumber(updatedDemand.water_needed) : "—"}</strong></div>
-                <div><span>MEDICAL</span><strong>{updatedDemand ? formatNumber(updatedDemand.medical_needed) : "—"}</strong></div>
-                <div><span>SHELTER</span><strong>{updatedDemand ? formatNumber(updatedDemand.shelter_needed) : "—"}</strong></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="demand-recalibration-status">
-            <div><span>RECALCULATION STATUS</span><strong>{demandPredictionLoading ? "Demand recalculation in progress…" : recalculationStatus === "UPDATED" ? "Demand successfully updated" : recalculationStatus === "SCENARIOS_READY" ? "Scenario results ready for live-demand update" : recalculationStatus === "INITIALIZED" ? "Latest assessment loaded" : "Waiting for recalculation"}</strong></div>
-            <div><span>EVIDENCE</span><strong>{recalculationReason}</strong></div>
-          </div>
-
-          <div className="demand-recalibration-last-updated">
-            <span>LAST UPDATED</span>
-            <strong>{demandRecalculatedAt ? demandRecalculatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Waiting"}</strong>
-          </div>
-
-          <button type="button" className="demand-recalibration-action" disabled={demandPredictionLoading || !(aiZone?.id ?? aiZone?.zone_id)} onClick={async () => {
-            const zoneId = aiZone?.id ?? aiZone?.zone_id;
-            if (!zoneId) return;
-            try {
-              setDemandPredictionLoading(true);
-              setRecalculationStatus("RECALCULATING");
-              setRecalculationReason("Refreshing the latest assessment from the prediction service");
-              const currentDemand = normalizeDemand(demandPrediction);
-              const response = await fetch(`http://127.0.0.1:8000/predict/demand/${zoneId}`, { method: "POST", headers: { Accept: "application/json" } });
-              if (!response.ok) throw new Error(`Demand recalculation failed: ${response.status}`);
-              const data = await response.json();
-              setPreviousDemand(currentDemand);
-              setUpdatedDemand(normalizeDemand(data));
-              setDemandPrediction(data);
-              setSelectedRecalibrationScenario(null);
-              setRecalculationStatus("UPDATED");
-              setRecalculationReason("Latest assessment refreshed from prediction service");
-              setDemandRecalculatedAt(new Date());
-            } catch (error) {
-              console.error("Demand recalculation error:", error);
-              setRecalculationStatus("FAILED");
-              setRecalculationReason(error?.message || "Demand recalculation failed");
-            } finally {
-              setDemandPredictionLoading(false);
-            }
-          }}>
-            Recalculate Latest Assessment →
-          </button>
-        </section>
-
-        <section className="dashboard-panel vulnerability-impact-panel">
-          <div className="panel-header">
-            <div>
-              <span className="panel-label">VULNERABILITY IMPACT</span>
-              <h2>Vulnerability Impact</h2>
-              <p>
-                Vulnerability factors and their effect on resource demand for the selected zone
-              </p>
-            </div>
-
-            <span className="demand-intelligence-live">
-              {demandPrediction ? "ACTIVE" : "WAITING"}
-            </span>
-          </div>
-
-          <div className="vulnerability-flow">
-            <div className="vulnerability-flow-node">
-              <span className="vulnerability-flow-kicker">01</span>
-              <strong>Vulnerability Factors</strong>
-              <small>Population sensitivity indicators</small>
-            </div>
-
-            <div className="vulnerability-flow-arrow">→</div>
-
-            <div className="vulnerability-flow-node">
-              <span className="vulnerability-flow-kicker">02</span>
-              <strong>Vulnerability Score</strong>
-              <small>
-                {demandPrediction?.vulnerability_score != null
-                  ? Number(demandPrediction.vulnerability_score).toFixed(4)
-                  : "—"}
-              </small>
-            </div>
-
-            <div className="vulnerability-flow-arrow">→</div>
-
-            <div className="vulnerability-flow-node">
-              <span className="vulnerability-flow-kicker">03</span>
-              <strong>Demand Adjustment</strong>
-              <small>
-                {vulnerabilityAdjustmentPercent != null
-                  ? `+${Number(vulnerabilityAdjustmentPercent).toFixed(2)}%`
-                  : "—"}
-              </small>
-            </div>
-
-            <div className="vulnerability-flow-arrow">→</div>
-
-            <div className="vulnerability-flow-node">
-              <span className="vulnerability-flow-kicker">04</span>
-              <strong>Adjusted Demand</strong>
-              <small>Final AI resource requirement</small>
-            </div>
-          </div>
-
-          <div className="vulnerability-factor-grid">
-            <div className="vulnerability-factor-card">
-              <span>CHILDREN</span>
-              <strong>
-                {vulnerabilityFactors.children_percent != null
-                  ? `${Number(vulnerabilityFactors.children_percent).toFixed(1)}%`
-                  : "—"}
-              </strong>
-            </div>
-
-            <div className="vulnerability-factor-card">
-              <span>ELDERLY</span>
-              <strong>
-                {vulnerabilityFactors.elderly_percent != null
-                  ? `${Number(vulnerabilityFactors.elderly_percent).toFixed(1)}%`
-                  : "—"}
-              </strong>
-            </div>
-
-            <div className="vulnerability-factor-card">
-              <span>MEDICALLY DEPENDENT</span>
-              <strong>
-                {vulnerabilityFactors.medical_dependency_percent != null
-                  ? `${Number(vulnerabilityFactors.medical_dependency_percent).toFixed(1)}%`
-                  : "—"}
-              </strong>
-            </div>
-
-            <div className="vulnerability-factor-card">
-              <span>DISABLED</span>
-              <strong>
-                {vulnerabilityFactors.disabled_percent != null
-                  ? `${Number(vulnerabilityFactors.disabled_percent).toFixed(1)}%`
-                  : "—"}
-              </strong>
-            </div>
-          </div>
-
-          <div className="vulnerability-demand-grid">
-            <div className="vulnerability-demand-column">
-              <div className="vulnerability-demand-heading">
-                <span>BASE DEMAND</span>
-                <small>Before vulnerability adjustment</small>
-              </div>
-
-              <div className="vulnerability-demand-row">
-                <span>Food</span>
-                <strong>{formatNumber(baseDemand.food_needed)}</strong>
-              </div>
-              <div className="vulnerability-demand-row">
-                <span>Water</span>
-                <strong>{formatNumber(baseDemand.water_needed)}</strong>
-              </div>
-              <div className="vulnerability-demand-row">
-                <span>Medical</span>
-                <strong>{formatNumber(baseDemand.medical_needed)}</strong>
-              </div>
-              <div className="vulnerability-demand-row">
-                <span>Shelter</span>
-                <strong>{formatNumber(baseDemand.shelter_needed)}</strong>
-              </div>
-            </div>
-
-            <div className="vulnerability-adjustment-center">
-              <span>DEMAND ADJUSTMENT</span>
-              <strong>
-                {vulnerabilityAdjustmentPercent != null
-                  ? `+${Number(vulnerabilityAdjustmentPercent).toFixed(2)}%`
-                  : "—"}
-              </strong>
-              <small>Vulnerability-weighted increase</small>
-            </div>
-
-            <div className="vulnerability-demand-column adjusted">
-              <div className="vulnerability-demand-heading">
-                <span>VULNERABILITY-ADJUSTED DEMAND</span>
-                <small>Final resource requirement</small>
-              </div>
-
-              <div className="vulnerability-demand-row">
-                <span>Food</span>
-                <strong>{formatNumber(adjustedDemand.food_needed)}</strong>
-              </div>
-              <div className="vulnerability-demand-row">
-                <span>Water</span>
-                <strong>{formatNumber(adjustedDemand.water_needed)}</strong>
-              </div>
-              <div className="vulnerability-demand-row">
-                <span>Medical</span>
-                <strong>{formatNumber(adjustedDemand.medical_needed)}</strong>
-              </div>
-              <div className="vulnerability-demand-row">
-                <span>Shelter</span>
-                <strong>{formatNumber(adjustedDemand.shelter_needed)}</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="vulnerability-impact-footer">
-            <div>
-              <span>VULNERABILITY SCORE</span>
-              <strong>
-                {demandPrediction?.vulnerability_score != null
-                  ? Number(demandPrediction.vulnerability_score).toFixed(4)
-                  : "—"}
-              </strong>
-            </div>
-
-            <div>
-              <span>AFFECTED POPULATION</span>
-              <strong>
-                {formatNumber(demandPrediction?.affected_population_used)}
-              </strong>
-            </div>
-
-            <div>
-              <span>POPULATION USED</span>
-              <strong>
-                {formatNumber(demandPrediction?.population_used)}
-              </strong>
-            </div>
-
-            <div>
-              <span>PREDICTION CONFIDENCE</span>
-              <strong>
-                {demandPrediction?.confidence != null
-                  ? `${Math.round(Number(demandPrediction.confidence) * 100)}%`
-                  : "—"}
-              </strong>
-            </div>
-          </div>
-        </section>
-
-        <section className="dashboard-panel scenario-analysis-panel step7-response-scenarios-panel">
-          <div className="scenario-analysis-header">
-            <div className="panel-header" style={{ margin: 0 }}>
-              <div>
-                <span className="panel-label">
-                  AI RESPONSE SIMULATION
-                </span>
-
-                <h2>
-                  Response Scenarios
-                </h2>
-
-                <p>
-                  Compare three operational response strategies for the selected zone
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="scenario-analysis-action"
-              disabled={
-                scenarioLoading ||
-                demandPredictionLoading ||
-                !demandPrediction ||
-                !(aiZone?.id ?? aiZone?.zone_id)
-              }
-              onClick={runScenarioAnalysis}
-            >
-              {scenarioLoading
-                ? "CALCULATING SCENARIOS…"
-                : "Run Response Scenarios →"}
-            </button>
-          </div>
-
-          <div className="scenario-analysis-status">
-            {scenarioError ? (
-              <span className="scenario-analysis-error">
-                {scenarioError}
-              </span>
-            ) : scenarioLoading ? (
-              <span>
-                Calculating Normal Response, Limited Resources and Delayed Response for{" "}
-                <strong>
-                  {aiZoneName}, {aiZoneState}
-                </strong>
-                …
-              </span>
-            ) : Object.keys(scenarioResults).length === 3 ? (
-              <span>
-                Three response scenarios ready for{" "}
-                <strong>
-                  {aiZoneName}, {aiZoneState}
-                </strong>
-                .
-              </span>
-            ) : (
-              <span>
-                Select a zone, configure the response conditions and run the scenarios.
-              </span>
-            )}
-          </div>
-
-          <div className="step7-scenario-controls">
-            <div className="scenario-control step7-scenario-control">
-              <label htmlFor="step7-available-percent">
-                Resource Availability
-              </label>
-
-              <div className="scenario-control-input">
-                <input
-                  id="step7-available-percent"
-                  type="number"
-                  min="0"
-                  max="100"
-                  inputMode="decimal"
-                  value={scenarioInputs.availablePercent}
-                  onChange={(event) => {
-                    setScenarioInputs((current) => ({
-                      ...current,
-                      availablePercent: event.target.value,
-                    }));
-
-                    setScenarioResults({});
-                    setScenarioError("");
-                  }}
-                />
-
-                <span>%</span>
-              </div>
-
-              <small>
-                Used by Limited Resources
-              </small>
-            </div>
-
-            <div className="scenario-control step7-scenario-control">
-              <label htmlFor="step7-delay-days">
-                Response Delay
-              </label>
-
-              <div className="scenario-control-input">
-                <input
-                  id="step7-delay-days"
-                  type="number"
-                  min="0"
-                  step="1"
-                  inputMode="numeric"
-                  value={scenarioInputs.delayDays}
-                  onChange={(event) => {
-                    setScenarioInputs((current) => ({
-                      ...current,
-                      delayDays: event.target.value,
-                    }));
-
-                    setScenarioResults({});
-                    setScenarioError("");
-                  }}
-                />
-
-                <span>days</span>
-              </div>
-
-              <small>
-                Used by Delayed Response
-              </small>
-            </div>
-
-          </div>
-
-          <div className="step7-response-scenario-grid">
-            {[
-              {
-                key: "normal_response",
-                label: "Normal Response",
-                description:
-                  "Current demand forecast",
-                trigger:
-                  "Latest demand assessment",
-              },
-              {
-                key: "limited_resources",
-                label: "Limited Resources",
-                description:
-                  `${scenarioInputs.availablePercent || "—"}% resources available`,
-                trigger:
-                  "Resource availability constraint",
-              },
-              {
-                key: "delayed_response",
-                label: "Delayed Response",
-                description:
-                  `${scenarioInputs.delayDays || "—"}-day response delay`,
-                trigger:
-                  "Relief delay condition",
-              },
-            ].map((scenario, index) => {
-              const result = scenarioResults?.[scenario.key];
-
-              return (
-                <article
-                  className={`step7-response-scenario-card ${result ? "active" : ""
-                    }`}
-                  key={scenario.key}
-                >
-                  <div className="step7-scenario-card-header">
-                    <div>
-                      <span className="step7-scenario-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-
-                      <div>
-                        <h3>
-                          {scenario.label}
-                        </h3>
-
-                        <p>
-                          {scenario.description}
-                        </p>
-                      </div>
-                    </div>
-
-                  </div>
-
-
-                  <div className="scenario-analysis-metrics step7-scenario-metrics">
-                    <div className="scenario-analysis-metric">
-                      <span>
-                        WATER
-                      </span>
-
-                      <strong>
-                        {result
-                          ? formatNumber(normalizeDemand(result).water_needed)
-                          : "—"}
-                      </strong>
-                    </div>
-
-                    <div className="scenario-analysis-metric">
-                      <span>
-                        FOOD
-                      </span>
-
-                      <strong>
-                        {result
-                          ? formatNumber(normalizeDemand(result).food_needed)
-                          : "—"}
-                      </strong>
-                    </div>
-
-                    <div className="scenario-analysis-metric">
-                      <span>
-                        MEDICAL
-                      </span>
-
-                      <strong>
-                        {result
-                          ? formatNumber(normalizeDemand(result).medical_needed)
-                          : "—"}
-                      </strong>
-                    </div>
-
-                    <div className="scenario-analysis-metric">
-                      <span>
-                        SHELTER
-                      </span>
-
-                      <strong>
-                        {result
-                          ? formatNumber(normalizeDemand(result).shelter_needed)
-                          : "—"}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="step7-scenario-footer">
-                    <span>
-                      {result
-                        ? "Result ready"
-                        : "Run scenarios to calculate result"}
-                    </span>
-
-                    {result && (
-                      <button
-                        type="button"
-                        className="scenario-recalibrate-button"
-                        disabled={
-                          scenarioLoading ||
-                          !demandPrediction
-                        }
-                        onClick={() =>
-                          applyScenarioToLiveDemand(
-                            scenario.key,
-                            scenario.label
-                          )
-                        }
-                      >
-                        {selectedRecalibrationScenario === scenario.key &&
-                          recalculationStatus === "UPDATED"
-                          ? "Applied to Live Demand ✓"
-                          : "Apply to Live Demand →"}
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="dashboard-panel zone-resource-forecast-panel">
-          <div className="panel-header zone-resource-forecast-header">
-            <div>
-              <span className="panel-label">AI RESOURCE FORECAST</span>
-              <h2>Zone-wise Resource Forecast</h2>
-            </div>
-
-            <span className="zone-resource-forecast-status">
-              {zoneForecastLoading
-                ? "UPDATING"
-                : Object.keys(zoneForecasts).length > 0
-                  ? "LIVE"
-                  : "WAITING"}
-            </span>
-          </div>
-
-          {activeAiZones.length === 0 ? (
-            <div className="zone-resource-forecast-loading">
-              No active zones available for resource forecasting.
-            </div>
-          ) : zoneForecastLoading && Object.keys(zoneForecasts).length === 0 ? (
-            <div className="zone-resource-forecast-loading">
-              Loading live zone forecasts…
-            </div>
-          ) : (
-            <div className="zone-resource-forecast-table-wrap">
-              <table className="zone-resource-forecast-table">
-                <thead>
-                  <tr>
-                    <th scope="col">ZONE</th>
-                    <th scope="col">FOOD</th>
-                    <th scope="col">WATER</th>
-                    <th scope="col">MEDICAL</th>
-                    <th scope="col">SHELTER</th>
-                    <th scope="col">CONFIDENCE</th>
-                    <th scope="col">95% PREDICTION RANGE</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {activeAiZones.map((zone) => {
-                    const zoneId = String(zone?.id ?? zone?.zone_id ?? "");
-                    const forecast = zoneForecasts[zoneId];
-                    const demand = forecast?.demand;
-                    const predictionInterval = forecast?.predictionInterval;
-                    const hasPredictionRange = Boolean(
-                      predictionInterval?.food ||
-                      predictionInterval?.water ||
-                      predictionInterval?.medical ||
-                      predictionInterval?.shelter
-                    );
-                    const hasPositiveForecast =
-                      demand &&
-                      [
-                        demand.food_needed,
-                        demand.water_needed,
-                        demand.medical_needed,
-                        demand.shelter_needed,
-                      ].some((value) => Number(value) > 0);
-
-                    return (
-                      <tr
-                        key={getAiZoneKey(zone)}
-                        className={!hasPositiveForecast ? "forecast-unavailable-row" : ""}
-                      >
-                        <td>
-                          <div className="zone-resource-forecast-zone">
-                            <strong>
-                              {getZoneDisplayName(zone)}
-                            </strong>
-                            <span>
-                              {getZoneDisplayState(zone)}
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="zone-resource-forecast-number">
-                          {demand && Number(demand.food_needed) > 0
-                            ? formatNumber(demand.food_needed)
-                            : "—"}
-                        </td>
-
-                        <td className="zone-resource-forecast-number">
-                          {demand && Number(demand.water_needed) > 0
-                            ? formatNumber(demand.water_needed)
-                            : "—"}
-                        </td>
-
-                        <td className="zone-resource-forecast-number">
-                          {demand && Number(demand.medical_needed) > 0
-                            ? formatNumber(demand.medical_needed)
-                            : "—"}
-                        </td>
-
-                        <td className="zone-resource-forecast-number">
-                          {demand && Number(demand.shelter_needed) > 0
-                            ? formatNumber(demand.shelter_needed)
-                            : "—"}
-                        </td>
-
-                        <td>
-                          <span className="zone-resource-forecast-confidence">
-                            {hasPositiveForecast && forecast?.confidence != null
-                              ? `${forecast.confidence}%`
-                              : "—"}
-                          </span>
-                        </td>
-
-                        <td>
-                          {hasPredictionRange ? (
-                            <div
-                              className="zone-resource-forecast-range"
-                            >
-                              {predictionInterval.food && (
-                                <span>
-                                  <strong style={{ color: isDarkTheme ? "#f59e0b" : "#b45309" }}>Food</strong>{" "}
-                                  {formatNumber(predictionInterval.food.lower)} – {formatNumber(predictionInterval.food.upper)}
-                                </span>
-                              )}
-                              {predictionInterval.water && (
-                                <span>
-                                  <strong style={{ color: isDarkTheme ? "#38bdf8" : "#0369a1" }}>Water</strong>{" "}
-                                  {formatNumber(predictionInterval.water.lower)} – {formatNumber(predictionInterval.water.upper)}
-                                </span>
-                              )}
-                              {predictionInterval.medical && (
-                                <span>
-                                  <strong style={{ color: isDarkTheme ? "#34d399" : "#047857" }}>Medical</strong>{" "}
-                                  {formatNumber(predictionInterval.medical.lower)} – {formatNumber(predictionInterval.medical.upper)}
-                                </span>
-                              )}
-                              {predictionInterval.shelter && (
-                                <span>
-                                  <strong style={{ color: isDarkTheme ? "#a78bfa" : "#6d28d9" }}>Shelter</strong>{" "}
-                                  {formatNumber(predictionInterval.shelter.lower)} – {formatNumber(predictionInterval.shelter.upper)}
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {zoneForecastError && (
-            <div className="zone-resource-forecast-error">
-              {zoneForecastError}
-            </div>
-          )}
-
-        </section>
-
-        <section className="dashboard-panel allocation-intelligence-panel">
-          <div className="panel-header allocation-intelligence-header">
-            <div>
-              <span className="panel-label allocation-label">
-                AI RESOURCE ALLOCATION
-              </span>
-              <h2>Resource Allocation Intelligence</h2>
-              <p className="allocation-subtitle">
-                Live resource availability, demand coverage and allocation status
-              </p>
-            </div>
-
-            <Link
-              to="/allocation"
-              className="allocation-action"
-            >
-              Open Allocation →
-            </Link>
-          </div>
-
-          <div className="allocation-metrics">
-            <div className="allocation-metric available">
-              <div className="allocation-metric-icon" aria-hidden="true">📦</div>
-              <div className="allocation-metric-content">
-                <span>AVAILABLE</span>
-                <strong>{formatNumber(allocationAvailable)}</strong>
-                <small>Ready for deployment</small>
-              </div>
-            </div>
-
-            <div className="allocation-metric required">
-              <div className="allocation-metric-icon" aria-hidden="true">📋</div>
-              <div className="allocation-metric-content">
-                <span>REQUIRED</span>
-                <strong>{formatNumber(allocationRequired)}</strong>
-                <small>Current estimated demand</small>
-              </div>
-            </div>
-
-            <div className="allocation-metric allocated">
-              <div className="allocation-metric-icon" aria-hidden="true">🚚</div>
-              <div className="allocation-metric-content">
-                <span>ALLOCATED</span>
-                <strong>{formatNumber(allocationAllocated)}</strong>
-                <small>Already assigned</small>
-              </div>
-            </div>
-
-            <div className="allocation-metric remaining">
-              <div className="allocation-metric-icon" aria-hidden="true">◔</div>
-              <div className="allocation-metric-content">
-                <span>REMAINING</span>
-                <strong>{formatNumber(allocationRemaining)}</strong>
-                <small>Demand still uncovered</small>
-              </div>
-            </div>
-          </div>
-
-          <div className="allocation-progress-area">
-            <div className="allocation-progress-heading">
-              <div>
-                <span>ALLOCATION COVERAGE</span>
-                <strong>{allocationProgress}%</strong>
-              </div>
-              <span>
-                {formatNumber(allocationAllocated)} / {formatNumber(allocationRequired)} allocated
-              </span>
-            </div>
-
-            <div
-              className="allocation-progress-track"
-              role="progressbar"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow={allocationProgress}
-              aria-label={`Resource allocation coverage ${allocationProgress}%`}
-            >
-              <span
-                className="allocation-progress-fill"
-                style={{ width: `${allocationProgress}%` }}
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="dashboard-panel disaster-distribution-panel">
-          <div className="disaster-distribution-header">
-            <div>
-              <span className="panel-label">
-                DISASTER ANALYTICS
-              </span>
-
-              <h2>
-                Disaster Distribution
-              </h2>
-
-              <p className="disaster-distribution-subtitle">
-                Active disaster zones by type
-              </p>
-            </div>
-
-            <div className="disaster-total">
-              <span>ACTIVE EVENTS</span>
-              <strong>
-                {formatNumber(
-                  disasterDistribution.reduce(
-                    (total, item) => total + item.count,
-                    0
-                  )
-                )}
-              </strong>
-            </div>
-          </div>
-
-          <div className="disaster-distribution-list">
-            {disasterDistribution.map((item, index) => {
-              const percentage =
-                disasterDistributionMax > 0
-                  ? Math.round(
-                    (item.count / disasterDistributionMax) * 100
-                  )
-                  : 0;
-
-              const isHighest =
-                item.count === disasterDistributionMax &&
-                item.count > 0;
-
-              return (
-                <div
-                  className={`disaster-distribution-row ${isHighest ? "highest" : ""
-                    }`}
-                  key={item.type}
-                  style={{
-                    "--bar-width": `${percentage}%`,
-                    "--animation-delay": `${index * 120}ms`,
-                  }}
-                >
-                  <div className="disaster-distribution-label">
-                    <div className="disaster-type-info">
-                      <span className="disaster-type-dot" />
-
-                      <strong>
-                        {item.type}
-                      </strong>
-
-                      {isHighest && (
-                        <span className="disaster-highest-badge">
-                          HIGHEST
-                        </span>
-                      )}
-                    </div>
-
-                    <span className="disaster-count">
-                      {formatNumber(item.count)}
-                    </span>
-                  </div>
-
-                  <div className="disaster-distribution-track">
-                    <span className="disaster-distribution-fill" />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="disaster-distribution-footer">
-            <span>
-              LIVE ZONE DATA
-            </span>
-
-            <span className="disaster-live-indicator">
-              <i />
-              Updated from backend
-            </span>
-          </div>
-        </section>
-
-        {/* =====================================================
-            STEP 10 — AI RECOMMENDATIONS
-            ===================================================== */}
-
-        <section className="dashboard-panel ai-recommendations-panel">
-
-          <div className="ai-recommendations-header">
-
-            <div className="ai-recommendations-title-group">
-
-              <div className="ai-recommendations-icon">
-                AI
-              </div>
-
-              <div>
-                <span className="panel-label">
-                  AI DECISION SUPPORT
-                </span>
-
-                <h2>
-                  AI Recommendations
-                </h2>
-
-                <p>
-                  Recommended actions based on current risk intelligence
-                </p>
-              </div>
-
-            </div>
-
-            <div className="ai-recommendations-status">
-              <span className="ai-status-dot" />
-              {aiRecommendationStatus}
-            </div>
-
-          </div>
-
-          <div className="ai-recommendations-context">
-
-            <span>
-              SELECTED ZONE
-            </span>
-
-            <strong>
-              {aiZoneName}, {aiZoneState}
-            </strong>
-
-            <span className="ai-context-risk">
-              {aiRiskLevel} RISK
-            </span>
-
-          </div>
-
-          <div className="ai-recommendations-actions">
-            <span>
-              {enabledRecommendationCount}/{aiRecommendations.length} ACTIONS ENABLED
-            </span>
-
-            <span className="ai-recommendations-hint">
-              Click an action to enable or disable it
-            </span>
-          </div>
-
-          <div className="ai-recommendations-list">
-
-            {aiRecommendations.map(
-              (recommendation, index) => {
-                const isEnabled =
-                  !disabledRecommendations.includes(recommendation);
-
-                return (
-                  <button
-                    type="button"
-                    className={`ai-recommendation-item ${isEnabled ? "enabled" : "disabled"}`}
-                    key={`${recommendation}-${index}`}
-                    onClick={() => toggleRecommendation(recommendation)}
-                    aria-pressed={isEnabled}
-                    style={{
-                      "--recommendation-delay": `${index * 120}ms`,
-                    }}
-                  >
-                    <span className="ai-recommendation-check">
-                      {isEnabled ? "✓" : "○"}
-                    </span>
-
-                    <span className="ai-recommendation-text">
-                      {recommendation}
-                    </span>
-
-                    <span className="ai-recommendation-state">
-                      {isEnabled ? "ENABLED" : "DISABLED"}
-                    </span>
-
-                    <span className="ai-recommendation-arrow">
-                      →
-                    </span>
-                  </button>
-                );
-              }
-            )}
-
-          </div>
-
-          <div className="ai-recommendations-footer">
-
-            <span>
-              AI GENERATED ACTION PLAN
-            </span>
-
-            <span>
-              Based on live zone intelligence
-            </span>
-
-          </div>
-
-        </section>
-
-        <div className="dashboard-grid bottom-grid">
-
-          <section className="dashboard-panel priority-panel">
-
-            <div className="panel-header">
-
-              <div>
-                <span className="panel-label">
-                  IMMEDIATE ATTENTION
-                </span>
-
-                <h2>
-                  Top Priority Zones
-                </h2>
-              </div>
-
-              <Link
-                to="/zones"
-                className="panel-action"
-              >
-                View Zones →
-              </Link>
-
-            </div>
-
-            <div className="priority-list">
-
-              {priorityZones.map(
-                (zone, index) => (
-
-                  <div
-                    className="priority-row"
-                    key={index}
-                  >
-
-                    <div>
-
-                      <strong>
-                        {zone.state} – {zone.name}
-                      </strong>
-
-                      <span>
-                        {zone.disaster_type}
-                      </span>
-
-                    </div>
-
-                    <span
-                      className={`risk-badge ${getRiskClass(
-                        zone.severity
-                      )}`}
-                    >
-                      {zone.severity.toUpperCase()}
-                    </span>
-
-                  </div>
-
-                )
-              )}
-
-            </div>
-
-          </section>
-
-          <section className="dashboard-panel alerts-panel recent-alerts-panel">
-
-            <div className="panel-header recent-alerts-header">
-
-              <div>
-                <span className="panel-label">
-                  REAL-TIME MONITORING
-                </span>
-
-                <h2>
-                  Recent Alerts
-                </h2>
-              </div>
-
-              <Link
-                to="/feed"
-                className="panel-action"
-              >
-                Live Feed →
-              </Link>
-
-            </div>
-
-            <div className="recent-alert-list">
-              {recentAlerts.map((alert) => {
-                const alertPath = alert.zoneName
-                  ? "/zones"
-                  : "/feed";
-
-                return (
-                  <Link
-                    key={alert.id}
-                    to={alertPath}
-                    className={`recent-alert-row ${alert.severity}`}
-                  >
-                    <span className="recent-alert-dot" />
-
-                    <div className="recent-alert-content">
-                      <div className="recent-alert-topline">
-                        <span className={`recent-alert-level ${alert.severity}`}>
-                          {alert.severity.toUpperCase()}
-                        </span>
-                        <span className="recent-alert-time">
-                          {alert.time}
-                        </span>
-                      </div>
-
-                      <strong>
-                        {alert.title}
-                      </strong>
-
-                      <span>
-                        {alert.location}
-                      </span>
-                    </div>
-
-                    <span className="recent-alert-arrow">
-                      →
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-
-          </section>
-
-        </div>
-
-        <div className="dashboard-grid operations-grid">
-
-          <section className="dashboard-panel resource-panel">
-
-            <div className="panel-header">
-
-              <div>
-                <span className="panel-label">
-                  RESOURCE OPERATIONS
-                </span>
-
-                <h2>
-                  Resource Utilization
-                </h2>
-              </div>
-
-              <Link
-                to="/resources"
-                className="panel-action"
-              >
-                View Resources →
-              </Link>
-
-            </div>
-
-            <div className="resource-summary">
-
-              <div className="resource-summary-card">
-
-                <span>
-                  AVAILABLE
-                </span>
-
-                <strong>
-                  {formatNumber(
-                    totalAvailable
-                  )}
-                </strong>
-
-              </div>
-
-              <div className="resource-summary-card">
-
-                <span>
-                  DEPLOYED
-                </span>
-
-                <strong>
-                  {formatNumber(
-                    totalDeployed
-                  )}
-                </strong>
-
-              </div>
-
-              <div className="resource-summary-card">
-
-                <span>
-                  UTILIZATION
-                </span>
-
-                <strong>
-                  {resourceUtilization}%
-                </strong>
-
-              </div>
-
-            </div>
-
-            <div className="resource-list">
-
-              {resourcesData.length === 0 ? (
-
-                <div className="empty-state">
-                  No resource data available.
-                </div>
-
-              ) : (
-
-                resourcesData.map(
-                  (resource) => {
-
-                    const available =
-                      Number(
-                        resource.quantity_available || 0
-                      );
-
-                    const deployed =
-                      Number(
-                        resource.quantity_deployed || 0
-                      );
-
-                    const total =
-                      available + deployed;
-
-                    const percentage =
-                      total > 0
-                        ? Math.round(
-                          (deployed / total) * 100
-                        )
-                        : 0;
-
-                    return (
-
-                      <div
-                        className="resource-row"
-                        key={resource.id}
-                      >
-
-                        <div className="resource-info">
-
-                          <strong>
-                            {resource.name}
-                          </strong>
-
-                          <span>
-                            {formatNumber(
-                              available
-                            )}{" "}
-                            available
-                            {" • "}
-                            {formatNumber(
-                              deployed
-                            )}{" "}
-                            deployed
-                          </span>
-
-                        </div>
-
-                        <div
-                          style={{
-                            width: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "10px",
-                            marginTop: "8px",
-                          }}
-                        >
-
-                          <div
-                            style={{
-                              flex: 1,
-                              width: "100%",
-                              height: "8px",
-                              minHeight: "8px",
-                              borderRadius: "999px",
-                              overflow: "hidden",
-                              background: `linear-gradient(90deg, #2563eb 0%, #2563eb ${percentage}%, #e2e8f0 ${percentage}%, #e2e8f0 100%)`,
-                            }}
-                          />
-
-                          <span
-                            style={{
-                              width: "32px",
-                              flexShrink: 0,
-                              textAlign: "right",
-                              color: "#334155",
-                              fontSize: "11px",
-                              fontWeight: 700,
-                            }}
-                          >
-                            {percentage}%
-                          </span>
-
-                        </div>
-
-                      </div>
-
-                    );
-                  }
-                )
-
-              )}
-
-            </div>
-
-          </section>
-
-          <section className="dashboard-panel team-panel team-deployment-modern">
-            <div className="team-deployment-header">
-              <div>
-                <span className="panel-label">EMERGENCY OPERATIONS</span>
-                <h2>Team Deployment</h2>
-                <p>Live deployment status and operational readiness</p>
-              </div>
-
-              <Link to="/teams" className="team-deployment-action">
-                Manage Teams →
-              </Link>
-            </div>
-
-            <div className="team-deployment-overview">
-              <div className="team-readiness-card">
-                <div className="team-readiness-top">
+              <div className="allocation-progress-area">
+                <div className="allocation-progress-heading">
                   <div>
-                    <span className="team-card-label">RESPONSE FORCE</span>
-                    <div className="team-force-number">
-                      <strong>{formatNumber(teamTotalNumber)}</strong>
-                      <span>active teams</span>
-                    </div>
-                    <p>{formatNumber(teamMembers)} personnel available</p>
+                    <span>ALLOCATION COVERAGE</span>
+                    <strong>{allocationProgress}%</strong>
                   </div>
-
-                  <div
-                    className="team-readiness-ring"
-                    style={{
-                      "--team-readiness": `${readinessPct}%`,
-                    }}
-                    aria-label={`Team deployment readiness ${readinessPct}%`}
-                  >
-                    <div>
-                      <strong>{readinessPct}%</strong>
-                      <span>READY</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="team-readiness-status">
-                  <div>
-                    <span>DEPLOYMENT READINESS</span>
-                    <strong>
-                      {readinessPct >= 80
-                        ? "Operational"
-                        : readinessPct >= 50
-                          ? "Moderate"
-                          : "Needs Attention"}
-                    </strong>
-                  </div>
-
-                  <span className="team-operational-count">
-                    {formatNumber(operationalTeams)} operational
+                  <span>
+                    {formatNumber(allocationAllocated)} / {formatNumber(allocationRequired)} allocated
                   </span>
                 </div>
 
-                <div className="team-readiness-track">
-                  <span style={{ width: `${readinessPct}%` }} />
+                <div
+                  className="allocation-progress-track"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={allocationProgress}
+                  aria-label={`Resource allocation coverage ${allocationProgress}%`}
+                >
+                  <span
+                    className="allocation-progress-fill"
+                    style={{ width: `${allocationProgress}%` }}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className="dashboard-panel disaster-distribution-panel">
+              <div className="disaster-distribution-header">
+                <div>
+                  <span className="panel-label">
+                    DISASTER ANALYTICS
+                  </span>
+
+                  <h2>
+                    Disaster Distribution
+                  </h2>
+
+                  <p className="disaster-distribution-subtitle">
+                    Active disaster zones by type
+                  </p>
+                </div>
+
+                <div className="disaster-total">
+                  <span>ACTIVE EVENTS</span>
+                  <strong>
+                    {formatNumber(
+                      disasterDistribution.reduce(
+                        (total, item) => total + item.count,
+                        0
+                      )
+                    )}
+                  </strong>
                 </div>
               </div>
 
-              <div className="team-status-panel">
-                <div className="team-status-heading">
-                  <span>TEAM DEPLOYMENT STATUS</span>
-                  <strong>{formatNumber(teamTotalNumber)} total</strong>
+              <div className="disaster-distribution-list">
+                {disasterDistribution.map((item, index) => {
+                  const percentage =
+                    disasterDistributionMax > 0
+                      ? Math.round(
+                        (item.count / disasterDistributionMax) * 100
+                      )
+                      : 0;
+
+                  const isHighest =
+                    item.count === disasterDistributionMax &&
+                    item.count > 0;
+
+                  return (
+                    <div
+                      className={`disaster-distribution-row ${isHighest ? "highest" : ""
+                        }`}
+                      key={item.type}
+                      style={{
+                        "--bar-width": `${percentage}%`,
+                        "--animation-delay": `${index * 120}ms`,
+                      }}
+                    >
+                      <div className="disaster-distribution-label">
+                        <div className="disaster-type-info">
+                          <span className="disaster-type-dot" />
+
+                          <strong>
+                            {item.type}
+                          </strong>
+
+                          {isHighest && (
+                            <span className="disaster-highest-badge">
+                              HIGHEST
+                            </span>
+                          )}
+                        </div>
+
+                        <span className="disaster-count">
+                          {formatNumber(item.count)}
+                        </span>
+                      </div>
+
+                      <div className="disaster-distribution-track">
+                        <span className="disaster-distribution-fill" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+            </section>
+
+            {/* =====================================================
+            STEP 10 — AI RECOMMENDATIONS
+            ===================================================== */}
+
+            <section className="dashboard-panel ai-recommendations-panel">
+
+              <div className="ai-recommendations-header">
+
+                <div className="ai-recommendations-title-group">
+
+                  <div
+                    className="ai-recommendations-icon"
+                    style={{
+                      color: isDarkTheme ? "#ffffff" : "#4c1d95",
+                      background: isDarkTheme ? "rgba(139, 92, 246, 0.18)" : "#ede9fe",
+                      border: isDarkTheme
+                        ? "1px solid rgba(167, 139, 250, 0.35)"
+                        : "1px solid #c4b5fd",
+                      fontWeight: 900,
+                      opacity: 1,
+                    }}
+                  >
+                    AI
+                  </div>
+
+                  <div>
+                    <span className="panel-label">
+                      AI DECISION SUPPORT
+                    </span>
+
+                    <h2>
+                      AI Recommendations
+                    </h2>
+
+                    <p>
+                      Recommended actions based on current risk intelligence
+                    </p>
+                  </div>
+
                 </div>
 
-                <div className="team-status-stack">
-                  {[
-                    {
-                      key: "deployed",
-                      label: "Deployed",
-                      value: teamDeployed,
-                      percent: deployedPct,
-                      color: "#22c55e",
-                    },
-                    {
-                      key: "transit",
-                      label: "Transit",
-                      value: teamTransit,
-                      percent: transitPct,
-                      color: "#f97316",
-                    },
-                    {
-                      key: "standby",
-                      label: "Standby",
-                      value: teamStandby,
-                      percent: standbyPct,
-                      color: "#8b5cf6",
-                    },
-                    {
-                      key: "offline",
-                      label: "Offline",
-                      value: teamOffline,
-                      percent: offlinePct,
-                      color: "#ef4444",
-                    },
-                  ].map((item) => (
-                    <div className="team-status-row" key={item.key}>
-                      <div className="team-status-name">
+                <div className="ai-recommendations-status">
+                  <span className="ai-status-dot" />
+                  {aiRecommendationStatus}
+                </div>
+
+              </div>
+
+              <div className="ai-recommendations-context">
+
+                <span
+                  style={{
+                    color: isDarkTheme ? "#93c5fd" : "#475569",
+                    fontWeight: 850,
+                    opacity: 1,
+                  }}
+                >
+                  SELECTED ZONE
+                </span>
+
+                <strong
+                  style={{
+                    color: isDarkTheme ? "#f8fafc" : "#1e293b",
+                    fontWeight: 800,
+                    opacity: 1,
+                    visibility: "visible",
+                  }}
+                >
+                  {aiZoneName}, {aiZoneState}
+                </strong>
+
+                <span
+                  className="ai-context-risk"
+                  style={{
+                    opacity: 1,
+                    visibility: "visible",
+                  }}
+                >
+                  {aiRiskLevel} RISK
+                </span>
+
+              </div>
+
+              <div className="ai-recommendations-actions">
+                <span>
+                  {enabledRecommendationCount}/{aiRecommendations.length} ACTIONS ENABLED
+                </span>
+
+                <span className="ai-recommendations-hint">
+                  Click an action to enable or disable it
+                </span>
+              </div>
+
+              <div className="ai-recommendations-list">
+
+                {aiRecommendations.map(
+                  (recommendation, index) => {
+                    const isEnabled =
+                      !disabledRecommendations.includes(recommendation);
+
+                    return (
+                      <button
+                        type="button"
+                        className={`ai-recommendation-item ${isEnabled ? "enabled" : "disabled"}`}
+                        key={`${recommendation}-${index}`}
+                        onClick={() => toggleRecommendation(recommendation)}
+                        aria-pressed={isEnabled}
+                        style={{
+                          "--recommendation-delay": `${index * 120}ms`,
+                        }}
+                      >
+                        <span className="ai-recommendation-check">
+                          {isEnabled ? "✓" : "○"}
+                        </span>
+
+                        <span className="ai-recommendation-text">
+                          {recommendation}
+                        </span>
+
+                        <span className="ai-recommendation-state">
+                          {isEnabled ? "ENABLED" : "DISABLED"}
+                        </span>
+
+                        <span className="ai-recommendation-arrow">
+                          →
+                        </span>
+                      </button>
+                    );
+                  }
+                )}
+
+              </div>
+
+            </section>
+
+          </>
+        )}
+
+        {!isAnalyticsPage && (
+          <>
+            <div className="dashboard-grid bottom-grid">
+
+              <section className="dashboard-panel priority-panel">
+
+                <div className="panel-header">
+
+                  <div>
+                    <span className="panel-label">
+                      IMMEDIATE ATTENTION
+                    </span>
+
+                    <h2>
+                      Top Priority Zones
+                    </h2>
+                  </div>
+
+                  <Link
+                    to="/zones"
+                    className="panel-action"
+                  >
+                    View Zones →
+                  </Link>
+
+                </div>
+
+                <div className="priority-list">
+
+                  {priorityZones.map(
+                    (zone, index) => (
+
+                      <div
+                        className="priority-row"
+                        key={index}
+                      >
+
+                        <div>
+
+                          <strong>
+                            {zone.state} – {zone.name}
+                          </strong>
+
+                          <span>
+                            {zone.disaster_type}
+                          </span>
+
+                        </div>
+
                         <span
-                          className="team-status-dot"
-                          style={{ background: item.color }}
-                        />
-                        <strong>{item.label}</strong>
+                          className={`risk-badge ${getRiskClass(
+                            zone.severity
+                          )}`}
+                        >
+                          {zone.severity.toUpperCase()}
+                        </span>
+
                       </div>
 
-                      <div className="team-status-bar">
-                        <span
-                          style={{
-                            width: `${Math.min(100, Math.max(0, item.percent))}%`,
-                            background: item.color,
-                          }}
-                        />
+                    )
+                  )}
+
+                </div>
+
+              </section>
+
+              <section className="dashboard-panel alerts-panel recent-alerts-panel">
+
+                <div className="panel-header recent-alerts-header">
+
+                  <div>
+                    <span className="panel-label">
+                      REAL-TIME MONITORING
+                    </span>
+
+                    <h2>
+                      Recent Alerts
+                    </h2>
+                  </div>
+
+                  <Link
+                    to="/feed"
+                    className="panel-action"
+                  >
+                    Live Feed →
+                  </Link>
+
+                </div>
+
+                <div className="recent-alert-list">
+                  {recentAlerts.map((alert) => {
+                    const alertPath = alert.zoneName
+                      ? "/zones"
+                      : "/feed";
+
+                    return (
+                      <Link
+                        key={alert.id}
+                        to={alertPath}
+                        className={`recent-alert-row ${alert.severity}`}
+                      >
+                        <span className="recent-alert-dot" />
+
+                        <div className="recent-alert-content">
+                          <div className="recent-alert-topline">
+                            <span className={`recent-alert-level ${alert.severity}`}>
+                              {alert.severity.toUpperCase()}
+                            </span>
+                            <span className="recent-alert-time">
+                              {alert.time}
+                            </span>
+                          </div>
+
+                          <strong>
+                            {alert.title}
+                          </strong>
+
+                          <span>
+                            {alert.location}
+                          </span>
+                        </div>
+
+                        <span className="recent-alert-arrow">
+                          →
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+
+              </section>
+
+            </div>
+
+            <div className="dashboard-grid operations-grid">
+
+              <section className="dashboard-panel resource-panel">
+
+                <div className="panel-header">
+
+                  <div>
+                    <span className="panel-label">
+                      RESOURCE OPERATIONS
+                    </span>
+
+                    <h2>
+                      Resource Utilization
+                    </h2>
+                  </div>
+
+                  <Link
+                    to="/resources"
+                    className="panel-action"
+                  >
+                    View Resources →
+                  </Link>
+
+                </div>
+
+                <div className="resource-summary">
+
+                  <div className="resource-summary-card">
+
+                    <span>
+                      AVAILABLE
+                    </span>
+
+                    <strong>
+                      {formatNumber(
+                        totalAvailable
+                      )}
+                    </strong>
+
+                  </div>
+
+                  <div className="resource-summary-card">
+
+                    <span>
+                      DEPLOYED
+                    </span>
+
+                    <strong>
+                      {formatNumber(
+                        totalDeployed
+                      )}
+                    </strong>
+
+                  </div>
+
+                  <div className="resource-summary-card">
+
+                    <span>
+                      UTILIZATION
+                    </span>
+
+                    <strong>
+                      {resourceUtilization}%
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                <div className="resource-list">
+
+                  {uniqueDashboardResources.length === 0 ? (
+
+                    <div className="empty-state">
+                      No resource data available.
+                    </div>
+
+                  ) : (
+
+                    uniqueDashboardResources.map(
+                      (resource) => {
+
+                        const available =
+                          Number(
+                            resource.available || 0
+                          );
+
+                        const deployed =
+                          Number(
+                            resource.deployed || 0
+                          );
+
+                        const total =
+                          available + deployed;
+
+                        const percentage =
+                          total > 0
+                            ? Math.round(
+                              (deployed / total) * 100
+                            )
+                            : 0;
+
+                        return (
+
+                          <div
+                            className="resource-row"
+                            key={resource.key}
+                          >
+
+                            <div className="resource-info">
+
+                              <strong>
+                                {resource.name}
+                              </strong>
+
+                              <span>
+                                {formatNumber(
+                                  available
+                                )}{" "}
+                                available
+                                {" • "}
+                                {formatNumber(
+                                  deployed
+                                )}{" "}
+                                deployed
+                              </span>
+
+                            </div>
+
+                            <div
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "10px",
+                                marginTop: "8px",
+                              }}
+                            >
+
+                              <div
+                                style={{
+                                  flex: 1,
+                                  width: "100%",
+                                  height: "8px",
+                                  minHeight: "8px",
+                                  borderRadius: "999px",
+                                  overflow: "hidden",
+                                  background: `linear-gradient(90deg, #2563eb 0%, #2563eb ${percentage}%, #e2e8f0 ${percentage}%, #e2e8f0 100%)`,
+                                }}
+                              />
+
+                              <span
+                                style={{
+                                  width: "32px",
+                                  flexShrink: 0,
+                                  textAlign: "right",
+                                  color: "#334155",
+                                  fontSize: "14px",
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {percentage}%
+                              </span>
+
+                            </div>
+
+                          </div>
+
+                        );
+                      }
+                    )
+
+                  )}
+
+                </div>
+
+              </section>
+
+              <section className="dashboard-panel team-panel team-deployment-modern">
+                <div className="team-deployment-header">
+                  <div>
+                    <span className="panel-label">EMERGENCY OPERATIONS</span>
+                    <h2>Team Deployment</h2>
+                    <p>Live deployment status and operational readiness</p>
+                  </div>
+
+                  <Link to="/teams" className="team-deployment-action">
+                    Manage Teams →
+                  </Link>
+                </div>
+
+                <div className="team-deployment-overview">
+                  <div className="team-readiness-card">
+                    <div className="team-readiness-top">
+                      <div>
+                        <span className="team-card-label">RESPONSE FORCE</span>
+                        <div className="team-force-number">
+                          <strong>{formatNumber(teamTotalNumber)}</strong>
+                          <span>active teams</span>
+                        </div>
+                        <p>{formatNumber(teamMembers)} personnel available</p>
                       </div>
 
-                      <strong className="team-status-value">
-                        {formatNumber(item.value)}
-                      </strong>
+                      <div
+                        className="team-readiness-ring"
+                        style={{
+                          "--team-readiness": `${readinessPct}%`,
+                        }}
+                        aria-label={`Team deployment readiness ${readinessPct}%`}
+                      >
+                        <div>
+                          <strong>{readinessPct}%</strong>
+                          <span>READY</span>
+                        </div>
+                      </div>
+                    </div>
 
-                      <span className="team-status-percent">
-                        {item.percent}%
+                    <div className="team-readiness-status">
+                      <div>
+                        <span>DEPLOYMENT READINESS</span>
+                        <strong>
+                          {readinessPct >= 80
+                            ? "Operational"
+                            : readinessPct >= 50
+                              ? "Moderate"
+                              : "Needs Attention"}
+                        </strong>
+                      </div>
+
+                      <span className="team-operational-count">
+                        {formatNumber(operationalTeams)} operational
                       </span>
                     </div>
-                  ))}
+
+                    <div className="team-readiness-track">
+                      <span style={{ width: `${readinessPct}%` }} />
+                    </div>
+                  </div>
+
+                  <div className="team-status-panel">
+                    <div className="team-status-heading">
+                      <span>TEAM DEPLOYMENT STATUS</span>
+                      <strong>{formatNumber(teamTotalNumber)} total</strong>
+                    </div>
+
+                    <div className="team-status-stack">
+                      {[
+                        {
+                          key: "deployed",
+                          label: "Deployed",
+                          value: teamDeployed,
+                          percent: deployedPct,
+                          color: "#22c55e",
+                        },
+                        {
+                          key: "transit",
+                          label: "Transit",
+                          value: teamTransit,
+                          percent: transitPct,
+                          color: "#f97316",
+                        },
+                        {
+                          key: "standby",
+                          label: "Standby",
+                          value: teamStandby,
+                          percent: standbyPct,
+                          color: "#8b5cf6",
+                        },
+                        {
+                          key: "offline",
+                          label: "Offline",
+                          value: teamOffline,
+                          percent: offlinePct,
+                          color: "#ef4444",
+                        },
+                      ].map((item) => (
+                        <div className="team-status-row" key={item.key}>
+                          <div className="team-status-name">
+                            <span
+                              className="team-status-dot"
+                              style={{ background: item.color }}
+                            />
+                            <strong>{item.label}</strong>
+                          </div>
+
+                          <div className="team-status-bar">
+                            <span
+                              style={{
+                                width: `${Math.min(100, Math.max(0, item.percent))}%`,
+                                background: item.color,
+                              }}
+                            />
+                          </div>
+
+                          <strong className="team-status-value">
+                            {formatNumber(item.value)}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
+
+                <div className="team-deployment-summary">
+                  <div className="team-summary-card">
+                    <span>CURRENT OPERATIONS</span>
+                    <strong>{formatNumber(operationalTeams)}</strong>
+                    <small>deployed + in transit</small>
+                  </div>
+
+                  <div className="team-summary-card">
+                    <span>STANDBY FORCE</span>
+                    <strong>{formatNumber(teamStandby)}</strong>
+                    <small>teams ready for activation</small>
+                  </div>
+
+                  <div className="team-summary-card">
+                    <span>ASSIGNMENT COVERAGE</span>
+                    <strong>{assignmentPct}%</strong>
+                    <small>
+                      {formatNumber(teamAssigned)} assigned of {formatNumber(teamTotalNumber)}
+                    </small>
+                  </div>
+
+                  <div
+                    className={`team-summary-card ${teamUnassigned > 0 ? "attention" : "ready"
+                      }`}
+                  >
+                    <span>
+                      {teamUnassigned > 0
+                        ? "DEPLOYMENT ATTENTION"
+                        : "DEPLOYMENT READY"}
+                    </span>
+                    <strong>{formatNumber(teamUnassigned)}</strong>
+                    <small>
+                      {teamUnassigned > 0
+                        ? "teams waiting for assignment"
+                        : "teams waiting for assignment"}
+                    </small>
+                  </div>
+                </div>
+              </section>
+
             </div>
 
-            <div className="team-deployment-summary">
-              <div className="team-summary-card">
-                <span>CURRENT OPERATIONS</span>
-                <strong>{formatNumber(operationalTeams)}</strong>
-                <small>deployed + in transit</small>
-              </div>
-
-              <div className="team-summary-card">
-                <span>STANDBY FORCE</span>
-                <strong>{formatNumber(teamStandby)}</strong>
-                <small>teams ready for activation</small>
-              </div>
-
-              <div className="team-summary-card">
-                <span>ASSIGNMENT COVERAGE</span>
-                <strong>{assignmentPct}%</strong>
-                <small>
-                  {formatNumber(teamAssigned)} assigned of {formatNumber(teamTotalNumber)}
-                </small>
-              </div>
-
-              <div
-                className={`team-summary-card ${teamUnassigned > 0 ? "attention" : "ready"
-                  }`}
-              >
-                <span>
-                  {teamUnassigned > 0
-                    ? "DEPLOYMENT ATTENTION"
-                    : "DEPLOYMENT READY"}
-                </span>
-                <strong>{formatNumber(teamUnassigned)}</strong>
-                <small>
-                  {teamUnassigned > 0
-                    ? "teams waiting for assignment"
-                    : "teams waiting for assignment"}
-                </small>
-              </div>
-            </div>
-          </section>
-
-        </div>
+          </>
+        )}
 
       </div>
     </>

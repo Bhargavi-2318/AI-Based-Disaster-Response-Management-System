@@ -61,6 +61,48 @@ function Teams() {
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
 
+  const detectDarkTheme = () => {
+    const html = document.documentElement;
+    const body = document.body;
+
+    return (
+      (html.className || "").includes("dark") ||
+      (body?.className || "").includes("dark") ||
+      html.getAttribute("data-theme") === "dark" ||
+      body?.getAttribute("data-theme") === "dark" ||
+      html.getAttribute("data-mode") === "dark" ||
+      body?.getAttribute("data-mode") === "dark"
+    );
+  };
+
+  const [isDarkTheme, setIsDarkTheme] = useState(
+    detectDarkTheme()
+  );
+
+  useEffect(() => {
+    const updateTheme = () => {
+      setIsDarkTheme(detectDarkTheme());
+    };
+
+    updateTheme();
+
+    const observer = new MutationObserver(updateTheme);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme", "data-mode"],
+    });
+
+    if (document.body) {
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-mode"],
+      });
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
   // ==============================
   // LOAD TEAMS
   // ==============================
@@ -292,6 +334,19 @@ function Teams() {
           className="refresh-teams-btn"
           onClick={refreshAll}
           disabled={loading}
+          style={{
+            background: isDarkTheme
+              ? "#2563eb"
+              : "#0f172a",
+            border: `1px solid ${isDarkTheme
+                ? "#2563eb"
+                : "#0f172a"
+              }`,
+            color: "#ffffff",
+            boxShadow: isDarkTheme
+              ? "0 8px 20px rgba(37, 99, 235, 0.25)"
+              : "0 8px 20px rgba(15, 23, 42, 0.14)",
+          }}
         >
           <RefreshCw
             size={17}
@@ -405,10 +460,27 @@ function Teams() {
             onClick={() =>
               setFilter(value)
             }
+            style={
+              filter === value
+                ? {
+                  background: "#0f172a",
+                  color: "#ffffff",
+                  borderColor: "#0f172a",
+                }
+                : undefined
+            }
           >
             {label}
 
-            <span>
+            <span
+              style={
+                filter === value
+                  ? {
+                    color: "#ffffff",
+                  }
+                  : undefined
+              }
+            >
               {counts[value]}
             </span>
 

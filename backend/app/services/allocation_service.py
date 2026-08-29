@@ -26,6 +26,7 @@ def create_allocation(db: Session, allocation):
 
     new_allocation = Allocation(
         disaster_id=allocation.disaster_id,
+        zone_id=allocation.zone_id,
         resource_id=allocation.resource_id,
         allocated_quantity=allocation.allocated_quantity,
         status="Allocated",
@@ -68,10 +69,12 @@ def delete_allocation(db: Session, allocation_id: int):
 
     if resource:
         resource.quantity_available += allocation.allocated_quantity
+
         resource.quantity_deployed = max(
             0,
             resource.quantity_deployed - allocation.allocated_quantity
         )
+
         resource.quantity = resource.quantity_available
         resource.status = "Available"
 

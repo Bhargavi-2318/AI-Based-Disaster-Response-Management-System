@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.db.database import get_db
+from app.database import get_db
 from app.models.depot import Depot
 from app.schemas.resource import DepotCreate, DepotResponse
 
