@@ -273,9 +273,19 @@ function Dashboard() {
 
   const activeZones = zones.active ?? 0;
 
-  const affectedPopulation = Number(
-    zones.total_affected ?? 0
-  );
+  // Affected population is calculated from the currently loaded active zones
+  // so newly added zones (including Nepal — Rasuwa) are reflected immediately.
+  // Keep the dashboard analytics value as a fallback if zone data is unavailable.
+  const affectedPopulation =
+    zonesData.length > 0
+      ? zonesData
+        .filter((zone) => zone?.is_active !== 0)
+        .reduce(
+          (sum, zone) =>
+            sum + Number(zone?.population_affected ?? 0),
+          0
+        )
+      : Number(zones.total_affected ?? 0);
 
   const highRisk = zones.severity?.high ?? 0;
   const mediumRisk = zones.severity?.medium ?? 0;
@@ -1080,6 +1090,7 @@ function Dashboard() {
     { lat: 15.3173, lng: 75.7139, severity: "low" },
     { lat: 17.3850, lng: 78.4867, severity: "low" },
     { lat: 13.0827, lng: 80.2707, severity: "low" },
+    { lat: 28.2777749, lng: 85.3777789, severity: "high" },
   ];
 
   const mapRiskColors = {

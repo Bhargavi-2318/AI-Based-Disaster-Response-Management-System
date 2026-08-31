@@ -386,9 +386,6 @@ function Zones() {
                               Zone {index + 1}
                             </div>
 
-                            <div className="zone-id">
-                              ZONE ID · {zone.id}
-                            </div>
 
                           </div>
 

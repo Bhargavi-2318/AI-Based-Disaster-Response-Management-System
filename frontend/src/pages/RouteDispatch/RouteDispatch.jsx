@@ -5724,12 +5724,6 @@ export default function RouteDispatch() {
               </button>
             </div>
 
-            <div className="road-accessibility-note">
-              Simulation buttons place a test incident on the current route.
-              They are for road accessibility validation only and do not modify
-              the confirmed allocation data.
-            </div>
-
             {roadAccessibility && (
               <div
                 className={`road-routing-decision road-routing-decision--${String(roadAccessibility.status || "pending").toLowerCase()
@@ -5771,10 +5765,6 @@ export default function RouteDispatch() {
 
             <div>
               <h2>Field Team Tracking</h2>
-              <p>
-                Read-only monitoring of existing field teams,
-                missions, vehicles and operational positions.
-              </p>
             </div>
           </div>
 
@@ -5953,9 +5943,6 @@ export default function RouteDispatch() {
             </div>
             <div>
               <h2>Vehicle &amp; Resource Movement</h2>
-              <p>
-                Read-only monitoring of the existing optimized route, selected vehicles and confirmed transport load.
-              </p>
             </div>
           </div>
 
@@ -6154,10 +6141,6 @@ export default function RouteDispatch() {
                 TRANSPORT OPERATIONS
               </span>
               <h2>Transport Validation & Dispatch</h2>
-              <p>
-                Validate the confirmed allocation against the selected
-                depot fleet before dispatch.
-              </p>
             </div>
           </div>
 
@@ -8159,20 +8142,6 @@ export default function RouteDispatch() {
             <Package size={16} />
             Export Situation Report
           </button>
-        </div>
-
-        <div className="situation-report-info">
-          <div className="situation-report-info-icon">
-            <ShieldCheck size={16} />
-          </div>
-          <div className="situation-report-info-content">
-            <strong style={{ fontSize: "15px" }}>Report contents</strong>
-            <span style={{ fontSize: "15px", lineHeight: "1.6" }}>
-              Incident summary, resource summary, mission summary, team summary,
-              vehicle summary and operational analytics. The export uses live
-              project data and does not modify the database.
-            </span>
-          </div>
         </div>
       </section>
 
